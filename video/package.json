@@ -1,0 +1,25 @@
+{
+  "name": "kagura-meguri-video",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "tts": "node scripts/build.mjs --only=tts",
+    "render": "node scripts/build.mjs --only=render",
+    "dev": "remotion studio src/index.ts",
+    "voices": "node scripts/voices.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.547",
+    "@remotion/google-fonts": "4.0.547",
+    "budoux": "0.10.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.547"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "typescript": "7.0.2"
+  }
+}

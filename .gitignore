@@ -5,6 +5,7 @@ tests/.tmp*/
 .admin/
 admin.local.json
 analytics/
+.env
 # 楽天トラベルの宿(公開のたびに取り直す。料金が古くならないよう、保存しない)
 data/nearby-hotels.json
 
@@ -13,3 +14,8 @@ NOTE-LOG.md
 drafts/
 note-images/
 data/note-pulse.json
+
+# YouTube 動画づくり(生成した音声と動画はこのPCだけ。cache/ は作り直すとクレジットを使うので消さない)
+video/cache/
+video/out/
+video/public/narration.*
