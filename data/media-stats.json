@@ -1,31 +1,31 @@
 {
- "updated": "2026-11-26",
+ "updated": "2026-11-29",
  "window": 28,
  "search": {
-  "from": "2026-10-27",
-  "to": "2026-11-23",
-  "impressions": 26000,
-  "clicks": 2400,
-  "impressions7": 9600,
-  "clicks7": 870
+  "from": "2026-10-30",
+  "to": "2026-11-26",
+  "impressions": 29000,
+  "clicks": 2600,
+  "impressions7": 10000,
+  "clicks7": 890
  },
  "analytics": {
-  "from": "2026-10-27",
-  "to": "2026-11-25",
-  "pageviews": 4000,
-  "users": 1200
+  "from": "2026-10-30",
+  "to": "2026-11-28",
+  "pageviews": 4600,
+  "users": 1400
  },
  "total": {
   "from": "2026-10-19",
-  "to": "2026-11-25",
-  "pageviews": 4600
+  "to": "2026-11-28",
+  "pageviews": 5300
  },
  "topPages": [
   "/pref/広島県.html",
   "/events/hamada-nihon-iwami-kagura-taikai-2027.html",
-  "/events/npo-hiroshima-c63449d5cb.html",
   "/events/hachioji-yomigaeri-kagura-2026.html",
+  "/kagura/花祭.html",
   "/events/geihoku-kagura-kenkyu-2026.html",
-  "/events/hongo-kagura-matsuri-2026.html"
+  "/events/saeki-kagurasai-34-2026.html"
  ]
 }
