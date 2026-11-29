@@ -15,7 +15,5 @@ drafts/
 note-images/
 data/note-pulse.json
 
-# YouTube 動画づくり(生成した音声と動画はこのPCだけ。cache/ は作り直すとクレジットを使うので消さない)
-video/cache/
-video/out/
-video/public/narration.*
+# YouTube 動画づくり(このPCだけ。台本・音声・動画を公開リポジトリに出さない。video/cache/ は作り直すとクレジットを使うので消さない)
+video/
