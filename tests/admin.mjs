@@ -143,7 +143,11 @@ export async function adminTests({ ok, section }) {
     const saved = join(TD, "tool-result.txt");
     writeFileSync(saved, JSON.stringify({ content: xlsx.toString("base64"), mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
     ok(loadInput(saved).equals(xlsx), "週次の分析: Drive のコネクタの結果を保存したファイル(base64 の JSON)からも読める");
-    const sk = (() => { try { return readFileSync(join(process.env.USERPROFILE || "", ".claude/scheduled-tasks/kagurameguri-weekly-analytics/SKILL.md"), "utf8"); } catch { return null; } })();
+    // 2026-11-27 から、予定タスクの SKILL.md は「今回やるか」の確認だけで、手順の本体は analytics/task-prompts/weekly-analytics.md にある。両方を合わせて確かめる
+    const readOr = (f) => { try { return readFileSync(f, "utf8"); } catch { return null; } };
+    const gate = readOr(join(process.env.USERPROFILE || "", ".claude/scheduled-tasks/kagurameguri-weekly-analytics/SKILL.md"));
+    const body = gate && /analytics[\\/]task-prompts[\\/]weekly-analytics\.md/.test(gate) ? readOr(new URL("../analytics/task-prompts/weekly-analytics.md", import.meta.url)) : null;
+    const sk = gate == null ? null : gate + "\n" + (body ?? "");
     if (sk) ok(sk.includes("xlsx-to-json.mjs") && !/anthropic-skills:chrome-browser|gviz\/tq/.test(sk), "週次の分析の予定タスクは、ブラウザを使わずに読む(人がいない時刻でも、承認待ちで止まらない)");
   }
   // 前回の予定は動いていても、その前に動かなかった回があれば、数えて知らせる(止めていた期間は数えない)
