@@ -4597,30 +4597,6 @@
     }
   },
   {
-    "id": "akitakata-2c8aff8ad9",
-    "name": "竹あかり DE まちづくり in 安芸高田市 ～Vol.3～",
-    "kagura": "芸北神楽",
-    "prefecture": "広島県",
-    "city": "安芸高田市",
-    "venue": "ふれあいプラザ向原、神楽門前湯治村、きてみんさい土曜夜市",
-    "start": "2026-12-19T00:00",
-    "timeUnknown": true,
-    "fee": "",
-    "url": "https://akitakata-kankou.jp/event/22537/",
-    "description": "",
-    "auto": true,
-    "sourceId": "akitakata",
-    "source": "安芸高田市観光ナビ(安芸高田市観光協会)",
-    "sourceUrl": "https://akitakata-kankou.jp/event/",
-    "firstSeen": "2026-11-30",
-    "lastSeen": "2026-11-30",
-    "misses": 0,
-    "status": "pending",
-    "holdReasons": [
-      "名称に、神楽に関する語が見当たらない(神楽以外の催しの疑い)"
-    ]
-  },
-  {
     "id": "unnan-kagura-c580d9aa8a",
     "name": "薦沢神楽社中 定期公演会",
     "kagura": "出雲神楽",
