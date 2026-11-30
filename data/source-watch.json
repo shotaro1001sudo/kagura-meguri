@@ -5,8 +5,8 @@
     "digest": "54c0f1fb1d9da3af03dc624e0ef1e0df0da328ff11dfe7fdf1b62e484269b4a4",
     "checked": "2026-11-30",
     "changed": "2026-11-30",
-    "reviewedDigest": "18aa6b670b475b0c1b370d3b8a459024a74d502de2fdd6996164d04f99fdd068",
-    "pending": true,
+    "reviewedDigest": "54c0f1fb1d9da3af03dc624e0ef1e0df0da328ff11dfe7fdf1b62e484269b4a4",
+    "pending": false,
     "pages": [
       {
         "url": "https://otaru.gr.jp/event/matsumae-kagura-2026",
@@ -27,8 +27,8 @@
     "digest": "9b4beb5248b1b4191744a422725928784e5762f241f8f4dbc61496e5629e868d",
     "checked": "2026-11-30",
     "changed": "2026-11-30",
-    "reviewedDigest": "68b19e69250a7ee8379c0c72f22bffc1c87db7eab25fc6ae4c4ce792bebdb666",
-    "pending": true,
+    "reviewedDigest": "9b4beb5248b1b4191744a422725928784e5762f241f8f4dbc61496e5629e868d",
+    "pending": false,
     "pages": [
       {
         "url": "https://www.town.tanagura.fukushima.jp/kasseika-kannkoubussann/event/page000338.html",
@@ -61,8 +61,8 @@
     "digest": "d41651499fe7e26d17c662b40997eda5a03119488ce9ba44f3790977f9d846d1",
     "checked": "2026-11-30",
     "changed": "2026-11-30",
-    "reviewedDigest": "ec1d90b6118255ff2ba9d1ab019f8bbc54ea5cb751aa398fc49e00d8ff5a0f23",
-    "pending": true,
+    "reviewedDigest": "d41651499fe7e26d17c662b40997eda5a03119488ce9ba44f3790977f9d846d1",
+    "pending": false,
     "pages": [
       {
         "url": "https://www.toeinavi.jp/column/detail/72/",
@@ -95,8 +95,8 @@
     "digest": "75505998aa1e2aa1fa89376c366e2ff1ef7aa6869bfbea111c315cd14f3cd261",
     "checked": "2026-11-30",
     "changed": "2026-11-30",
-    "reviewedDigest": "04b019cf548ad43ec27c09bd9971da27e446cfb82d5007610af188dcf7be3cb4",
-    "pending": true,
+    "reviewedDigest": "75505998aa1e2aa1fa89376c366e2ff1ef7aa6869bfbea111c315cd14f3cd261",
+    "pending": false,
     "pages": [
       {
         "url": "https://www.kandayuyamamoto.jp/category/kouen/",
@@ -112,8 +112,8 @@
     "digest": "2a8708f1a7126e7f770e13b5c40374f0a270f5ff1d4faf03478d43a277d0ff98",
     "checked": "2026-11-30",
     "changed": "2026-11-30",
-    "reviewedDigest": "c8b7f53bc17432add906289f4db57da1730b3bf90fd666168f8f696c1e41f19f",
-    "pending": true,
+    "reviewedDigest": "2a8708f1a7126e7f770e13b5c40374f0a270f5ff1d4faf03478d43a277d0ff98",
+    "pending": false,
     "pages": [
       {
         "url": "https://www.town.kitahiroshima.lg.jp/soshiki/11/48450.html",
@@ -129,8 +129,8 @@
     "digest": "5ae6eb753a0b9c466b36109e5b2a818b260c25e2a775c62c45e3bda4036d2570",
     "checked": "2026-11-30",
     "changed": "2026-11-30",
-    "reviewedDigest": "177538eabd27fce2dc2dc622ebaab7e810a137815696f77d1b7888710deec30d",
-    "pending": true,
+    "reviewedDigest": "5ae6eb753a0b9c466b36109e5b2a818b260c25e2a775c62c45e3bda4036d2570",
+    "pending": false,
     "pages": [
       {
         "url": "https://iinankagura.jimdofree.com/%E5%85%AC%E6%BC%94%E4%BA%88%E5%AE%9A/",
@@ -146,8 +146,8 @@
     "digest": "763858bd42df5be9e7159eb2f1b0810bfb594ce8d83a078980f598cc4ef4d2db",
     "checked": "2026-11-30",
     "changed": "2026-11-30",
-    "reviewedDigest": "9c332bf3e741f9763ba27d834b73e4e11919a85bbf8355bbf633dbae6afcb4d6",
-    "pending": true,
+    "reviewedDigest": "763858bd42df5be9e7159eb2f1b0810bfb594ce8d83a078980f598cc4ef4d2db",
+    "pending": false,
     "pages": [
       {
         "url": "https://www.niyodogawa.tv/schedule/schedule-22516/",
@@ -163,8 +163,8 @@
     "digest": "c66e077c9eadb8172d6ea891ff6caa1947125670b64fa0fda4605a8b33744ecf",
     "checked": "2026-11-30",
     "changed": "2026-11-30",
-    "reviewedDigest": "cc90aabfa3c5f909ffbe082de0f7202a552efe51a6133ff66163df84b4b6f5a8",
-    "pending": true,
+    "reviewedDigest": "c66e077c9eadb8172d6ea891ff6caa1947125670b64fa0fda4605a8b33744ecf",
+    "pending": false,
     "pages": [
       {
         "url": "https://yufuin.gr.jp/news/news-6903/",
@@ -185,8 +185,8 @@
     "digest": "7941f4e8f3832628ab6bc136c10a8ad8131d3babadb3952c09e826d50d10eb0a",
     "checked": "2026-11-30",
     "changed": "2026-11-30",
-    "reviewedDigest": "b4dbecf3f5db726e4e9d83de86d7f82af397f109ba3370367ce7e09c6bfba8f6",
-    "pending": true,
+    "reviewedDigest": "7941f4e8f3832628ab6bc136c10a8ad8131d3babadb3952c09e826d50d10eb0a",
+    "pending": false,
     "pages": [
       {
         "url": "https://tohyamago.com/archives/1203",
@@ -241,8 +241,8 @@
     "digest": "6671999425b6a22676efb04d7c3e712ce769df05f10c819e2e1f7c71d2058dca",
     "checked": "2026-11-30",
     "changed": "2026-11-30",
-    "reviewedDigest": "20ca29a7386f23212995ca1a0e7797e4a9146ce86de1b05b2b9e6281de503ccd",
-    "pending": true,
+    "reviewedDigest": "6671999425b6a22676efb04d7c3e712ce769df05f10c819e2e1f7c71d2058dca",
+    "pending": false,
     "pages": [
       {
         "url": "https://www.city.masuda.lg.jp/soshikikarasagasu/seisakukikakukyoku/hishokouhouka/4_1/1/9467.html",
@@ -258,8 +258,8 @@
     "digest": "1400a9e8c0f71ade58682c7213453b42bf68f3c42ea1a40148896d0cc8db5726",
     "checked": "2026-11-30",
     "changed": "2026-11-30",
-    "reviewedDigest": "8c9866ed1d80d5db3b9e3d5f596ee067e79aa7aa51cb02de9c4fa642974afb43",
-    "pending": true,
+    "reviewedDigest": "1400a9e8c0f71ade58682c7213453b42bf68f3c42ea1a40148896d0cc8db5726",
+    "pending": false,
     "pages": [
       {
         "url": "https://tsuwano-kanko.net/yokagura2026/",
