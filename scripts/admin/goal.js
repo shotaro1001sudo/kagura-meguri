@@ -95,7 +95,7 @@ function revenuePart(p) {
       h("td", null, valueOf(k.prev, k.unit)))))));
   return [tiles, goalBox, h("section", { class: "card" }, chart, parts), h("section", { class: "card" }, lead),
     earnNote(),
-    h("p", { class: "mut small" }, "売上は、広告・アフィリエイトの報酬と、協賛・有料プランの収入の合計です。バリューコマースは6時間おきに API で、楽天は3日に1回 Chrome で、自動で入ります(どちらも、まだ確定していない分を含む見込みの額)。AdSense・協賛は「実績を入れる」で入れた額です。")];
+    h("p", { class: "mut small" }, "売上は、広告・アフィリエイトの報酬と、協賛・有料プランの収入の合計です。バリューコマースは6時間おきに API で、楽天は毎日 Chrome で、自動で入ります(どちらも、まだ確定していない分を含む見込みの額)。AdSense・協賛は「実績を入れる」で入れた額です。")];
 }
 
 // ---------- 収益化の案・目標の数字: 状態で切り替えて見る(検討中・採用・実施済み・見送り) ----------
@@ -223,7 +223,7 @@ function manualForm() {
   } },
     h("div", { class: "f inline" }, h("label", { for: "mm" }, "どの月の実績ですか"), h("select", { id: "mm", onchange: (ev) => { view.manualMonth = ev.target.value; render(); } }, months.map((x) => h("option", { value: x, selected: x === m }, monthLabel(x) + (x === curMonth() ? "(今月)" : "(先月)"))))),
     h("div", { class: "grid" }, Object.entries(S.manualFields).map(([k, label]) => h("div", { class: "f" }, h("label", { for: "man-" + k }, label), h("input", { id: "man-" + k, name: k, type: "number", min: "0", step: "1", inputmode: "numeric", value: row[k] ?? "", placeholder: "未入力" })))),
-    h("p", { class: "mut small" }, "楽天は自動で入ります(3日に1回 Chrome で読む楽天アフィリエイトの成果報酬)。自動の額と違うときだけ入れると、その月は手入力を優先します。AdSense は見積もり収益額の、その月の額です。空欄は「未入力」として扱い、0 とはみなしません。提案・契約の数は、営業の台帳から自動で入るので、直したいときだけ入れます。"),
+    h("p", { class: "mut small" }, "楽天は自動で入ります(毎日 Chrome で読む楽天アフィリエイトの成果報酬)。自動の額と違うときだけ入れると、その月は手入力を優先します。AdSense は見積もり収益額の、その月の額です。空欄は「未入力」として扱い、0 とはみなしません。提案・契約の数は、営業の台帳から自動で入るので、直したいときだけ入れます。"),
     h("div", { class: "bar" }, h("button", { class: "btn primary", type: "submit" }, "保存する"), row.updatedAt ? h("span", { class: "mut small" }, `前回の保存: ${row.updatedAt}`) : ""));
   return form;
 }

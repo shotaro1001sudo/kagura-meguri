@@ -21,7 +21,7 @@ export function earnBox() {
         h("div", { class: "bar" }, h("button", { class: "btn", onclick: readVcNow }, "いま読み込む"))]
       : note("info", "バリューコマースの API のキーが、まだありません。ADMIN.md の「広告の報酬」の手順で、admin.local.json に入れてください(GitHub には上がりません)。"),
     h("h3", null, "楽天アフィリエイト"),
-    kv(["前回", rk.fetchedAt ? at(rk.fetchedAt) : "まだ読み込んでいません"], ["しくみ", "楽天には公式の API がないため、3日に1回(朝8時半)、予定タスクがこのPCの Chrome で成果の画面を読みます"]),
+    kv(["前回", rk.fetchedAt ? at(rk.fetchedAt) : "まだ読み込んでいません"], ["しくみ", "楽天には公式の API がないため、毎日12時半(楽天の前日分が出そろう正午のあと)に、予定タスクがこのPCの Chrome で成果の画面を読みます"]),
     rk.problem ? note("warn", rk.error ? rk.error + "。Chrome で楽天アフィリエイトにログインしておくと、次の回(3日以内)に読み込みます。" : "楽天の報酬を、しばらく読み込めていません。Chrome で楽天アフィリエイトにログインしているか、予定タスクが動いているかを確かめてください。") : "",
     h("div", { class: "bar" }, ext("https://affiliate.rakuten.co.jp/", "楽天アフィリエイトを開く")));
 }

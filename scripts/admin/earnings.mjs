@@ -1,7 +1,7 @@
 // 広告の報酬を自動で集める(analytics/earnings.json。このPCだけ・git に入らない)。管理者用ページの「目標・収益」の売上に入る
 //   バリューコマース: 公式の注文レポート API(admin.local.json の valuecommerce.clientKey / clientSecret)。
 //     管理者用ページの定期の更新(6時間に1回まで)と「最新にする」「いま読み込む」で、今月と前の2か月を読み直す(過去12か月のうち、無い月も埋める・古い月も1つずつ巡回して確定の変化を拾う)
-//   楽天アフィリエイト: 成果を取る公式の API がないため、予定タスク(kagurameguri-rakuten-earnings)が、ログイン済みの Chrome で成果の画面を読み、
+//   楽天アフィリエイト: 成果を取る公式の API がないため、予定タスク(kagurameguri-rakuten-earnings、毎日12時半)が、ログイン済みの Chrome で成果の画面を読み、
 //     node scripts/admin/earnings.mjs rakuten 2026-11=発生/確定 … で書く。ログインが切れていたら --error login を書き、管理者用ページの「やること」に出す
 // 手入力(目標・収益 → 実績を入れる)があれば、その月は手入力を優先する(overview.mjs の revenueOf)
 // 安全のため: キー・トークン・注文の中身は、画面にもログにも出さない。保存するのは月ごとの件数と金額だけ
@@ -15,7 +15,7 @@ export const VC_SOURCE = "https://pub-docs.valuecommerce.ne.jp/docs/as-78-order-
 const VC_LIMIT = 1000, VC_MAX_PAGES = 8;
 export const VC_MIN_HOURS = 6; // 定期の更新では、前回からこれだけ空ける(API に負担をかけない。「いま読み込む」は、いつでも)
 export const KEEP_MONTHS = 12; // 過去12か月(今月を含む)まで持つ
-export const RAKUTEN_STALE_DAYS = 10; // 楽天の記録が、これより古いと「読めていない」とする(予定タスクは3日に1回)
+export const RAKUTEN_STALE_DAYS = 3; // 楽天の記録が、これより古いと「読めていない」とする(予定タスクは毎日12時半。2回続けて読めなければ知らせる)
 export const RAKUTEN_ERRORS = { login: "Chrome で楽天アフィリエイトにログインしていないため、読めませんでした", page: "楽天アフィリエイトの画面の形が変わったため、読めませんでした" };
 
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
