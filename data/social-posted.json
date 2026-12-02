@@ -1577,5 +1577,77 @@
     "bufferId": "6b0e2e123fa20eae53ce17b3",
     "date": "2026-12-02",
     "hash": "7b7b40a9f7673969"
+  },
+  {
+    "id": "unnan-kagura-c580d9aa8a",
+    "type": "event",
+    "style": "event",
+    "link": true,
+    "long": true,
+    "format": "long",
+    "dueAt": "2026-12-02T22:00:00.000Z",
+    "bufferId": "6b0ff9902237210278fd1333",
+    "date": "2026-12-03",
+    "hash": "d305d3fc7aee9621"
+  },
+  {
+    "id": "michinoeki-chiyoda-kagura-2026-12",
+    "type": "event",
+    "style": "event",
+    "link": true,
+    "long": true,
+    "format": "medium",
+    "dueAt": "2026-12-03T02:00:00.000Z",
+    "bufferId": "6b0ff990f15b5e1147c1437c",
+    "date": "2026-12-03",
+    "hash": "5f3b85853586f650"
+  },
+  {
+    "id": "r:feature:十二神祇神楽:0",
+    "type": "reading",
+    "style": "label",
+    "link": false,
+    "long": false,
+    "format": "short",
+    "dueAt": "2026-12-03T06:00:00.000Z",
+    "bufferId": "6b0ff9907f1c4095fc959dd0",
+    "date": "2026-12-03",
+    "hash": "926e4f1f3a908d96"
+  },
+  {
+    "id": "tohyama-shimotsuki-kamimachi-2026",
+    "type": "event",
+    "style": "event",
+    "link": true,
+    "long": true,
+    "format": "medium",
+    "dueAt": "2026-12-03T10:00:00.000Z",
+    "bufferId": "6b0ff9907f1c4095fc959e10",
+    "date": "2026-12-03",
+    "hash": "9dca9ebc3f27337e"
+  },
+  {
+    "id": "r:history:平戸神楽:1",
+    "type": "reading",
+    "style": "hook",
+    "link": false,
+    "long": false,
+    "format": "short",
+    "dueAt": "2026-12-03T14:00:00.000Z",
+    "bufferId": "6b0ff991c5ab2e4bdb018157",
+    "date": "2026-12-03",
+    "hash": "cccd407e1df8a0d9"
+  },
+  {
+    "id": "r:kind:石見神楽",
+    "type": "reading",
+    "style": "hook",
+    "link": "tail",
+    "long": true,
+    "format": "long",
+    "dueAt": "2026-12-03T18:00:00.000Z",
+    "bufferId": "6b0ff991cff421dcd022f3d6",
+    "date": "2026-12-03",
+    "hash": "42e8f40ae4711a8a"
   }
 ]
