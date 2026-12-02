@@ -1,24 +1,24 @@
 {
- "updated": "2026-11-29",
+ "updated": "2026-12-02",
  "window": 28,
  "search": {
-  "from": "2026-10-30",
-  "to": "2026-11-26",
-  "impressions": 29000,
-  "clicks": 2600,
-  "impressions7": 10000,
-  "clicks7": 890
+  "from": "2026-11-02",
+  "to": "2026-11-29",
+  "impressions": 33000,
+  "clicks": 2900,
+  "impressions7": 11000,
+  "clicks7": 960
  },
  "analytics": {
-  "from": "2026-10-30",
-  "to": "2026-11-28",
-  "pageviews": 4600,
-  "users": 1400
+  "from": "2026-11-02",
+  "to": "2026-12-01",
+  "pageviews": 5000,
+  "users": 1500
  },
  "total": {
   "from": "2026-10-19",
-  "to": "2026-11-28",
-  "pageviews": 5300
+  "to": "2026-12-01",
+  "pageviews": 6000
  },
  "topPages": [
   "/pref/広島県.html",
