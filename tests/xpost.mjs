@@ -1,5 +1,5 @@
 // SNS投稿: 選び方・文面・時刻の割り当て・Buffer への送信文のテスト(外部へは送らない)
-import { pickEvents, composeText, composeReading, weightedLength, readingCandidates, pickReadings, daySlots, planDay, planDays, validHook, RERUN_GAP_DAYS, justOverKagura, premiumOn, composeById, LONG_LIMIT, chooseFormat } from "../scripts/lib/x-post.mjs";
+import { pickEvents, composeText, composeReading, weightedLength, readingCandidates, pickReadings, daySlots, planDay, planDays, validHook, RERUN_GAP_DAYS, justOverKagura, premiumOn, composeById, LONG_LIMIT, chooseFormat, checkPost, EVENT_NOTE, THIN_BODY } from "../scripts/lib/x-post.mjs";
 import { mergeHooks } from "../scripts/social-hooks.mjs";
 import { createPostQuery, keyExpiryNotice, isScheduleLimit, isLengthError, refreshPlan, textHash, editPostQuery, scheduledPostsQuery, notPremium, channelSubscriptionQuery } from "../scripts/post-social.mjs";
 
@@ -163,5 +163,32 @@ export function xpostTests({ ok, section }) {
   ok(eq.includes('editPost(input: { id: "b1", text: "改行\\nと\\"引用\\"" })') && !/dueAt|mode/.test(eq.split(")")[0]), "書き換えは文面だけ(予約の時刻は変えない)");
   ok(scheduledPostsQuery({ organizationId: "o", channelId: "c" }).includes("status: [scheduled]"), "見直すのは、まだ出ていない予約だけ");
   ok(notPremium("") && notPremium(null) && notPremium("None") && notPremium("free") && !notPremium("premium") && !notPremium("basic") && channelSubscriptionQuery("c1").includes('channel(input: { id: "c1" })') && channelSubscriptionQuery("c1").includes("subscriptionType"), "Buffer が X の有料プランを認識していないときだけ、最初から280字にする(分からない値なら長い投稿を試す)");
+  section("X投稿の型と、形の点検(2026-12-03 から。note の記事の点検と同じ考え方)");
+  { const e0 = ev("v1", "2026-12-12T13:00", { name: "遠山の霜月祭(木沢)", kagura: "遠山の霜月祭", venue: "正八幡神社", description: "面が登場するのは22:00ごろから。", fee: "無料" });
+    const s0 = composeText(e0, base);
+    ok(s0.split("\n")[2] === "島根県益田市 正八幡神社" && weightedLength(s0) <= 280, "開催のお知らせ: 見える部分に会場を入れ、名前に入っている神楽の種類は重ねない", s0);
+    ok(composeText({ ...e0, name: "霜月大祭の御神楽" }, base).split("\n")[2] === "島根県益田市 正八幡神社 ・ 遠山の霜月祭", "名前に種類が入っていなければ、種類も書く");
+    const l0 = composeText(e0, base, { long: true, info: infoL });
+    ok(!l0.includes("会場: ") && l0.includes("料金: 無料") && l0.includes(EVENT_NOTE) && head280(l0).includes("正八幡神社"), "長い投稿でも、会場は見える部分に1回だけ(続きに「会場:」を重ねない)", l0);
+    ok(!composeText({ ...e0, description: "出発前に神社や観光協会の案内をご確認ください。" }, base, { long: true, info: infoL }).includes(EVENT_NOTE), "説明に「〜をご確認ください」があれば、どんな書き方でも注意書きを重ねない");
+    const hk = composeText(e0, base, { hook: "面が出るのは夜22時ごろから" });
+    ok(hk.startsWith("面が出るのは夜22時ごろから\n\n【神楽】") && weightedLength(hk) <= 280, "開催のお知らせにも、書き出しの1行を置ける");
+    const ep = planDay({ events: [ev("a", "2026-11-05T10:00")], info, posted: [], todayJst: "2026-11-01", baseUrl: base, now: Date.parse("2026-11-01T00:00:00+09:00"), hooks: { a: "朝10時から舞が始まる" } }).find((p) => p.type === "event");
+    ok(ep.style === "event-hook" && ep.text.startsWith("朝10時から舞が始まる\n\n"), "書き出しのある開催のお知らせは、style: event-hook として記録する(反応を比べるため)");
+    ok(mergeHooks({}, { a: "朝10時から舞が始まる" }, new Set(["a"])).added.join() === "a", "開催のIDにも書き出しを足せる"); }
+  { const thin = { 花祭: { source: "s", intro: "奥三河で700年以上続くとされる伝統芸能です。国の重要無形民俗文化財です。", programs: [{ name: "湯ばやし", text: "釜の湯を使った、湯立ての場面です。" }, { name: "山の神舞(やまのかみまい)", text: "長".repeat(70) + "。" }], viewing: ["夜通しの祭りなので、防寒の準備は欠かせません。"] } };
+    const tc = readingCandidates(thin, base, "2026-12-20");
+    const yu = tc.find((c) => c.id === "r:program:花祭:0").text;
+    ok(yu.includes("釜の湯を使った、湯立ての場面です。\n\n▼花祭とは\n奥三河で") && yu.includes("▼見に行くなら\n夜通し") && weightedLength(yu) <= 280, "本文が1文だけの短い読み物は、同じ神楽の紹介と見学の一文を、280字に収まるだけ足す", yu);
+    ok(!tc.find((c) => c.id === "r:program:花祭:1").text.includes("▼"), `本文が${THIN_BODY}字以上なら、足さない(これまでどおり)`);
+    ok(tc.find((c) => c.id === "r:program:花祭:1").text.startsWith("【神楽の演目】山の神舞(やまのかみまい)・花祭\n"), "演目名が括弧で終わるときは、括弧を重ねない");
+    ok(!tc.find((c) => c.id === "r:kind:花祭").text.includes("▼花祭とは"), "紹介文の投稿には「とは」を足さない"); }
+  { const good = { type: "reading", link: false, text: "【神楽の歴史】x\n本文。\n\n#神楽 #x" };
+    ok(checkPost(good).length === 0, "形の整った投稿は、点検で何も出ない");
+    const w = (t, extra = {}) => checkPost({ ...good, text: t, ...extra }).join();
+    ok(/見出し/.test(w("本文だけ。\n\n#神楽")) && /URLなし/.test(w("【a】b\nhttps://x.jp\n#神楽")) && /抜け/.test(w("【a】undefined\n#神楽")) && /空行/.test(w("【a】b\n\n\n#神楽")) && /括弧/.test(w("【a】b(c)(d)\n#神楽")) && /重なって/.test(w("【a】ご確認ください。ご確認ください。\n#神楽")) && /▼/.test(w("【a】b\n▼とは\n\n#神楽")) && /#神楽/.test(w("【a】b\n#x")) && /2個まで/.test(w("【a】b\n#神楽 #a #b")), "点検: 見出し・URLの混入・値の抜け・空行・括弧・確認の重なり・空の節・ハッシュタグ");
+    ok(/URL/.test(checkPost({ type: "event", text: `【神楽】a\n12/12(土)\n${"あ".repeat(150)}\n${base}/events/a.html\n#神楽` }).join()), "点検: 開催のお知らせのURLが、見える部分の外にあれば知らせる");
+    ok(planDays({ days: 3, events: evL, info: infoL, posted: [], todayJst: "2026-11-20", baseUrl: base, social: premium, now: Date.parse("2026-11-20T00:00:00+09:00") }).every((p) => checkPost(p).length === 0), "作る投稿は、どの長さでも点検を通る"); }
+
   ok(isLengthError("Invalid post: Twitter / X posts cannot exceed 280 characters.") && isLengthError("Text exceeds the character limit of 280") && !isLengthError("Scheduled posts limit reached. You have 10 scheduled posts out of 10 allowed.") && !isLengthError("Invalid channel"), "文字数で断られたときだけ、280字の文面で送り直す");
 }

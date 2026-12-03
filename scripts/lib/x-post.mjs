@@ -60,31 +60,39 @@ export function weightedLength(text) {
  * 開催のお知らせ。long(X Premium)のときは、見える部分(280)に名前・日時・場所・URL(リンクのカードが出る)を収め、
  * 「もっと見る」の先に、公式の説明・会場・料金と、その神楽の紹介(data/kagura-info.json、出典つき)を足す
  */
-export function composeText(e, baseUrl, { long = false, info = {}, format = "long" } = {}) {
+export const EVENT_NOTE = "※変わることもあるので、お出かけ前に公式の情報をご確認ください。";
+export function composeText(e, baseUrl, { long = false, info = {}, format = "long", hook = "" } = {}) {
   const time = e.timeUnknown ? "" : ` ${e.start.slice(11, 16)}〜`;
   const place = `${e.prefecture}${e.city ?? ""}`;
   const tags = ["#神楽", e.kagura ? tag(e.kagura) : ""].filter(Boolean).join(" ");
   const url = `${baseUrl}/events/${e.id}.html?${UTM}`;
-  const head = (name) => [`【神楽】${name}`, `${mdw(e.start.slice(0, 10))}${time}`, `${place}${e.kagura ? ` ・ ${e.kagura}` : ""}`];
-  const build = (name) => [...head(name), "", url, tags].join("\n");
+  // 見える部分に、名前・日時・場所と会場(どこへ行けばよいか)を置く。神楽の種類が名前に入っていれば、重ねて書かない(2026-12-03)
+  const kind = e.kagura && !String(e.name).includes(e.kagura) ? ` ・ ${e.kagura}` : "";
+  const top = validHook(hook) ? [hook.trim(), ""] : [];
+  const head = (name, venue = true) => [...top, `【神楽】${name}`, `${mdw(e.start.slice(0, 10))}${time}`, `${place}${venue && e.venue ? ` ${e.venue}` : ""}${kind}`];
+  const build = (name, venue) => [...head(name, venue), "", url, tags].join("\n");
+  // 280字に収まらないときは、まず会場を外し、それでも長ければ名前を詰める
+  const venueFits = weightedLength(build(e.name, true)) <= LIMIT || !e.venue;
   let name = e.name;
-  while (weightedLength(build(name)) > LIMIT && name.length > 4) name = `${name.slice(0, -2)}…`;
-  if (!long) return build(name);
-  // 中くらい(format: medium)は、神楽の紹介を足さない(公式の説明・会場・料金まで)
+  while (weightedLength(build(name, venueFits)) > LIMIT && name.length > 4) name = `${name.slice(0, -2)}…`;
+  if (!long) return build(name, venueFits);
+  // 中くらい(format: medium)は、神楽の紹介を足さない(公式の説明・料金まで)
   const about = format === "long" && e.kagura && info?.[e.kagura]?.source && info[e.kagura].intro ? info[e.kagura].intro : "";
   const more = [
     e.description ?? "",
-    [e.venue ? `会場: ${e.venue}` : "", e.fee ? `料金: ${e.fee}` : ""].filter(Boolean).join("\n"),
+    // 会場を見える部分から外したときは、ここに「会場: 」として残す
+    [venueFits ? "" : `会場: ${e.venue}`, e.fee ? `料金: ${e.fee}` : ""].filter(Boolean).join("\n"),
     about ? `▼${e.kagura}とは\n${about}` : "",
-    // 説明に、すでに公式の確認のお願いがあれば重ねない
-    /公式(の)?(情報|案内|発表|サイト|ページ).{0,8}確認/.test(e.description ?? "") ? "" : "※日時や内容は変わることがあります。お出かけ前に、公式の情報をご確認ください。",
+    // 説明に、すでに確認のお願い(「〜をご確認ください」など)があれば重ねない
+    /確認/.test(e.description ?? "") ? "" : EVENT_NOTE,
   ].filter(Boolean);
-  const text = [...head(name), url, "", more.join("\n\n"), "", tags].join("\n");
-  return weightedLength(text) <= LONG_LIMIT ? text : build(name);
+  const text = [...head(name, venueFits), url, "", more.filter(Boolean).join("\n\n"), "", tags].join("\n");
+  return weightedLength(text) <= LONG_LIMIT ? text : build(name, venueFits);
 }
 
 /** 読み物の文面。本文が長いときは、文の切れ目(。)で収まるところまでにする */
-export function composeReading({ label, title, body, url, tags, hook, extra = null, tailUrl = "" }) {
+export const THIN_BODY = 60; // 本文がこの字数より短い読み物は、280字の枠でも同じ神楽の紹介などを足す(1文だけの投稿は反応が弱かった。2026-12-03)
+export function composeReading({ label, title, body, url, tags, hook, extra = null, tailUrl = "", fill = [] }) {
   // hook: 週次の分析(Claude)が、反応を見ながら書く1行目(data/social-hooks.json)。あれば先頭に置く
   const head = hook ? [hook, "", `【${label}】${title}`] : [`【${label}】${title}`];
   // X Premium の長い投稿(extra あり): 本文を削らず、同じ神楽の紹介・演目・見学・次の開催を「もっと見る」の先に足す。
@@ -99,7 +107,21 @@ export function composeReading({ label, title, body, url, tags, hook, extra = nu
   // url がなければ、URLの行を入れない(全部の投稿にURLが付くと、タイムラインでうるさく見えるため。
   // 読み物は本文だけで読み切れる形にし、URLはサイトのページ紹介と開催のお知らせにだけ付ける)
   const build = (b) => [...head, b, "", ...(url ? [url] : []), tags].join("\n");
-  if (weightedLength(build(body)) <= LIMIT) return build(body);
+  if (weightedLength(build(body)) <= LIMIT) {
+    // 本文が短い(1文だけなど)ときは、足す節を、文の切れ目で280字に収まるところまで足す
+    if (body.length >= THIN_BODY || !fill.length) return build(body);
+    let b = body;
+    for (const sec of fill.filter(Boolean)) {
+      const [h, ...rest] = sec.split("\n");
+      let add = "";
+      for (const s of rest.join("\n").match(/[^。]+。?/g) ?? []) {
+        if (weightedLength(build(`${b}\n\n${h}\n${add}${s}`)) > LIMIT) break;
+        add += s;
+      }
+      if (add) b = `${b}\n\n${h}\n${add}`;
+    }
+    return build(b);
+  }
   const sentences = body.match(/[^。]+。?/g) ?? [body];
   let b = "";
   for (const s of sentences) {
@@ -162,7 +184,8 @@ export function readingCandidates(info, baseUrl, todayJst, hooks = {}, { long = 
     // 演目・歴史などの読み物にはURLを付けない(本文だけで読み切る)。種類のページは pageUrl に残す(手で使うとき用。長い投稿では最後に付ける)
     const base = { title: k, url: "", pageUrl: kindUrl(k), tags: `#神楽 ${tag(k)}`, kagura: k, info: x };
     if (x.intro) out.push({ ...base, id: `r:kind:${k}`, theme: "kind", body: x.intro });
-    (x.programs ?? []).forEach((p, i) => out.push({ ...base, id: `r:program:${k}:${i}`, theme: "program", title: `${p.name}(${k})`, program: p.name, body: p.text }));
+    // 演目名に読みがなの括弧があるときは、括弧を重ねない(「山の神舞(やまのかみまい)(岩手の神楽)」→「…(やまのかみまい)・岩手の神楽」)
+    (x.programs ?? []).forEach((p, i) => out.push({ ...base, id: `r:program:${k}:${i}`, theme: "program", title: /[)）]$/.test(p.name) ? `${p.name}・${k}` : `${p.name}(${k})`, program: p.name, body: p.text }));
     (x.history ?? []).forEach((t, i) => out.push({ ...base, id: `r:history:${k}:${i}`, theme: "history", body: t }));
     (x.features ?? []).forEach((t, i) => out.push({ ...base, id: `r:feature:${k}:${i}`, theme: "feature", body: t }));
     (x.viewing ?? []).forEach((t, i) => out.push({ ...base, id: `r:viewing:${k}:${i}`, theme: "viewing", body: t }));
@@ -174,12 +197,14 @@ export function readingCandidates(info, baseUrl, todayJst, hooks = {}, { long = 
   page("map", "地図で探す", "全国の神楽の開催予定を、地図から探せます。旅先の近くで観られる神楽を見つけてください。", "/map.html");
   // 日付で中身が変わるページは、IDに日付を入れて、週・月ごとに出し直す
   if (todayJst) {
-    if (weekday(todayJst) === 5) page(`weekend:${todayJst}`, "今週末の神楽", "今週末に各地で観られる神楽を、日付順にまとめました。お出かけ前に、公式情報もご確認ください。", "/weekend.html", true);
+    if (weekday(todayJst) === 5) page(`weekend:${todayJst}`, "今週末の神楽", "今週末に各地で観られる神楽を、日付順にまとめました。", "/weekend.html", true);
     if (Number(todayJst.slice(8, 10)) <= 7 && weekday(todayJst) === 0) page(`month:${todayJst.slice(0, 7)}`, "今月の神楽", "今月、各地で観られる神楽の開催予定をまとめています。", "/this-month.html", true);
   }
   return out.map(({ info: x, program, ...c }) => {
     const hook = validHook(hooks?.[c.id]) ? hooks[c.id].trim() : "";
-    const shortText = composeReading({ label: THEMES[c.theme], ...c, hook });
+    // 280字の枠で本文が短いときに足す節: 同じ神楽の紹介(紹介文の投稿でなければ)と、見学の最初の一文
+    const fill = x ? [c.theme !== "kind" && x.intro ? `▼${c.kagura}とは\n${x.intro}` : "", c.theme !== "viewing" && x.viewing?.[0] ? `▼見に行くなら\n${x.viewing[0]}` : ""] : [];
+    const shortText = composeReading({ label: THEMES[c.theme], ...c, hook, fill });
     // 長い投稿は、神楽の種類ごとの読み物だけ(案内ページの紹介は、短いままで足りる)。長い・中くらいの2つを作り、枠ごとに選ぶ(chooseFormat)
     const variant = (format) => {
       const extra = long && x ? readingExtras(c.kagura, x, { id: c.id, theme: c.theme, current: program, events, afterYmd: todayJst, format }) : null;
@@ -289,7 +314,7 @@ export function planDay({ events, info, posted, todayJst, baseUrl, social = {}, 
   const cands = readingCandidates(info, baseUrl, todayJst, hooks, { long, events }).filter((c) => !(c.kagura && over.has(c.kagura)));
   const reads = pickReadings(cands, posted, todayJst, readSlots.length, weights);
   const plan = [
-    ...evs.map((e, i) => eventPost(e, { baseUrl, info, social, date: todayJst, dueAt: evSlots[i] })),
+    ...evs.map((e, i) => eventPost(e, { baseUrl, info, social, date: todayJst, dueAt: evSlots[i], hooks })),
     ...reads.map((r, i) => readingPost(r, { social, date: todayJst, dueAt: readSlots[i] })),
   ];
   return plan.sort((a, b) => a.dueAt.localeCompare(b.dueAt));
@@ -302,11 +327,13 @@ function readingPost(r, { social, date, dueAt }) {
 }
 
 // 開催のお知らせは、Premium の間は短くしない(日時・会場・料金を伝えるため)。長い枠では神楽の紹介まで、ほかは公式の説明・会場・料金まで
-function eventPost(e, { baseUrl, info, social, date, dueAt }) {
-  const shortText = composeText(e, baseUrl);
+// 書き出しの1行(data/social-hooks.json)は、開催のお知らせにも使える(週次の分析が、開催のIDで書く。2026-12-03 から)。style は event-hook
+function eventPost(e, { baseUrl, info, social, date, dueAt, hooks = {} }) {
+  const hook = validHook(hooks?.[e.id]) ? hooks[e.id].trim() : "";
+  const shortText = composeText(e, baseUrl, { hook });
   const format = premiumOn(social, date) ? (chooseFormat(social, date, dueAt) === "long" ? "long" : "medium") : "short";
-  const text = format === "short" ? shortText : composeText(e, baseUrl, { long: true, info, format });
-  return { id: e.id, type: "event", style: "event", link: true, long: text !== shortText, format: text !== shortText ? format : "short", dueAt, text, shortText };
+  const text = format === "short" ? shortText : composeText(e, baseUrl, { long: true, info, format, hook });
+  return { id: e.id, type: "event", style: hook ? "event-hook" : "event", link: true, long: text !== shortText, format: text !== shortText ? format : "short", dueAt, text, shortText };
 }
 
 /**
@@ -320,7 +347,35 @@ export function composeById({ id, date, dueAt = "", events, info, baseUrl, socia
     return c ? readingPost(c, { social, date, dueAt }) : null;
   }
   const e = (events ?? []).find((x) => x.id === id && x.status === "published");
-  return e ? eventPost(e, { baseUrl, info, social, date, dueAt }) : null;
+  return e ? eventPost(e, { baseUrl, info, social, date, dueAt, hooks }) : null;
+}
+
+const visible = (s) => { let v = ""; for (const ch of s) { if (weightedLength(v + ch) > LIMIT) break; v += ch; } return v; };
+/**
+ * 投稿の形の点検(予約の前に post-social が、試運転では文面と一緒に出す)。返り値は、直すところの一覧(空なら問題なし)。
+ * note の記事の点検(scripts/note-body.mjs)と同じ考え方で、量ではなく形を見る
+ */
+export function checkPost(p) {
+  const t = p?.text ?? "";
+  const out = [];
+  const max = p?.long ? LONG_LIMIT : LIMIT;
+  if (weightedLength(t) > max) out.push(`長さが上限(${max})を超えています`);
+  if (weightedLength(p?.shortText ?? t) > LIMIT) out.push("280字の文面が、280を超えています");
+  const v = visible(t);
+  if (p?.type === "event" && !/https:\/\/\S+\/events\//.test(v)) out.push("開催のお知らせのURLが、見える部分(最初の280)に入っていません");
+  if (p?.type === "event" && !/\d+\/\d+\([日月火水木金土]\)/.test(v)) out.push("日付が、見える部分に入っていません");
+  if (p?.type === "reading" && !/【[^】]+】/.test(v)) out.push("【見出し】が、見える部分に入っていません");
+  if (p?.type === "reading" && p.link === false && /https?:\/\//.test(t)) out.push("URLなしの読み物に、URLが入っています");
+  if (/undefined|null|NaN|\[object/.test(t)) out.push("値の抜け(undefined など)があります");
+  if (/\n{3,}/.test(t)) out.push("空行が2つ以上続いています");
+  if (/[)）]\s*[(（]/.test(t.split("\n").find((l) => l.startsWith("【")) ?? "")) out.push("見出しの括弧が続いています");
+  if ((t.match(/確認ください/g) ?? []).length > 1) out.push("確認のお願いが重なっています");
+  if (/^▼[^\n]*\n(\n|#|$)/m.test(t)) out.push("中身のない ▼ の節があります");
+  const tags = t.trim().split("\n").at(-1).match(/#\S+/g) ?? [];
+  if (!tags.includes("#神楽")) out.push("最後の行に #神楽 がありません");
+  if (tags.length > 2) out.push("ハッシュタグは2個まで");
+  if (/[ 　]$/m.test(t)) out.push("行末に空白があります");
+  return out;
 }
 
 /** 日本時間の日付に n 日足す(YYYY-MM-DD) */

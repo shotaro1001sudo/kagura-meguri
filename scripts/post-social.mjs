@@ -15,7 +15,7 @@
 import { readFileSync, writeFileSync, existsSync, appendFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { pathToFileURL } from "node:url";
-import { planDays, composeById, postableInfo } from "./lib/x-post.mjs";
+import { planDays, composeById, postableInfo, checkPost } from "./lib/x-post.mjs";
 import { themeWeights } from "./lib/social-performance.mjs";
 
 const API = "https://api.buffer.com";
@@ -166,7 +166,7 @@ async function main() {
   if (social.xPremiumUntil) console.log(`X Premium の長い投稿: ${social.xPremiumUntil} の前日に出る投稿まで(それ以降は280字)`);
   const plan = planDays({ days, events, info, posted, todayJst: today, baseUrl: cfg.baseUrl, social, now, weights, hooks });
   const save = () => writeFileSync(postedFile, JSON.stringify(posted, null, 2) + "\n");
-  const label = (p) => `[${p.type}${p.style === "hook" ? "・書き出しあり" : ""}${p.long ? (p.format === "medium" ? "・中くらい" : "・長い投稿") : ""}${p.link === "tail" ? "・URLは最後" : p.link ? "" : "・URLなし"}]`;
+  const label = (p) => `[${p.type}${/hook/.test(p.style ?? "") ? "・書き出しあり" : ""}${p.long ? (p.format === "medium" ? "・中くらい" : "・長い投稿") : ""}${p.link === "tail" ? "・URLは最後" : p.link ? "" : "・URLなし"}]`;
 
   // Buffer が X の Premium を認識していなければ、長い投稿は断られるので、最初から280字の文面にする
   let target = null, shortOnly = false;
@@ -224,6 +224,8 @@ async function main() {
   let failed = false;
   for (const p of plan) {
     console.log(`--- ${jstLabel(p.dueAt)} ${label(p)} ${p.id} ---\n${p.text}\n`);
+    // 形の点検(note の記事の点検と同じ考え方)。見つかっても予約は止めず、ログに出す(週次の振り返りで直す)
+    for (const w of checkPost(p)) console.log(`△ 形の点検: ${w}`);
     if (!live) continue;
     try {
       let sent = p.text;
