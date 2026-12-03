@@ -28,6 +28,7 @@ import { collectTests } from "./collect.mjs";
 import { affiliateCoverageTests } from "./affiliate-coverage.mjs";
 import { notifyTests } from "./notify.mjs";
 import { xpostTests } from "./xpost.mjs";
+import { noteBodyTests } from "./note-body.mjs";
 import { weeklyReviewTests } from "./weekly-review.mjs";
 import { analyticsHistoryTests } from "./analytics-history.mjs";
 import { socialPerformanceTests } from "./social-performance.mjs";
@@ -364,6 +365,7 @@ const TESTS = [
   ["notify", async () => { await notifyTests({ ok, section }); }],
   ["weekend", async () => { weekendTests({ ok, section, build }); }],
   ["xpost", async () => { xpostTests({ ok, section }); }],
+  ["noteBody", async () => { noteBodyTests({ ok, section }); }],
   ["weeklyReview", async () => { weeklyReviewTests({ ok, section }); }],
   ["analyticsHistory", async () => { analyticsHistoryTests({ ok, section }); }],
   ["socialPerformance", async () => { socialPerformanceTests({ ok, section }); }],
