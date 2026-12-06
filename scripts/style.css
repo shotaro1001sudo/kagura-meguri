@@ -608,7 +608,7 @@ table.info{border-collapse:collapse;width:100%;margin:12px 0 20px}
 .keyinfo tr:first-child td{font-family:var(--serif);font-size:var(--fs-l);font-weight:500}
 .btn.sm{min-height:44px;padding:6px 14px;font-size:var(--fs-xs);letter-spacing:.06em}
 .actions{margin:0 0 14px}
-.share{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;margin:0 0 32px}.share .meta{margin-right:6px}
+.share{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;margin:0 0 32px}.share:has(+.line-follow){margin-bottom:12px}.share .meta{margin-right:6px}
 .dates{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:24px 0}.dates .meta{margin-right:2px}
 table.info th{text-align:left;width:5.5em;color:var(--mut);font-weight:400;font-size:var(--fs-s);vertical-align:top;letter-spacing:.08em}
 table.info th,table.info td{padding:12px 4px;border-bottom:1px solid var(--line)}

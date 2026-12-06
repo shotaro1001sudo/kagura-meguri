@@ -24,6 +24,7 @@ import { sponsorHtml, sponsorArticleSampleHtml, SAMPLE_SPONSOR, SPONSOR_CSS } fr
 import { sponsorErrors, activeSponsors, sponsorSlot, sponsorCoverage, listSponsorTile } from "./lib/sponsor-slots.mjs";
 import { mediaStatsErrors, statsFresh } from "./lib/media-stats.mjs";
 import { REGIONS, regionOf } from "./lib/util.mjs";
+import { followUrl } from "./lib/line-digest.mjs";
 import { validKey as validIndexNowKey } from "./lib/indexnow.mjs";
 import { pngToIco } from "./lib/ico.mjs";
 import { weekendRange, rangeLabel, mdLabel, regularOn, isDaily, addDays, holidayName, regularStatus, regularNextDates, regularNominalDate, PAUSE_DAYS } from "./lib/dates.mjs";
@@ -54,6 +55,7 @@ if (process.env.TEST_FORM_ENDPOINT) cfg.form ={ ...cfg.form, endpoint: process.e
 if (process.env.TEST_AUTOPUBLISH) cfg.collect = { ...cfg.collect, autoPublish: process.env.TEST_AUTOPUBLISH === "1" };
 if (process.env.TEST_GA != null) cfg.analyticsId = process.env.TEST_GA; // テスト用(空文字で無効)
 if (process.env.TEST_CB != null) cfg.cookiebotId = process.env.TEST_CB; // テスト用(空文字で無効)
+if (process.env.TEST_LINE != null) cfg.line = { ...cfg.line, basicId: process.env.TEST_LINE }; // テスト用(LINEの友だち追加の入口)
 if (process.env.TEST_GOATCOUNTER != null) cfg.goatcounter = process.env.TEST_GOATCOUNTER; // テスト用(空文字で無効)
 // アクセス解析 GoatCounter(Cookie を使わない)。コードは英小文字・数字・ハイフン(https://<コード>.goatcounter.com)
 if (cfg.goatcounter && !/^[a-z0-9-]+$/.test(cfg.goatcounter)) { console.error("config.json の goatcounter は、英小文字・数字・ハイフンのコードにしてください"); process.exit(1); }
@@ -1222,6 +1224,8 @@ const gcalEvent = (e) => {
 const vcal = (list) => ["BEGIN:VCALENDAR", "VERSION:2.0", `PRODID:-//${cfg.siteName}//JA`, "CALSCALE:GREGORIAN", `X-WR-CALNAME:${ie(cfg.siteName)}`, "X-WR-TIMEZONE:Asia/Tokyo", ...list.flatMap(veventLines), "END:VCALENDAR"].join("\r\n") + "\r\n";
 // 共有: LINE で送る・リンクをコピー(押したときだけ、外部へ移動する。コピーはこのページの中だけで動く)
 const shareBlock = (path, title) => { const url = `${cfg.baseUrl}${path}`; return `<p class="share"><span class="meta">共有</span><a class="btn ghost sm" href="https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(url)}" target="_blank" rel="noopener" data-goatcounter-click="share-line">LINEで送る</a><button type="button" class="btn ghost sm" data-copy="${esc(url)}">リンクをコピー</button></p>${clientJs("share")}`; };
+// LINE公式アカウントの友だち追加(config.json の line.basicId が空なら出さない)。配信は scripts/line-digest.mjs
+const lineFollow = () => cfg.line?.basicId ? `<p class="share line-follow"><span class="meta">LINEでお知らせ</span><a class="btn sm" href="${esc(followUrl(cfg.line.basicId))}" target="_blank" rel="noopener" data-goatcounter-click="line-follow">これから2週間の神楽を、2週に1回受け取る</a></p>` : "";
 // 開催までの日数(毎日のビルドで更新される)。当日・翌日は言葉で、それ以降は「あと◯日」
 const daysUntil = (ymd) => Math.round((Date.parse(`${ymd}T00:00Z`) - Date.parse(`${nowJst.slice(0, 10)}T00:00Z`)) / 864e5);
 const untilBadge = (e) => {
@@ -1290,7 +1294,7 @@ ${e.url ? `<p class="actions"><a class="btn" data-official-link href="${esc(e.ur
 <tr><th>料金</th><td>${e.fee ? cellLines(e.fee) : "未確認"}</td></tr><tr><th>予約要否</th><td>${esc(unknownAs(reservationLabel(e)))}</td></tr></table>${unknownNote(e.timeUnknown || !e.venue || !e.fee || reservationLabel(e) === "要確認")}${glossHtml(e, { esc })}</div>
 ${noteBlock(e)}
 ${others.length ? `<p class="dates"><span class="meta">ほかの日程:</span> ${others.map((x) => `<a class="chip" href="/events/${x.id}.html">${esc(mdw(x.start.slice(0, 10)))}</a>`).join("")}</p>` : ""}
-${shareBlock(`/events/${e.id}.html`, e.name)}</div>
+${shareBlock(`/events/${e.id}.html`, e.name)}${lineFollow()}</div>
 ${isUpcoming(e) ? `<div class="d-side">${sponsorFor("event", e, { side: true })}${stayBlock(e)}${planningLinks(e,today,experienceAff,{prep:false,rakuten:rakutenOn})}${prStrip(e,'event_rental')}</div>` : ""}<div class="d-rest">
 ${isUpcoming(e) ? "" : related(e)}
 ${sourceNote(e)}
@@ -1341,7 +1345,7 @@ for (const r of regular) {
 <div class="dpage"><div class="d-lead">${nextProgramHtml(r)}<div class="desc-lead">${descParas(shownDesc(r, !r.fee || !r.venue || reservationLabel(r) === "要確認"))}</div>
 ${r.url ? `<p class="actions"><a class="btn" data-official-link href="${esc(r.url)}" rel="noopener" target="_blank">公式情報を見る</a></p>` : ""}</div><div class="d-top">${bookingFlowHtml(r)}<div class="keyinfo" id="performance-info" tabindex="-1"><table class="info">${r.schedule ? `<tr><th>公演日時</th><td>${scheduleCell(r.schedule)}</td></tr>` : ""}${row("期間", r.season)}${row("休演日", r.closed)}<tr><th>会場</th><td>${venueCell(r, "")}</td></tr>${row("料金", r.fee || "未確認")}${row("予約要否", unknownAs(reservationLabel(r)))}${row("予約・受付方法", r.booking)}</table>${unknownNote(!r.fee || !r.venue || reservationLabel(r) === "要確認")}${glossHtml(r, { esc })}</div>
 ${programTable(r)}
-${shareBlock(`/regular/${r.id}.html`, r.name)}</div>
+${shareBlock(`/regular/${r.id}.html`, r.name)}${lineFollow()}</div>
 <div class="d-side">${sponsorFor("regular", r, { side: true })}${affiliateBlock(r)}${planningLinks(r,today,experienceAff,{prep:false,rakuten:rakutenOn})}${prStrip(r,'regular_rental')}</div><div class="d-rest">
 ${sourceNote(r)}
 ${offerCards(visitorPlanning,'experiences',r,today,'regular_experiences')}${learnBlock(moreOffers, { kagura: r.kagura, prefecture: r.prefecture }, today, "regular_learn")}${furusatoBlock(moreOffers, { prefecture: r.prefecture, city: r.city ?? "", towns: [r.city] }, today, "regular_furusato")}
@@ -1399,7 +1403,7 @@ ${weekendRegions.length ? `<nav class="weekend-regions chiprow" aria-label="こ�
 <div class="dpage"><div class="d-lead narrow">${adSlot(cfg.adsense.slotList)}<h2>開催予定${items.length ? `(${items.length}件)` : ""}</h2></div><div class="d-top">
 ${withStrips(items, "/weekend.html", { wide: true }) || empty(`${esc(wkLabel)}の開催情報は、いまのところ見つかっていません。${wkDaily.length ? "毎晩の定期公演なら、今週末も観られます。" : ""}`)}
 ${dailyBlock(wkDaily)}
-</div><div class="d-side">${tripBand("weekend", "週末の宿を探す")}${selfPair("weekend")}${prStripFor("/weekend.html", { wide: true })}</div><div class="d-rest">
+${lineFollow()}</div><div class="d-side">${tripBand("weekend", "週末の宿を探す")}${selfPair("weekend")}${prStripFor("/weekend.html", { wide: true })}</div><div class="d-rest">
 ${after.length ? `<h2>このあとの神楽</h2>${after.map((e) => card(e)).join("")}` : ""}
 ${otherWays("/weekend.html")}</div></div>`,
   }));

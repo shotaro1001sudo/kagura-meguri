@@ -1,0 +1,46 @@
+name: line-digest
+# LINE公式アカウントへ「これから2週間の神楽」を一斉配信する(2週に1回、木曜か金曜の日中)。
+# 木・金のお昼に動き、送るかどうかは scripts/line-digest.mjs が決める(木・金の 9〜21時、前の配信から13日以上)。
+# GitHub の決まった時刻の起動は数時間遅れることがあるため、早めに起こして、夜に届かないようにしている。
+# Secrets の LINE_CHANNEL_ACCESS_TOKEN が未設定なら、文面の表示だけ(試運転)。
+on:
+  schedule:
+    - cron: "0 3 * * 4,5" # 木・金 12:00 JST
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "送らずに、文面だけ出す(試運転)"
+        type: boolean
+        default: true
+      force:
+        description: "曜日・間隔の判断を飛ばす(今すぐ送るとき)"
+        type: boolean
+        default: false
+permissions:
+  contents: write   # data/line-sent.json(配信の記録)を、mainにコミットする
+  issues: write     # 失敗したとき、Issueで知らせる
+concurrency: { group: line-digest, cancel-in-progress: false }
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: 24 }
+      - run: node scripts/line-digest.mjs
+        env:
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+          FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force }}
+          LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/line-sent.json 2>/dev/null || exit 0
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "chore(auto): LINEの配信の記録 $(date -u +%F)"
+          git pull --rebase --autostash
+          git push
+      - if: ${{ failure() }}
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh issue create --title "LINEの配信が失敗しました($(date -u +%F))" --body "ログ: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"

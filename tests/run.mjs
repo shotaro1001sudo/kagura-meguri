@@ -28,6 +28,7 @@ import { collectTests } from "./collect.mjs";
 import { affiliateCoverageTests } from "./affiliate-coverage.mjs";
 import { notifyTests } from "./notify.mjs";
 import { xpostTests } from "./xpost.mjs";
+import { lineDigestTests } from "./line-digest.mjs";
 import { noteBodyTests } from "./note-body.mjs";
 import { weeklyReviewTests } from "./weekly-review.mjs";
 import { analyticsHistoryTests } from "./analytics-history.mjs";
@@ -365,6 +366,7 @@ const TESTS = [
   ["notify", async () => { await notifyTests({ ok, section }); }],
   ["weekend", async () => { weekendTests({ ok, section, build }); }],
   ["xpost", async () => { xpostTests({ ok, section }); }],
+  ["lineDigest", async () => { await lineDigestTests({ ok, section, build }); }],
   ["noteBody", async () => { noteBodyTests({ ok, section }); }],
   ["weeklyReview", async () => { weeklyReviewTests({ ok, section }); }],
   ["analyticsHistory", async () => { analyticsHistoryTests({ ok, section }); }],
@@ -409,7 +411,7 @@ const TESTS = [
 
 // おおよその時間(秒)。TEST_TIMING=1 node tests/run.mjs で測れる。ここにないテストは1秒とみなす。
 // 測り直さなくても結果は正しい(配り方が少し偏るだけ)。
-const SECONDS = { admin: 15, policy: 11, collect: 10, seo: 10, extra: 9, core: 5, sideEffect: 4, editorial: 3, quiz: 3, visitorPlanning: 3, home: 3, valuecommerceIssued: 3, goatcounterPause: 3, notify: 2, motion: 2, analyticsSync: 2, weekend: 2, guide: 2, sponsor: 2, ux: 2, affiliateCoverage: 2 };
+const SECONDS = { admin: 15, policy: 11, collect: 10, seo: 10, extra: 9, core: 5, sideEffect: 4, editorial: 3, quiz: 3, visitorPlanning: 3, home: 3, valuecommerceIssued: 3, goatcounterPause: 3, notify: 2, motion: 2, analyticsSync: 2, weekend: 2, lineDigest: 2, guide: 2, sponsor: 2, ux: 2, affiliateCoverage: 2 };
 // 時間のかかる順に、いちばん空いているグループへ配る(どのプロセスでも同じ結果になる)
 const groupOf = (() => {
   const memo = new Map();
