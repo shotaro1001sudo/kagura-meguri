@@ -1,6 +1,6 @@
 // 神楽の呼び名の扱い(2026-11-26 神楽の関係者からの指摘を受けて決めたこと)
 //  - 「広島神楽」「安芸高田神楽」を種類として扱わない。古い URL は、新しいページへ案内する(検索には載せない)
-//  - 系統を確かめられていない開催は「広島県の神楽」。種類のページは作らず、リンクは県のページへ。開催のページでは「(系統は未確認)」と書く
+//  - 系統を確かめられていない開催は「広島県の神楽」。種類のページは作らず、リンクは県のページへ。開催のページでも「広島県の神楽」とだけ書き、「系統は未確認」は出さない
 //  - 種類のページの冒頭に、呼び名が何を指すか(naming)。追加の欄(sections)。解説の確認日と、指摘の窓口
 //  - 県のページに、県内の神楽の分け方(誰の分け方かを書く)。解説の編集方針と訂正の記録のページ
 import { readFileSync, writeFileSync, mkdtempSync, rmSync, existsSync } from "node:fs";
@@ -59,7 +59,7 @@ export function kaguraNamesTests({ ok, section, build }) {
     // 県単位の呼び名
     ok(!existsSync(join(out, "kagura", "広島県の神楽.html")) && !page("kagura/index.html")("main").text().includes("広島県の神楽"), "「広島県の神楽」の種類のページは作らず、種類の一覧にも並べない");
     const $u = page("events/t-unk.html"), $m = page("events/t-mixed.html");
-    ok($u(".hero a.tag.gold").text() === "広島県の神楽(系統は未確認)" && $u(".hero a.tag.gold").attr("href") === prefPath, "系統を確かめられていない開催のページ: 札は「広島県の神楽(系統は未確認)」、リンクは県のページ", $u(".hero a.tag.gold").text());
+    ok($u(".hero a.tag.gold").text() === "広島県の神楽" && !$u("main").text().includes("系統は未確認") && $u(".hero a.tag.gold").attr("href") === prefPath, "系統を確かめられていない開催のページ: 札は「広島県の神楽」だけ(「系統は未確認」は出さない)、リンクは県のページ", $u(".hero a.tag.gold").text());
     ok($m(".hero a.tag.gold").text() === "広島県の神楽(複数の系統の団体が出演)", "複数の系統が出る公演は、kaguraNote の言い方にする", $m(".hero a.tag.gold").text());
     const $p = page("pref/広島県.html");
     ok($p(".card a.tag.gold").filter((_, a) => $p(a).text() === "広島県の神楽").length >= 2 && !$p(`a[href="/kagura/${encodeURIComponent("広島県の神楽")}.html"]`).length, "一覧のカードの札は短く「広島県の神楽」(存在しない種類のページへはリンクしない)");
@@ -90,7 +90,7 @@ export function kaguraNamesTests({ ok, section, build }) {
     // 県のページの分け方
     const g = $p("#pref-groups");
     ok(g.find("dl > div").length === 5 && g.find(`dt a[href="/kagura/${encodeURIComponent("芸北神楽")}.html"]`).length === 1 && g.find("dt").filter((_, d) => $p(d).text().startsWith("比婆荒神神楽")).find("a").length === 0, "広島県のページ: 5つの分け方を並べ、種類のページがあるものだけリンクにする");
-    ok(g.text().includes("広島県観光連盟") && g.text().includes("系統は未確認") && g.find("small.alias").text().includes("安芸十二神祇") && g.find('a[href="/editorial-policy.html"]').length === 1 && $p(`a.textlink[href="#pref-groups"]`).length === 1, "広島県のページ: 誰の分け方か、未確認の扱い、別の書き方を書き、冒頭から分け方の欄へたどれる");
+    ok(g.text().includes("広島県観光連盟") && g.text().includes("系統を確かめられていない") && g.find("small.alias").text().includes("安芸十二神祇") && g.find('a[href="/editorial-policy.html"]').length === 1 && $p(`a.textlink[href="#pref-groups"]`).length === 1, "広島県のページ: 誰の分け方か、未確認の扱い、別の書き方を書き、冒頭から分け方の欄へたどれる");
     ok(!$p("title").text().includes("広島神楽") && $p("h1").text().trim() === "広島県の神楽", "広島県のページの題に「広島神楽」と書かない", $p("title").text());
 
     // 編集方針と訂正の記録

@@ -194,8 +194,8 @@ const prefInfo = existsSync("data/pref-info.json") ? readJson("data/pref-info.js
 const KAGURA_NAMES_FILE = process.env.KAGURA_NAMES_FILE ?? "data/kagura-names.json"; // テストで差し替えられる
 const kaguraNames = existsSync(KAGURA_NAMES_FILE) ? readJson(KAGURA_NAMES_FILE) : {};
 const prefOnly = kaguraNames.prefOnly ?? {};
-// 開催・定期公演のページの種類の札: 系統を確かめられていないものは「広島県の神楽(系統は未確認)」と書く(複数の系統が出る公演は kaguraNote で言い換える)
-const kindLabel = (x) => (prefOnly[x.kagura] ? `${x.kagura}(${x.kaguraNote ?? prefOnly[x.kagura].note})` : x.kagura);
+// 開催・定期公演のページの種類の札: 系統を確かめられていないものは「広島県の神楽」とだけ書く(「系統は未確認」は出さない。2026-12-07 運営者の依頼)。複数の系統が出る公演は kaguraNote を添える
+const kindLabel = (x) => (prefOnly[x.kagura] && x.kaguraNote ? `${x.kagura}(${x.kaguraNote})` : x.kagura);
 // 出典リンクの一覧(外部リンクは、新しいタブで開き、推薦しない旨の rel を付ける)
 // 4件以上あるときは、たたんで1件ずつの行にする(「A / B / C / …」と1段落に10件も並ぶと、どこまでが1件か分かりにくい。2026-11-24)
 const refLink = (r) => `<a href="${esc(r.url)}" rel="noopener noreferrer" target="_blank">${esc(r.name)}</a>`;

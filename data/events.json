@@ -4737,7 +4737,7 @@
   {
     "id": "npo-hiroshima-7baa7491c6",
     "name": "ひろしま夜神楽 山王神楽団",
-    "kagura": "広島県の神楽",
+    "kagura": "芸北神楽",
     "prefecture": "広島県",
     "city": "広島市中区",
     "venue": "JMSアステールプラザ 中ホール",
@@ -4757,12 +4757,15 @@
     "checked": "2026-12-07",
     "lat": 34.38761,
     "lng": 132.4487,
-    "end": "2027-01-21T21:00"
+    "end": "2027-01-21T21:00",
+    "kaguraSource": "NPO広島神楽芸術研究所「神楽の杜」神楽団検索(北広島町)・山王神楽団「伝承されている神楽の区分: 芸北神楽」",
+    "kaguraSourceUrl": "https://www.npo-kagura.jp/kagura-search/kitahiroshima.html",
+    "kaguraChecked": "2026-12-07"
   },
   {
     "id": "npo-hiroshima-6a3c162207",
     "name": "ひろしま夜神楽 鈴張神楽団",
-    "kagura": "広島県の神楽",
+    "kagura": "芸北神楽",
     "prefecture": "広島県",
     "city": "広島市中区",
     "venue": "JMSアステールプラザ 中ホール",
@@ -4782,7 +4785,10 @@
     "checked": "2026-12-07",
     "lat": 34.38761,
     "lng": 132.4487,
-    "end": "2027-02-03T21:00"
+    "end": "2027-02-03T21:00",
+    "kaguraSource": "NPO広島神楽芸術研究所「神楽の杜」神楽団検索(広島市)・鈴張神楽団「伝承されている神楽の区分: 芸北神楽」",
+    "kaguraSourceUrl": "https://www.npo-kagura.jp/kagura-search/hiroshimashi.html",
+    "kaguraChecked": "2026-12-07"
   },
   {
     "id": "npo-hiroshima-6bd8c27463",
@@ -4812,7 +4818,7 @@
   {
     "id": "npo-hiroshima-e04d0d8e81",
     "name": "さえき夢神楽公演 山王神楽団",
-    "kagura": "広島県の神楽",
+    "kagura": "芸北神楽",
     "prefecture": "広島県",
     "city": "広島市佐伯区",
     "venue": "佐伯区民文化センターホール",
@@ -4831,7 +4837,10 @@
     "address": "五日市中央6-1-10",
     "checked": "2026-12-07",
     "lat": 34.3795917,
-    "lng": 132.3595013
+    "lng": 132.3595013,
+    "kaguraSource": "NPO広島神楽芸術研究所「神楽の杜」神楽団検索(北広島町)・山王神楽団「伝承されている神楽の区分: 芸北神楽」",
+    "kaguraSourceUrl": "https://www.npo-kagura.jp/kagura-search/kitahiroshima.html",
+    "kaguraChecked": "2026-12-07"
   },
   {
     "id": "hanamaki-hayachine-0b9d67a594",
