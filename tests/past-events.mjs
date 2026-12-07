@@ -38,6 +38,8 @@ export async function pastEventsTests({ ok, section, build }) {
       { ...base, id: "pe-y2", name: "第2回 テスト年次神楽まつり", kagura: "備中神楽", prefecture: "岡山県", city: "岡山市", start: "2026-11-01T10:00", end: "2026-11-01T15:00", description: "今年の回。" },
       { ...base, id: "pe-thin", name: "テスト説明なし神楽", prefecture: "鳥取県", city: "鳥取市", start: "2026-09-20T10:00", end: "2026-09-20T12:00" },
       { ...base, id: "pe-ancient", name: "テスト古い神楽", kagura: "テスト古神楽", prefecture: "沖縄県", city: "那覇市", start: "2025-07-01T10:00", end: "2025-07-01T12:00", description: "古い開催。" },
+      { ...base, id: "pe-hiro-ended", name: "テスト広島の終了公演", prefecture: "広島県", city: "広島市", start: "2026-09-10T10:00", end: "2026-09-10T12:00", description: "終了した公演。" },
+      { ...base, id: "pe-hiro-upcoming", name: "テスト広島の別公演", prefecture: "広島県", city: "広島市", start: "2026-11-22T10:00", end: "2026-11-22T12:00", description: "開催予定。" },
       // 開催予定のない種類のページ(庄内神楽・大分県)の「近くで観られる神楽」に出る、同じ地方の開催予定
       { ...base, id: "pe-near", name: "テスト近くの夜神楽", kagura: "高千穂神楽", prefecture: "宮崎県", city: "高千穂町", start: "2026-11-20T19:00", end: "2026-11-21T09:00", description: "近くの開催。" },
     ];
@@ -58,6 +60,10 @@ export async function pastEventsTests({ ok, section, build }) {
     ok(ended(".ended-note a[href='/kagura/%E5%BA%84%E5%86%85%E7%A5%9E%E6%A5%BD.html']").length === 1 && ended(".ended-note a[href='/pref/%E5%A4%A7%E5%88%86%E7%9C%8C.html']").length === 1, "同じ種類・同じ県の日程へ案内する");
     ok(ended('meta[name="description"]').attr("content").includes("で開催された") && !ended('meta[name="description"]').attr("content").includes("で開催される"), "説明文は過去形");
     ok(ended(".tocal").length === 0 && ended(".d-side").length === 0, "終わった開催には、カレンダー登録・宿の列を出さない");
+
+    ok(ended('[data-goatcounter-click="ended-pref"]').length === 0, "県内の掲載予定がなければ、新しい日程を約束しない");
+    const pastHiro = page("events/pe-hiro-ended.html");
+    ok(pastHiro('.ended-note a.btn[data-goatcounter-click="ended-pref"][href="/pref/%E5%BA%83%E5%B3%B6%E7%9C%8C.html"]').length === 1, "次回が未掲載で県内の予定があれば、終了告知の直下から県の日程へ案内する");
 
     const y1 = page("events/pe-y1.html");
     ok(robots("events/pe-y1.html") === "noindex,follow" && !inSm("/events/pe-y1.html"), "次の回がある終わった開催は、検索に載せない");

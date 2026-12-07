@@ -1255,10 +1255,14 @@ const endedNote = (e) => {
       ? `<p class="ended-next">次の回は <strong>${nobr(esc(dayLabel(n.start.slice(0, 10))))}</strong> です。</p><p class="actions"><a class="btn" href="/events/${n.id}.html" data-goatcounter-click="ended-next">次の回のページを見る</a></p>`
       : `<p class="ended-next">その後の回(${nobr(esc(dayLabel(n.start.slice(0, 10))))})も終了しました。<a href="/events/${n.id}.html">いちばん新しい回のページ</a>に、確かめた情報をまとめています。</p>`)
     : "";
-  const links = [e.kagura && !prefOnly[e.kagura] ? `<a href="${kaguraHref(e.kagura)}">${esc(e.kagura)}の日程</a>` : "", `<a href="${prefHref(e.prefecture)}">${esc(e.prefecture)}の神楽の日程</a>`].filter(Boolean);
+  const hasUpcomingEdition = n && isUpcoming(n);
+  const prefLink = `<a href="${prefHref(e.prefecture)}">${esc(e.prefecture)}の神楽の日程</a>`;
+  const prefAction = !hasUpcomingEdition && upcoming.some((x) => x.prefecture === e.prefecture)
+    ? `<p class="actions"><a class="btn" href="${prefHref(e.prefecture)}" data-goatcounter-click="ended-pref">${esc(e.prefecture)}で次に観られる神楽を探す</a></p>` : "";
+  const links = [e.kagura && !prefOnly[e.kagura] ? `<a href="${kaguraHref(e.kagura)}">${esc(e.kagura)}の日程</a>` : "", prefAction ? "" : prefLink].filter(Boolean);
   // 文(2026-11-18 運営者の依頼で直した): 「終了しました」「開かれました」の重なりをまとめ、要点が当時の情報だと具体的に書く。一文ずつ段落を分ける。
   // 次の回がまだ載っていないときは、載るかどうか分からないので、次の回のことは書かない
-  return `<section class="ended-note" aria-label="開催の終了"><p><strong>${nobr(esc(held))}に開かれ、終了しました。</strong></p><p>下記の日時や料金などは、そのときの情報です。</p>${nextHtml}<p class="meta">ほかの開催は、${links.join("や")}から探せます。</p></section>`;
+  return `<section class="ended-note" aria-label="開催の終了"><p><strong>${nobr(esc(held))}に開かれ、終了しました。</strong></p><p>下記の日時や料金などは、そのときの情報です。</p>${nextHtml}${prefAction}${links.length ? `<p class="meta">ほかの開催は、${links.join("や")}から探せます。</p>` : ""}</section>`;
 };
 for (const e of events) {
   const JST = "+09:00";
