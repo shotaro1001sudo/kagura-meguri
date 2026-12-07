@@ -2312,7 +2312,7 @@
   {
     "id": "npo-hiroshima-b9782fa4ee",
     "name": "あさきた神楽公演 宮崎神楽団",
-    "kagura": "広島県の神楽",
+    "kagura": "芸北神楽",
     "prefecture": "広島県",
     "city": "広島市安佐北区",
     "venue": "安佐北区民文化センター ホール",
@@ -2331,7 +2331,10 @@
     "address": "可部7丁目28-25",
     "lat": 34.5258976,
     "lng": 132.5077501,
-    "checked": "2026-11-04"
+    "checked": "2026-11-04",
+    "kaguraSource": "広島市「ひろしま市民と市政」安佐北区版(令和4年3月1日号)・「宮崎神楽団による『紅葉狩』(新舞)」「旧舞・新舞は、どちらも芸北神楽と呼ばれるもの」",
+    "kaguraSourceUrl": "https://www.city.hiroshima.lg.jp/www/koho/shimintoshiseir040301/shimintoshisei/ward/asakita/topics/topics01.html",
+    "kaguraChecked": "2026-12-07"
   },
   {
     "id": "michinoeki-chiyoda-kagura-2027-03",
@@ -4077,7 +4080,7 @@
   {
     "id": "hiroshima-shinshun-yokagura-2027-01-10",
     "name": "ひろしま宵めぐり「新春夜神楽」(飯室神楽団)",
-    "kagura": "広島県の神楽",
+    "kagura": "芸北神楽",
     "prefecture": "広島県",
     "city": "広島市中区",
     "venue": "旧日本銀行広島支店 1階ロビー",
@@ -4091,7 +4094,10 @@
     "checked": "2026-11-19",
     "status": "published",
     "lat": 34.39147,
-    "lng": 132.45651
+    "lng": 132.45651,
+    "kaguraSource": "NPO広島神楽芸術研究所「神楽の杜」神楽団検索(広島市)・飯室神楽団「伝承されている神楽の区分: 芸北神楽・山県舞(矢上系)・高田舞(阿須那系)」",
+    "kaguraSourceUrl": "https://www.npo-kagura.jp/kagura-search/hiroshimashi.html",
+    "kaguraChecked": "2026-12-07"
   },
   {
     "id": "hiroshima-shinshun-yokagura-2027-01-11",
