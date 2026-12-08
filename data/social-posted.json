@@ -1985,5 +1985,101 @@
     "bufferId": "6b15c74cafaba15fcfecf914",
     "date": "2026-12-08",
     "hash": "67a9a7d724855c54"
+  },
+  {
+    "id": "r:kind:鎌倉神楽",
+    "type": "reading",
+    "style": "hook",
+    "link": "tail",
+    "long": true,
+    "format": "medium",
+    "dueAt": "2026-12-08T14:00:00.000Z",
+    "bufferId": "6b17666e8f7a00e624e3ffc2",
+    "date": "2026-12-08",
+    "hash": "73b5f8cd4838fe8a"
+  },
+  {
+    "id": "r:history:海南神社面神楽:0",
+    "type": "reading",
+    "style": "label",
+    "link": false,
+    "long": false,
+    "format": "short",
+    "dueAt": "2026-12-08T18:00:00.000Z",
+    "bufferId": "6b17666eb0e92e6cb1b1e296",
+    "date": "2026-12-08",
+    "hash": "d669e625e53d9674"
+  },
+  {
+    "id": "yuki-lodge-kagura-2026-12-13",
+    "type": "event",
+    "style": "event",
+    "link": true,
+    "long": true,
+    "format": "long",
+    "dueAt": "2026-12-08T22:00:00.000Z",
+    "bufferId": "6b17666e8f7a00e624e3fff0",
+    "date": "2026-12-09",
+    "hash": "79bacc145663913b"
+  },
+  {
+    "id": "yufuin-tsukiichi-2026-12-13",
+    "type": "event",
+    "style": "event",
+    "link": true,
+    "long": true,
+    "format": "medium",
+    "dueAt": "2026-12-09T02:00:00.000Z",
+    "bufferId": "6b17666fb0e92e6cb1b1e2d7",
+    "date": "2026-12-09",
+    "hash": "393f8c76b292a733"
+  },
+  {
+    "id": "r:history:海南神社面神楽:1",
+    "type": "reading",
+    "style": "hook",
+    "link": false,
+    "long": false,
+    "format": "short",
+    "dueAt": "2026-12-09T06:00:00.000Z",
+    "bufferId": "6b17666fca111b1e871d7bef",
+    "date": "2026-12-09",
+    "hash": "4b0938602a4284e0"
+  },
+  {
+    "id": "niimi-kagura-kyoenkai-2026",
+    "type": "event",
+    "style": "event",
+    "link": true,
+    "long": true,
+    "format": "medium",
+    "dueAt": "2026-12-09T10:00:00.000Z",
+    "bufferId": "6b17666ffefd84487b30dc37",
+    "date": "2026-12-09",
+    "hash": "c8045a16bcbd07ce"
+  },
+  {
+    "id": "r:kind:備中神楽",
+    "type": "reading",
+    "style": "hook",
+    "link": false,
+    "long": false,
+    "format": "short",
+    "dueAt": "2026-12-09T14:00:00.000Z",
+    "bufferId": "6b17666fb0e92e6cb1b1e30e",
+    "date": "2026-12-09",
+    "hash": "f59239286c3d8377"
+  },
+  {
+    "id": "r:viewing:保呂羽山の霜月神楽:0",
+    "type": "reading",
+    "style": "label",
+    "link": "tail",
+    "long": true,
+    "format": "long",
+    "dueAt": "2026-12-09T18:00:00.000Z",
+    "bufferId": "6b17666ffefd84487b30dc6a",
+    "date": "2026-12-09",
+    "hash": "f7765376db7ba1b6"
   }
 ]
