@@ -115,6 +115,8 @@ export function reconcile({ events, candidates, source, now, rejectedIds = new S
     if (rejectedIds.has(ev.id)) { sum.rejected++; continue; }
     const existing = out.find((e) => e.id === ev.id);
     if (existing) {
+      // 公式中止を確認した回は、取得元に戻っても手動確認なしに再掲載しない。
+      if (existing.status === "withdrawn" && existing.cancellationConfirmed === true) { sum.unchanged++; continue; }
       if (existing.auto) {
         existing.lastSeen = stamp; existing.misses = 0;
         noteTimeDifference(existing, ev);
