@@ -69,7 +69,8 @@ const SPONSORS_FILE = process.env.SPONSORS_FILE ?? "data/sponsors.json"; // 協�
 const sponsorsData = existsSync(SPONSORS_FILE) ? readJson(SPONSORS_FILE) : [];
 const MEDIA_STATS_FILE = process.env.MEDIA_STATS_FILE ?? "data/media-stats.json"; // 協賛のページに載せるアクセスの概数。node scripts/media-stats.mjs が作る
 const mediaStats = existsSync(MEDIA_STATS_FILE) ? readJson(MEDIA_STATS_FILE) : null;
-const rawEvents = readJson(EVENTS_FILE).filter((e) => e.status === "published");
+const eventRecords = readJson(EVENTS_FILE);
+const rawEvents = eventRecords.filter((e) => e.status === "published");
 const rawRegular = (existsSync(REGULAR_FILE) ? readJson(REGULAR_FILE) : []).filter((r) => r.status === "published");
 
 // ---------- 入力データの検査: 壊れたデータは公開せず、ビルドを止める ----------
@@ -1307,6 +1308,20 @@ ${isUpcoming(e) ? related(e) : ""}
 ${otherWays()}
 ${adSlot(cfg.adsense.slotDetail)}</div></div>`,
     railCar: isUpcoming(e) ? transportSection(visitorPlanning,e,today,'event_rental',{rail:true}) : "",
+  }));
+}
+
+// 中止が公式に確認できた開催は、開催一覧には載せず、共有済みURLで中止を案内する。
+for (const e of eventRecords.filter((x) => x.status === "withdrawn" && x.cancellationConfirmed === true)) {
+  const path = `/events/${e.id}.html`;
+  const date = jpDate(e.start.slice(0, 10));
+  const notice = `${date}に予定されていた「${e.name}」は中止になりました。`;
+  const prefLink = upcoming.some((x) => x.prefecture === e.prefecture) || rawRegular.some((x) => x.prefecture === e.prefecture);
+  write(`dist${path}`, layout({
+    title: `【開催中止】${e.name} | ${cfg.siteName}`, desc: notice, path, noindex: true,
+    body: `${hero(esc(e.name), "開催中止")}<p class="lead"><strong>${esc(notice)}</strong></p>
+<p class="actions"><a class="btn" data-official-link href="${esc(e.url)}" rel="noopener" target="_blank">公式の中止案内を見る</a></p>
+<p><a href="${prefLink ? prefHref(e.prefecture) : "/calendar.html"}">${esc(prefLink ? `${e.prefecture}で次に観られる神楽を探す` : "ほかの神楽を探す")}</a></p>`,
   }));
 }
 
