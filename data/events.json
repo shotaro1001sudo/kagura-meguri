@@ -4859,19 +4859,20 @@
     "venue": "大迫交流活性化センター",
     "start": "2027-02-14T00:00",
     "timeUnknown": true,
-    "fee": "",
+    "fee": "当日1,000円・小学生以下無料",
     "url": "https://www.kanko-hanamaki.ne.jp/event/event_detail.php?id=1061&m=2",
-    "description": "",
+    "description": "花巻市大迫町で毎月第2日曜に開かれる「神楽の日」の2月の回で、早池峰神社の奉納神楽として伝わる岳神楽が舞います。早池峰神楽は国の重要無形民俗文化財です。10時開場、正午から1時間の休憩をはさんで15時まで。当日券のみで、小学生以下は無料です。",
+    "source": "花巻観光協会 イベントカレンダー(早池峰神楽・おおはさま神楽の日)",
+    "status": "published",
     "auto": true,
     "sourceId": "hanamaki-hayachine",
-    "source": "花巻観光協会 イベントカレンダー(早池峰神楽・おおはさま神楽の日)",
     "sourceUrl": "https://www.kanko-hanamaki.ne.jp/event/index.php",
     "firstSeen": "2026-12-07",
     "lastSeen": "2026-12-07",
     "misses": 0,
-    "status": "published",
     "lat": 39.4483,
     "lng": 141.33391,
-    "geoPrecision": "area"
+    "geoPrecision": "area",
+    "reservationStatus": "not_required"
   }
 ]
