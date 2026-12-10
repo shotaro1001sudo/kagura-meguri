@@ -2141,5 +2141,89 @@
     "bufferId": "6b18945b9c627bfde27bcfce",
     "date": "2026-12-10",
     "hash": "51313057c7dcfa28"
+  },
+  {
+    "id": "r:feature:十二神祇神楽:2",
+    "type": "reading",
+    "style": "label",
+    "link": "tail",
+    "long": true,
+    "format": "medium",
+    "dueAt": "2026-12-10T18:00:00.000Z",
+    "bufferId": "6b1a1863355f9248a6a2268c",
+    "date": "2026-12-10",
+    "hash": "6800eb4db7be7c27"
+  },
+  {
+    "id": "tohyama-shimotsuki-yaegouchi-2026",
+    "type": "event",
+    "style": "event",
+    "link": true,
+    "long": true,
+    "format": "medium",
+    "dueAt": "2026-12-10T22:00:00.000Z",
+    "bufferId": "6b1a1863bb66ce25c4683c29",
+    "date": "2026-12-11",
+    "hash": "176e23d5fabce190"
+  },
+  {
+    "id": "tsurugaoka-gochinza-kinensai-2026",
+    "type": "event",
+    "style": "event-hook",
+    "link": true,
+    "long": true,
+    "format": "long",
+    "dueAt": "2026-12-11T02:00:00.000Z",
+    "bufferId": "6b1a1863033b52d9fd77139f",
+    "date": "2026-12-11",
+    "hash": "7ed75d3f03324939"
+  },
+  {
+    "id": "r:page:weekend:2026-12-11",
+    "type": "reading",
+    "style": "label",
+    "link": true,
+    "long": false,
+    "format": "short",
+    "dueAt": "2026-12-11T06:00:00.000Z",
+    "bufferId": "6b1a186340c646cba989843a",
+    "date": "2026-12-11",
+    "hash": "0247cab60a20c0f4"
+  },
+  {
+    "id": "kasuga-wakamiya-onmatsuri-2026",
+    "type": "event",
+    "style": "event",
+    "link": true,
+    "long": true,
+    "format": "long",
+    "dueAt": "2026-12-11T10:00:00.000Z",
+    "bufferId": "6b1a1863033b52d9fd7713a0",
+    "date": "2026-12-11",
+    "hash": "3cd417990af6738f"
+  },
+  {
+    "id": "r:history:十二神祇神楽:0",
+    "type": "reading",
+    "style": "label",
+    "link": "tail",
+    "long": true,
+    "format": "medium",
+    "dueAt": "2026-12-11T14:00:00.000Z",
+    "bufferId": "6b1a1864bb66ce25c4683c2b",
+    "date": "2026-12-11",
+    "hash": "8c5cdec9cc5037f4"
+  },
+  {
+    "id": "r:kind:土佐の神楽",
+    "type": "reading",
+    "style": "hook",
+    "link": false,
+    "long": false,
+    "format": "short",
+    "dueAt": "2026-12-11T18:00:00.000Z",
+    "bufferId": "6b1a186440c646cba9898640",
+    "date": "2026-12-11",
+    "hash": "50db70494a83e281"
   }
 ]
