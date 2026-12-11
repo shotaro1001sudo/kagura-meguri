@@ -17,7 +17,7 @@
 //
 // https://kagurameguri.jp/ へのリンクには、計測用の utm を自動で付ける(付いていなければ)。
 // 投稿日は、ファイル名の日付(note-YYYY-MM-DD-…)から。--date YYYY-MM-DD で変えられる。
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { basename } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -128,8 +128,16 @@ const ending = (s) => {
   return e.slice(-2);
 };
 
+// タイトルの先頭が季節・月(検索で打たれる語ではない)
+export const SEASON_HEAD = /^(\d{1,2}月|正月|年末|年始|今週末|今月|来月|この(春|夏|秋|冬)|[春夏秋冬]の)/;
+
+/** NOTE-LOG.md の投稿済みのタイトル(古い順)。その日より前の行だけ(点検し直しで、自分の行と比べないため) */
+export function loggedTitles(log, beforeDate = "9999") {
+  return log.split("\n").map((l) => l.match(/^- (\d{4}-\d{2}-\d{2}) \/ [^/]* \/ ([^/]+?) \/ /)).filter((m) => m && m[1] < beforeDate && m[2] !== "投稿なし").map((m) => m[2].trim());
+}
+
 /** 形の点検。返すのは { errors, warnings }(どちらも日本語の文の配列) */
-export function checkDraft(md, { date } = {}) {
+export function checkDraft(md, { date, pastTitles = [] } = {}) {
   const errors = [], warnings = [];
   const { title, blocks, tags } = parseDraft(md);
   const campaign = campaignOf(date);
@@ -143,6 +151,12 @@ export function checkDraft(md, { date } = {}) {
   else if (tl > 32) errors.push(`タイトルが${tl}字。一覧やSNSで切れないよう、32字までに`);
   else if (tl < 15 || tl > 25) warnings.push(`タイトルは${tl}字。note公式の目安は15〜25字`);
   if (/[【】]|!{2,}|!!|完全|徹底|必見|最強|ヤバ/.test(title)) errors.push(`タイトルに煽りや飾りの記号・語があります: ${title}`);
+  // 過去のタイトルと比べる(pastTitles は古い順。2026-12-12 から: 「12月の〇〇、…」が4本続き、一覧で同じに見えたため)
+  if (title && pastTitles.includes(title)) errors.push(`過去と同じタイトルです: ${title}`);
+  const head4 = [...title].slice(0, 4).join("");
+  const same = pastTitles.slice(-3).find((t) => [...t].slice(0, 4).join("") === head4);
+  if (title && same) errors.push(`直近の記事「${same}」と書き出しが同じです。神楽名・地名・数字など、別の語から始める`);
+  if (SEASON_HEAD.test(title)) warnings.push("季節や月から始まるタイトルです。検索で打たれる神楽名・地名を先に置き、季節は後ろか本文へ");
 
   // リード → 目次 → 見出し の順
   const firstH = blocks.findIndex((b) => b.type === "h2");
@@ -241,7 +255,8 @@ async function main() {
     process.exit(2);
   }
   const md = readFileSync(file, "utf8");
-  const { errors, warnings } = checkDraft(md, { date });
+  const pastTitles = existsSync("NOTE-LOG.md") ? loggedTitles(readFileSync("NOTE-LOG.md", "utf8"), date) : [];
+  const { errors, warnings } = checkDraft(md, { date, pastTitles });
   if (cmd === "check" || errors.length) {
     for (const e of errors) console.log(`✗ ${e}`);
     for (const w of warnings) console.log(`△ ${w}`);

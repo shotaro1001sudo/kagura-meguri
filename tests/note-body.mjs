@@ -1,5 +1,5 @@
 // note の記事の下書き → 貼り付け用 HTML と、形の点検(scripts/note-body.mjs)のテスト。外部へは送らない
-import { toNoteHtml, checkDraft, withUtm, parseDraft, dateFromPath } from "../scripts/note-body.mjs";
+import { toNoteHtml, checkDraft, withUtm, parseDraft, dateFromPath, loggedTitles } from "../scripts/note-body.mjs";
 
 const GOOD = `正月の花祭、豊根村の2晩を歩く
 
@@ -88,6 +88,13 @@ export function noteBodyTests({ ok, section }) {
   ok(/確認できませんでした/.test(errs(GOOD.replace("山伏が伝えた", "時刻は確認できませんでした。山伏が伝えた"))), "書かない言い回しがあると、直すところになる");
   ok(/煽り/.test(errs(GOOD.replace("正月の花祭、豊根村の2晩を歩く", "【完全ガイド】正月の花祭"))), "タイトルの【】や「完全」は、直すところになる");
   ok(/32字/.test(errs(GOOD.replace("正月の花祭、豊根村の2晩を歩く", "あ".repeat(33)))), "長すぎるタイトルは、直すところになる");
+  // タイトルを過去の記事と比べる(2026-12-12 から)
+  const past = ["石見神楽の面は和紙でできている", "12月の高千穂、集落の夜神楽を観に行く", "12月の由布院、駅から歩いて観る庄内神楽", "正月の花祭、豊根村の2晩を歩く"];
+  const t = (title, p) => checkDraft(GOOD.replace("正月の花祭、豊根村の2晩を歩く", title), { date, pastTitles: p });
+  ok(/過去と同じ/.test(t("正月の花祭、豊根村の2晩を歩く", past).errors.join()), "過去と同じタイトルは、直すところになる");
+  ok(/書き出しが同じ/.test(t("12月の島根・美又温泉、大蛇の夜神楽", past).errors.join()) && !/書き出しが同じ/.test(t("石見神楽の大蛇、胴は竹と和紙の提灯", past).errors.join()), "直近3本と書き出し(4字)が同じタイトルは、直すところになる(4本より前は問わない)");
+  ok(/季節や月から/.test(t("12月の島根、大蛇の夜神楽を美又温泉で", []).warnings.join()) && !/季節や月から/.test(t("美又温泉の夜神楽、12月の大蛇を観る", []).warnings.join()), "季節や月から始まるタイトルは、見直しの目安を出す");
+  ok(loggedTitles("- 2026-12-09 / 9 / 由布院の庄内神楽 / https://x / 抽選 / c\n- 2026-11-08 / 投稿なし / x\n- 2026-12-11 / 1 / 美又の大蛇 / https://y / 抽選 / c", "2026-12-11").join() === "由布院の庄内神楽", "NOTE-LOG から、その日より前に投稿したタイトルだけを読む");
   ok(/4個以上/.test(errs(GOOD.replace("## 寒さにそなえて", "### 寒さにそなえて").replace("## 1月3日 上黒川の花祭", "### 1月3日 上黒川の花祭"))), "## 見出しが少ないと、直すところになる");
   ok(/タグ/.test(errs(without("タグ: 神楽, 花祭, 豊根村\n"))) && /「神楽」/.test(errs(GOOD.replace("タグ: 神楽, ", "タグ: "))) && /5個まで/.test(errs(GOOD.replace("豊根村\n", "豊根村, a, b, c\n"))), "ハッシュタグは「神楽」を含めて5個まで");
   ok(/メール/.test(errs(GOOD.replace("山伏が伝えた", "info@example.com 山伏が伝えた"))), "メールアドレスは書かない");
