@@ -2297,5 +2297,77 @@
     "bufferId": "6b1b9033d26164b7b9ebad88",
     "date": "2026-12-12",
     "hash": "45da70c73a6768d2"
+  },
+  {
+    "id": "shiiba-kagura-2026-1219-1",
+    "type": "event",
+    "style": "event",
+    "link": true,
+    "long": true,
+    "format": "medium",
+    "dueAt": "2026-12-12T22:00:00.000Z",
+    "bufferId": "6b1ce199e4127730e143491b",
+    "date": "2026-12-13",
+    "hash": "7e352fc8a0afa237"
+  },
+  {
+    "id": "shiiba-kagura-2026-1219-4",
+    "type": "event",
+    "style": "event",
+    "link": true,
+    "long": true,
+    "format": "medium",
+    "dueAt": "2026-12-13T02:00:00.000Z",
+    "bufferId": "6b1ce199eb81417f37f00f66",
+    "date": "2026-12-13",
+    "hash": "535cca7d267fb2fd"
+  },
+  {
+    "id": "r:history:保呂羽山の霜月神楽:0",
+    "type": "reading",
+    "style": "hook",
+    "link": "tail",
+    "long": true,
+    "format": "long",
+    "dueAt": "2026-12-13T06:00:00.000Z",
+    "bufferId": "6b1ce1996424bceeb2fd0829",
+    "date": "2026-12-13",
+    "hash": "2e8f89e561644cb7"
+  },
+  {
+    "id": "shiiba-kagura-2026-1219-2",
+    "type": "event",
+    "style": "event-hook",
+    "link": true,
+    "long": true,
+    "format": "medium",
+    "dueAt": "2026-12-13T10:00:00.000Z",
+    "bufferId": "6b1ce199669944ad5fb7e8af",
+    "date": "2026-12-13",
+    "hash": "e3e4e9bfbd0fb746"
+  },
+  {
+    "id": "r:viewing:青森の神楽:1",
+    "type": "reading",
+    "style": "label",
+    "link": "tail",
+    "long": true,
+    "format": "long",
+    "dueAt": "2026-12-13T14:00:00.000Z",
+    "bufferId": "6b1ce19aeb81417f37f00f67",
+    "date": "2026-12-13",
+    "hash": "e495b5e698791a71"
+  },
+  {
+    "id": "r:feature:庄内神楽:1",
+    "type": "reading",
+    "style": "label",
+    "link": "tail",
+    "long": true,
+    "format": "medium",
+    "dueAt": "2026-12-13T18:00:00.000Z",
+    "bufferId": "6b1ce19aeb81417f37f00f68",
+    "date": "2026-12-13",
+    "hash": "d6a38e15db818767"
   }
 ]
