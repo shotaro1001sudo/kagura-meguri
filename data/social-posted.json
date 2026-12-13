@@ -2369,5 +2369,77 @@
     "bufferId": "6b1ce19aeb81417f37f00f68",
     "date": "2026-12-13",
     "hash": "d6a38e15db818767"
+  },
+  {
+    "id": "shiiba-kagura-2026-1219-3",
+    "type": "event",
+    "style": "event",
+    "link": true,
+    "long": true,
+    "format": "medium",
+    "dueAt": "2026-12-13T22:00:00.000Z",
+    "bufferId": "6b1e1feb2efac0defcf6ad08",
+    "date": "2026-12-14",
+    "hash": "af4372729201b5db"
+  },
+  {
+    "id": "hamada-mimata-yokagura-2026-12-19",
+    "type": "event",
+    "style": "event",
+    "link": true,
+    "long": true,
+    "format": "long",
+    "dueAt": "2026-12-14T02:00:00.000Z",
+    "bufferId": "6b1e1feb4e5641fbcc9e92fe",
+    "date": "2026-12-14",
+    "hash": "6c116f13f0aa4c81"
+  },
+  {
+    "id": "r:program:豊後神楽:4",
+    "type": "reading",
+    "style": "label",
+    "link": false,
+    "long": true,
+    "format": "medium",
+    "dueAt": "2026-12-14T06:00:00.000Z",
+    "bufferId": "6b1e1fec2efac0defcf6ad0a",
+    "date": "2026-12-14",
+    "hash": "daca457cdc5cfba7"
+  },
+  {
+    "id": "tsuwano-yokagura-2026-12-19",
+    "type": "event",
+    "style": "event-hook",
+    "link": true,
+    "long": true,
+    "format": "long",
+    "dueAt": "2026-12-14T10:00:00.000Z",
+    "bufferId": "6b1e1fec576400542856b4c3",
+    "date": "2026-12-14",
+    "hash": "a0a6437fd18c8aa0"
+  },
+  {
+    "id": "r:history:銀鏡神楽:1",
+    "type": "reading",
+    "style": "label",
+    "link": false,
+    "long": true,
+    "format": "medium",
+    "dueAt": "2026-12-14T14:00:00.000Z",
+    "bufferId": "6b1e1fecbee0e9daaebc3838",
+    "date": "2026-12-14",
+    "hash": "0f80ba99cdaa5f22"
+  },
+  {
+    "id": "r:viewing:青森の神楽:0",
+    "type": "reading",
+    "style": "hook",
+    "link": false,
+    "long": false,
+    "format": "short",
+    "dueAt": "2026-12-14T18:00:00.000Z",
+    "bufferId": "6b1e1feccc218f1d978325f1",
+    "date": "2026-12-14",
+    "hash": "ece5051148d2f554"
   }
 ]
