@@ -50,6 +50,21 @@ async function moveLead(x, stage, onlyDate) {
   try { await call("/api/pipeline/stage", { id: x.id, stage, note: onlyDate ? "連絡する日を変更" : v.note, nextAt: v.nextAt }); toast(onlyDate ? "連絡する日を変えました" : `「${label}」にしました`); render(); }
   catch (err) { fail(err); }
 }
+// 連絡する日が来た相手を、まとめて見送りにする(1件ずつ押さなくてよいように)
+async function dropDue(ids) {
+  const v = await askBox({
+    title: `連絡する日が来た${ids.length}件を、まとめて「見送り」にします`,
+    body: "見送りにすると、連絡の予定から外れます。",
+    points: [["local", "このPCにだけ記録します。"], ["undo", "「見送り」の一覧から、1件ずつ「候補に戻す」で戻せます。"]],
+    fields: [{ name: "note", label: "理由・メモ(なくても構いません)", type: "textarea", placeholder: "例: 返信がないため打ち切り" }],
+    ok: `${ids.length}件を「見送り」にする` });
+  if (!v) return;
+  try {
+    const r = await call("/api/pipeline/stage-many", { ids, stage: "lost", note: v.note });
+    toast(r.errors?.length ? `${r.changed.length}件を見送りにしました(${r.errors.length}件はできませんでした)` : `${r.changed.length}件を「見送り」にしました`);
+    render();
+  } catch (err) { fail(err); }
+}
 // 営業の文案を、Gmail の作成画面で開く(送信はしない。差出人は Gmail で既定にした編集部アドレス)
 function composeLead(x) { openMail(x.email, x.subject || "", x.body || ""); }
 
@@ -407,7 +422,8 @@ export function salesView() {
       withUnseen.length ? [h("h3", null, `新しい返信が届いています(${sm.unseen}件)`), h("ul", { class: "plan-rows" }, withUnseen.map((x) => { const last = x.replies.filter((r) => !r.auto).at(-1);
         return h("li", null, h("span", { class: "t" }, x.name), h("span", { class: "mut small" }, `${jpDate(last.date.slice(0, 10))} 「${last.subject || "(件名なし)"}」`),
           h("button", { class: "btn sm tonal", onclick: () => { view.salesSt = "sent"; render(); document.getElementById("leads-h")?.scrollIntoView({ block: "start" }); } }, "やりとり中を開く")); }))] : "",
-      sm.due.length ? [h("h3", null, `連絡する日が来た相手(${sm.due.length}件)`), h("ul", { class: "plan-rows" }, sm.due.map((d) => { const x = leads.find((y) => y.id === d.id); return h("li", null, h("span", { class: "t" }, d.name), stageBadge(d.stage), h("span", { class: "mut small" }, d.late ? `${d.late}日過ぎ` : "今日"),
+      sm.due.length ? [h("div", { class: "toolbar" }, h("h3", null, `連絡する日が来た相手(${sm.due.length}件)`),
+        sm.due.length > 1 ? h("button", { class: "btn sm quiet", onclick: () => dropDue(sm.due.map((d) => d.id)) }, `${sm.due.length}件をまとめて見送り`) : ""), h("ul", { class: "plan-rows" }, sm.due.map((d) => { const x = leads.find((y) => y.id === d.id); return h("li", null, h("span", { class: "t" }, d.name), stageBadge(d.stage), h("span", { class: "mut small" }, d.late ? `${d.late}日過ぎ` : "今日"),
         (NEXT_STAGE[x.stage] || []).slice(0, 1).map(([st, label]) => h("button", { class: "btn sm tonal", onclick: () => moveLead(x, st) }, label)),
         h("button", { class: "btn sm", onclick: () => moveLead(x, x.stage, true) }, "日を延ばす")); }))] : "") : "",
     billingPanel(),
