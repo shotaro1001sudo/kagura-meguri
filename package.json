@@ -15,15 +15,15 @@
         "admin:shortcut": "node scripts/admin/shortcut.mjs"
     },
     "dependencies": {
-        "budoux": "0.10.3",
+        "budoux": "0.10.4",
         "cheerio": "^1.2.0",
-        "nodemailer": "10.3.1",
+        "nodemailer": "10.6.1",
         "qrcode": "1.5.4"
     },
     "devDependencies": {
-        "imapflow": "2.10.0",
-        "jsdom": "31.0.0",
-        "mailparser": "3.14.1",
+        "imapflow": "2.12.2",
+        "jsdom": "31.0.1",
+        "mailparser": "3.15.0",
         "yaml": "2.9.1"
     }
 }
