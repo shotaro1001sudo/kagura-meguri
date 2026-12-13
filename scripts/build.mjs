@@ -23,7 +23,7 @@ import { organizersHtml } from "./lib/organizers.mjs";
 import { sponsorHtml, sponsorArticleSampleHtml, SAMPLE_SPONSOR, SPONSOR_CSS } from "./lib/sponsor.mjs";
 import { sponsorErrors, activeSponsors, sponsorSlot, sponsorCoverage, listSponsorTile } from "./lib/sponsor-slots.mjs";
 import { mediaStatsErrors, statsFresh } from "./lib/media-stats.mjs";
-import { REGIONS, regionOf } from "./lib/util.mjs";
+import { REGIONS, regionOf, PREFECTURES } from "./lib/util.mjs";
 import { followUrl } from "./lib/line-digest.mjs";
 import { validKey as validIndexNowKey } from "./lib/indexnow.mjs";
 import { pngToIco } from "./lib/ico.mjs";
@@ -35,7 +35,7 @@ import { inlistLead, inlistCount } from "./lib/inlist-pr.mjs";
 import { phraseParts, topicGroups, phrasesHtml } from "./lib/phrases.mjs";
 import { overnightKagura } from "./lib/overnight.mjs";
 import { loadHotels, hotelCardsHtml } from "./lib/nearby-hotels.mjs";
-import { createMoreOfferIndex, learnBlock, furusatoBlock } from "./lib/more-offers.mjs";
+import { createMoreOfferIndex, learnBlock, furusatoBlock, furusatoNationalBlock } from "./lib/more-offers.mjs";
 import { questions, features, traditions, quizEngine, QUIZ_CHECKED, evidenceWeight, evidenceText } from './lib/quiz.mjs';
 import { CHECKED as PLANNING_CHECKED, offersFor, offerCards, experienceDirectory, planningLinks, rentalSearch, transportSection, rentalStripItems } from './lib/visitor-planning.mjs';
 
@@ -645,6 +645,8 @@ const venueCell = (x, fallback = "未確認") => `${x.venue ? `<span class="vn">
 // ---------- 今週末・今月(日付で中身が変わる。deploy.yml が毎日、作り直す) ----------
 const today = nowJst.slice(0, 10);
 const moreOffers = createMoreOfferIndex(moreOffersData, today);
+// 全国の一覧のページの「神楽の町を応援する」: 開催の多い県から順に(list は開催の配列)
+const furusatoNational = (list, placement) => { const n = new Map(); for (const e of list) n.set(e.prefecture, (n.get(e.prefecture) ?? 0) + 1); return furusatoNationalBlock(moreOffers, [...n.entries()].sort((a, b) => b[1] - a[1]).map(([p]) => p).concat(PREFECTURES), today, placement); };
 const sponsorsNow = activeSponsors(sponsorsData, today);
 // 協賛枠は、あればページの上のほう(県・種類のページは説明の直後、開催・定期公演のページは右の列の先頭。スマホでは要点のすぐ後)に出す。なければ何も出さない
 const sponsorFor = (page, x, o = {}) => sponsorSlot(sponsorsNow, page, { prefecture: x.prefecture, kagura: x.kagura, city: x.city, id: x.id, places: x.places }, { esc, ...o });
@@ -781,6 +783,7 @@ ${showAll}
 <p class="empty" id="none" hidden>この地域の${laterMonths.length ? "、近いうちの開催はありません。この先の開催は、下の月から探せます" : "開催予定は、いまのところありません"}。</p>
 ${laterLinks}
 <section class="planning-section" aria-labelledby="home-planning-h"><p class="planning-eyebrow">気になる公演が見つかったら</p><h2 id="home-planning-h">神楽へ出かける準備をしよう</h2>${planningLinks({},today)}</section>
+${furusatoNational(upcoming, "home_furusato")}
 ${regular.length ? `<h2>毎週・毎晩の定期公演</h2><div class="reglist">${regular.map((r) => regCard(r)).join("")}</div>${regular.length > 3 ? `<p class="more" hidden><button type="button" class="btn ghost sm" id="regmore">定期公演をすべて見る(${regular.length}件)</button></p>` : ""}` : ""}
 ${prStripFor("/")}
 ${prefs.length ? `<h2>都道府県で探す</h2><div class="taglist">${prefs.map((p) => `<a class="tag" href="${prefHref(p)}">${esc(p)}</a>`).join("")}</div>` : ""}
@@ -905,6 +908,7 @@ write("dist/calendar.html", layout({
 <div id="weekend-empty" hidden><p><a class="btn" href="/weekend.html">今週末の定期公演の案内も見る</a></p><p class="meta">定期公演は、別の一覧にまとめています。公演日は、主催者の最新案内でご確認ください。</p></div>
 <p class="meta">毎晩・毎週の定期公演は、<a href="/weekend.html">今週末の神楽</a>・<a href="/this-month.html">今月の神楽</a>のページにまとめています。</p>
 ${adSlot(cfg.adsense.slotList)}
+${furusatoNational(upcoming, "calendar_furusato")}
 ${prStripFor("/calendar.html")}${months.length ? `<h2>月ごとの一覧</h2>${monthLinks()}` : ""}
 <p><a class="btn ghost gcal" href="${GCAL_SUBSCRIBE}" target="_blank" rel="noopener">すべての開催をGoogleカレンダーに追加</a></p>
 <p class="meta">新しい開催も自動で反映されます。</p>
@@ -1388,6 +1392,7 @@ months.forEach((k) => {
 <p class="lead">${label}に開催される神楽を、日付順にまとめています。</p>
 <nav class="month-regions chiprow" aria-label="${label}に開催のある県"><span class="meta">各県の全日程を見る</span>${prefsIn.map((p) => `<a class="chip" href="${prefHref(p)}">${esc(p)}</a>`).join("")}</nav>
 ${adSlot(cfg.adsense.slotList)}<h2 class="sr">${label}の開催一覧</h2>${withStrips(list.map((e) => ({ html: card(e), item: listItem(e, e.start.slice(0, 10), "event") })), "/month/", {})}
+${furusatoNational(list, "month_furusato")}
 <h2>ほかの月</h2><div class="taglist">${months.filter((m) => m !== k).map((m) => `<a class="tag" href="/month/${m}.html">${monthLabel(m)}</a>`).join("")}</div>
 ${regular.length ? `<h2>毎週・毎晩の定期公演</h2>${regular.map((r) => regCard(r)).join("")}` : ""}
 ${prStripFor("/month/")}
@@ -1424,6 +1429,7 @@ ${withStrips(items, "/weekend.html", { wide: true }) || empty(`${esc(wkLabel)}�
 ${dailyBlock(wkDaily)}
 ${lineFollow()}</div><div class="d-side">${tripBand("weekend", "週末の宿を探す")}${selfPair("weekend")}${prStripFor("/weekend.html", { wide: true })}</div><div class="d-rest">
 ${after.length ? `<h2>このあとの神楽</h2>${after.map((e) => card(e)).join("")}` : ""}
+${furusatoNational([...wkEvents, ...upcoming], "weekend_furusato")}
 ${otherWays("/weekend.html")}</div></div>`,
   }));
 }
