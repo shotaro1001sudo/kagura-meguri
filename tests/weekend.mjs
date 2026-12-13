@@ -40,6 +40,18 @@ export function weekendTests({ ok, section, build }) {
     ok(regularOn(prog, "2026-11-13") && !regularOn(prog, "2026-11-08") && !regularOn(prog, "2026-11-15"), "定期公演: 公式の日程表(program)があれば、その日付だけ(曜日の決まりより優先・until より後は出さない)(SEO-20261107-5)"); }
   ok(!regularOn({ weekdays: [6], until: "2026-10-01" }, "2026-10-10") && !regularOn({ schedule: "毎週土曜" }, "2026-10-10"), "定期公演: 終了後と、曜日のデータがないものは、出さない(日付を推測しない)");
 
+  {
+    const data = JSON.parse(read("data/regular.json"));
+    const y = data.find(r => r.id === "yunotsu-yokagura");
+    const a = data.find(r => r.id === "gotsu-arifuku-kagura");
+    const h = data.find(r => r.id === "hamada-yokagura-shusai");
+    const m = data.find(r => r.id === "masuda-iwami-yokagura");
+    const days = ["2026-12-26","2027-01-02","2027-01-09","2027-01-16","2027-01-23","2027-01-30","2027-02-06","2027-02-13","2027-02-20","2027-02-27"];
+    ok([y,h,m].every(r => !regularOn(r, "2027-01-02")) && !regularOn(y, "2026-12-26") && !regularOn(h, "2026-12-26") && regularOn(y, "2027-01-09"), "年末年始: 温泉津と三宮の休演日を表示しない");
+    ok(days.filter(d => regularOn(a,d)).join() === "2026-12-26,2027-01-09,2027-01-23,2027-02-13,2027-02-27", "年末年始: 有福は12月26日と1・2月の公式公演日だけ");
+    ok(!regularOn(y, "2027-04-03") && !regularOn(a, "2027-04-03") && !regularOn(m, "2027-01-09"), "次年度を推定せず、益田の1月9日は既存の特別公演と重複させない");
+  }
+
   section("今週末・今月: ページ(2026年10月9日 金曜 = 3連休の前日)");
   const D = "dist-test-weekend";
   const b = (out, now, extra = {}) => { const r = build("tests/fixtures/events.test.json", out, { BUILD_NOW: now, ...extra }); ok(r.status === 0, `ビルド(${now})`, r.stderr); return out; };

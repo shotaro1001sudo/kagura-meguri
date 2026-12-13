@@ -4873,5 +4873,43 @@
     "lng": 141.33391,
     "geoPrecision": "area",
     "reservationStatus": "not_required"
+  },
+  {
+    "kagura": "石見神楽",
+    "prefecture": "島根県",
+    "city": "浜田市",
+    "url": "https://sites.google.com/view/mimataonnsenn-yokagura/%E3%83%9B%E3%83%BC%E3%83%A0",
+    "source": "追原神楽社中「美又温泉夜神楽」",
+    "checked": "2026-12-13",
+    "status": "published",
+    "id": "hamada-mimata-yokagura-2026-12-20",
+    "name": "美又温泉 夜神楽追加公演(追原神楽社中)",
+    "venue": "美又温泉会館",
+    "address": "金城町追原11",
+    "start": "2026-12-20T20:00",
+    "fee": "大人1,000円（小学生以下無料）",
+    "description": "美又温泉会館の2階で開かれる追加公演です。追原神楽社中が「大蛇」と、ほか1〜2演目を上演する予定です。",
+    "lat": 34.91425,
+    "lng": 132.24881,
+    "geoPrecision": "area"
+  },
+  {
+    "kagura": "石見神楽",
+    "prefecture": "島根県",
+    "city": "浜田市",
+    "url": "https://sites.google.com/view/mimataonnsenn-yokagura/%E3%83%9B%E3%83%BC%E3%83%A0",
+    "source": "追原神楽社中「美又温泉夜神楽」",
+    "checked": "2026-12-13",
+    "status": "published",
+    "fee": "大人1,000円（小学生以下無料）",
+    "id": "hamada-mimata-shinshun-2027-01-01",
+    "name": "追原神楽社中 新春神楽",
+    "venue": "美又まちづくりセンター",
+    "start": "2027-01-01T13:00",
+    "end": "2027-01-01T17:00",
+    "reservationStatus": "not_required",
+    "description": "追原神楽社中の新春特別公演です。会場は定期公演の美又温泉会館ではなく、美又まちづくりセンターです。終了時刻は予定です。",
+    "lat": 34.9038613,
+    "lng": 132.2296233
   }
 ]
