@@ -74,6 +74,10 @@ GitHub の予定実行は 2026-11-08 ごろから毎日3〜7時間遅れ、3:00 
 - **有効にする手順(本人):** ① token を作る → ② 統合管理台帳の Apps Script にこのファイルを足し、Script properties に token を入れる → ③ `triggerKaguraNightlyDeploy` を手動で実行し、GitHub の Actions で build-and-deploy が動いたのを確かめる → ④ `installKaguraNightlyDeployTrigger` を手動で実行する。
 - **状態:** 2026-11-22 に設定済み(試しの起動で公開が成功し、毎日のトリガーは1件)。token の期限は 2027-11-22。期限の前に、新しい token を作って同じ名前で入れ直す。
 
+## AI役員チーム(クラウド、2026-12-13 から)
+
+毎朝 8:13 ごろと夕方 19:07 ごろ、Claude の「役員チーム」(CEO・データ・編集長・マーケ・営業・エンジニア)が動き、掲載・修正の PR を作ってマージし、夕方に運営者へ報告します。お金と社外への連絡は運営者の承認を取ります。役割と決まりは [docs/ai-team.md](docs/ai-team.md)。
+
 ## Claude の定期タスク(このPC)
 
 Claude デスクトップアプリの「定期タスク」で動きます。**このPCが起動していて、Claude アプリが開いているときだけ**動きます。設定は `C:\Users\shota\.claude\scheduled-tasks\` にあります。
