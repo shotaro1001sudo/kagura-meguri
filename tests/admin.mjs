@@ -560,6 +560,17 @@ export async function adminTests({ ok, section }) {
     led = JSON.parse(read(plPath)).leads;
     ok(r.status === 200 && led[0].wonAt === "2026-10-10" && !led[0].nextAt && r.json.state.plan.actuals.months["2026-10"].contracts === 1, "契約したら、契約日を残して連絡する日を消し、契約数の実績に入る");
     ok((await req("/api/pipeline/stage", { body: { id: "L-001", stage: "paid" } })).status === 400 && (await req("/api/pipeline/stage", { body: { id: "L-999", stage: "sent" } })).status === 404, "不明な段階・相手は受け付けない");
+    {
+      await req("/api/pipeline/save", { body: { lead: { name: "まとめ見送りの宿", kind: "宿", offer: "MON-2" } } });
+      const id2 = JSON.parse(read(plPath)).leads.at(-1).id;
+      await req("/api/pipeline/stage", { body: { id: id2, stage: "sent" } });
+      const m = await req("/api/pipeline/stage-many", { body: { ids: [id2, "L-999"], stage: "lost", note: "返信なし" } });
+      const l2 = JSON.parse(read(plPath)).leads.find((x) => x.id === id2);
+      ok(m.status === 200 && m.json.changed.join() === id2 && m.json.errors[0].id === "L-999" && l2.stage === "lost" && !l2.nextAt && l2.log.at(-1).note === "返信なし",
+        "まとめて見送り: 見つかった相手は1件ずつと同じ扱いで見送りにし、見つからない相手は errors で返す");
+      ok((await req("/api/pipeline/stage-many", { body: { ids: [], stage: "lost" } })).status === 400 && (await req("/api/pipeline/stage-many", { body: { ids: [id2], stage: "paid" } })).status === 400, "まとめての変更も、空・不明な段階は受け付けない");
+      ok(adminJs().includes("function dropDue(ids)"), "連絡する日が来た相手が2件以上なら、まとめて見送りのボタンを出す");
+    }
     ok(published.length === n && /^analytics\/$/m.test(read(".gitignore")), "営業の台帳は、このPCだけの記録なので、push しない(analytics/ は Git に入らない)");
     {
       const s2 = pipelineSummary({ leads: [{ id: "L-1", name: "A", stage: "sent", sentAt: "2026-11-02", nextAt: "2026-11-09" }, { id: "L-2", name: "B", stage: "replied", sentAt: "2026-10-20", nextAt: "2026-11-20" }, { id: "L-3", name: "C", stage: "candidate", createdAt: "2026-10-01" }] },

@@ -133,6 +133,21 @@ export function setStage(root, id, stage, today, note = "", nextAt) {
 }
 
 /**
+ * 複数の相手の段階を、まとめて変える。1件ずつ setStage と同じ扱い(記録・連絡する日の消去)をする。
+ * 見つからない相手などは errors に入れ、ほかは続ける。連絡する日は、まとめては決めない(送信済みなどは FOLLOW_DAYS 日後)。
+ */
+export function setStageMany(root, ids, stage, today, note = "") {
+  if (!Array.isArray(ids) || !ids.length) return { code: 400, error: "相手が選ばれていません" };
+  if (!(stage in STAGES)) return { code: 400, error: "不明な段階です" };
+  const changed = [], errors = [];
+  for (const id of [...new Set(ids)]) {
+    const r = setStage(root, id, stage, today, note);
+    if (r.error) errors.push({ id, error: r.error }); else changed.push(id);
+  }
+  return { changed, errors };
+}
+
+/**
  * Gmail で見つけた相手からのメールを、台帳に記録する(管理者用ページが Gmail を読み込むたびに)。
  * 自動返信でない返信が来て、段階が「送信済み」なら「返信あり」に進める(記録に「Gmail で返信を確認」と残す)。
  * まだ画面で確かめていない返信は、lead.replySeenAt より新しいもの。

@@ -27,7 +27,7 @@ import { loadTasks } from "./tasks.mjs";
 import { kaguraKinds, kaguraGaps, applyDraft, redoDraft } from "./kagura-draft.mjs";
 import { eventGaps, applyEventDraft, redoEventDraft } from "./event-draft.mjs";
 import { loadBilling, saveBilling, billingReady, addInvoice, setInvoiceStatus, billingSummary, invoiceMail, INVOICE_STATUS, RENEW_NOTICE_DAYS, defaultDueAt, addQuote, setQuoteStatus, quoteMail, receiptMail, QUOTE_STATUS, QUOTE_VALID_DAYS, QUOTE_MAX_LINES } from "./billing.mjs";
-import { loadPipeline, saveLead, setStage, pipelineSummary, recordReplies, markRepliesSeen, STAGES, KINDS, OFFERS, FOLLOW_DAYS } from "./pipeline.mjs";
+import { loadPipeline, saveLead, setStage, setStageMany, pipelineSummary, recordReplies, markRepliesSeen, STAGES, KINDS, OFFERS, FOLLOW_DAYS } from "./pipeline.mjs";
 import { buildOverview, loadRuns, checkSite, loadReviewIssues } from "./overview.mjs";
 import { refreshVc, earningsStatus, loadEarnings, VC_MIN_HOURS } from "./earnings.mjs";
 import { phoneKey, resetPhoneKey, sameKey, cookieValue, detectPhoneHost, qrSvg } from "./phone.mjs";
@@ -336,6 +336,12 @@ export function startAdmin({ root = process.cwd(), port = 4300, fetchMails = fet
       const r = setStage(root, body.id, body.stage, today(), body.note, body.nextAt);
       if (r.error) return [r.code, { error: r.error }];
       return { lead: r.lead, state: await state() };
+    }),
+    // 複数の相手の段階を、まとめて変える(例: 連絡する日が過ぎた相手をまとめて見送り)
+    "POST /api/pipeline/stage-many": (body) => serial(async () => {
+      const r = setStageMany(root, body.ids, body.stage, today(), body.note);
+      if (r.error) return [r.code, { error: r.error }];
+      return { changed: r.changed, errors: r.errors, state: await state() };
     }),
 
     // 請求: 振込先などの設定 / 請求書を作る / 入金済み・取り消し / 送るメールの文面
