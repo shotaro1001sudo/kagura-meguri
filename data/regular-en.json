@@ -66,28 +66,28 @@
     "description": "Iwami Kagura is performed indoors every Saturday evening at Sannomiya Shrine in Hamada. After the show there is a prize draw and a photo session. The performing troupes and plays may change without notice."
   },
   "gotsu-arifuku-kagura": {
-    "checked": "2026-11-24",
-    "basis": "20684d350223",
+    "checked": "2026-12-13",
+    "basis": "ecde85bf4ad9",
     "name": "Regular performances at the Yunomachi Kagura Hall, Arifuku Onsen",
     "venue": "Yunomachi Kagura Hall, Arifuku Onsen",
     "place": "Gotsu, Shimane",
-    "schedule": "Mainly every Saturday, 20:30-22:00 (also on Sunday 3 May and Sunday 20 September)",
+    "schedule": "Mainly Saturdays, 20:30-22:00. In January and February, only the second and fourth Saturdays. Also on 3 May and 20 September.",
     "season": "All year (April 2026 to March 2027)",
     "fee": "Junior high school students and older 1,500 yen, primary school children 500 yen, preschool children free.",
     "booking": "Enquiries: Gotsu City Tourist Information Center.",
     "description": "Iwami Kagura is performed mainly on Saturday evenings at the kagura hall of Arifuku Onsen. On 22 August, it is performed on the stage of the Arifuku Onsen summer festival."
   },
   "yunotsu-yokagura": {
-    "checked": "2026-11-24",
-    "basis": "982fc9214130",
+    "checked": "2026-12-13",
+    "basis": "eacd6c3745c0",
     "name": "Yunotsu Onsen Night Kagura (Tatsunogozen Shrine)",
     "venue": "Tatsunogozen Shrine",
     "place": "Oda, Shimane",
-    "schedule": "Every Saturday, 20:00-21:30",
+    "schedule": "Usually Saturdays, 20:00-21:30, except on the dates below.",
     "season": "All year (April 2026 to March 2027)",
     "fee": "2,000 yen (children also pay for a seat).",
-    "booking": "Booking required (55 seats). If there are free seats on the day, you may be able to watch. Book through the Yunotsu Onsen Ryokan Association.",
-    "description": "Iwami Kagura is performed every Saturday evening at Tatsunogozen Shrine in Yunotsu Onsen, a hot spring town that is part of a World Heritage Site. Booking is required."
+    "booking": "Advance booking is required. See the official schedule for current booking details.",
+    "description": "Iwami Kagura is performed on selected Saturday evenings at Tatsunogozen Shrine in Yunotsu Onsen."
   },
   "tojimura-kagura": {
     "checked": "2026-11-24",
