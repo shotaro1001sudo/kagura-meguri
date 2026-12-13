@@ -123,3 +123,20 @@ export function furusatoBlock(settings, context, today, placement, { side = fals
     ? `<aside class="side-box" aria-labelledby="${placement}-h"><h2 id="${placement}-h">神楽の町を応援する</h2><p>ふるさと納税で、神楽を受け継ぐ町へ。</p>${inner}</aside>`
     : `<section class="more-picks" aria-labelledby="${placement}-h"><h2 id="${placement}-h">神楽の町を応援する</h2><p>ふるさと納税で、神楽を受け継ぐ${esc(context.prefecture)}の町を応援できます。</p>${inner}</section>`;
 }
+
+/**
+ * 全国の一覧のページ(トップ・カレンダー・月・今週末)に置く「神楽の町を応援する」。
+ * prefectures の順(開催の多い県から)に、県ごとに1件ずつ、最大 max 件。どの返礼品も、その県で神楽を受け継ぐ町のもの。
+ * 12月は、その年の寄付の締め切り(12月31日)を一言添える(2026-12-13 AI役員チーム: 年末の山に合わせて、全国のページにも出す)。
+ */
+export function furusatoNationalBlock(settings, prefectures, today, placement, { max = 4 } = {}) {
+  const seen = new Set(), list = [];
+  for (const p of prefectures) {
+    if (list.length >= max) break;
+    const o = moreOffersFor(settings, "furusato", { prefecture: p }, today).find((x) => !seen.has(x.id));
+    if (o) { seen.add(o.id); list.push(o); }
+  }
+  if (!list.length) return "";
+  const dec = String(today).slice(5, 7) === "12";
+  return `<section class="more-picks" aria-labelledby="${placement}-h"><h2 id="${placement}-h">神楽の町を応援する</h2><p>ふるさと納税で、神楽を受け継ぐ町を応援できます。${dec ? "今年の分の寄付は、12月31日までです。" : ""}</p><div class="picks">${list.map((o) => pick(o, placement)).join("")}</div>${adNote}${PR_FOOT}</section>`;
+}

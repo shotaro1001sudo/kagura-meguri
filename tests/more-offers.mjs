@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { reconcile } from "../scripts/lib/collect-core.mjs";
-import { createMoreOfferIndex, validMoreOffer, moreOffersFor, learnBlock, furusatoBlock } from "../scripts/lib/more-offers.mjs";
+import { createMoreOfferIndex, validMoreOffer, moreOffersFor, learnBlock, furusatoBlock, furusatoNationalBlock } from "../scripts/lib/more-offers.mjs";
 
 export function moreOffersTests({ ok, section }) {
   section("本・グッズ・ふるさと納税の紹介(本人発行のリンクだけ)");
@@ -37,6 +37,15 @@ export function moreOffersTests({ ok, section }) {
   const a = $("a");
   ok($("h2").text() === "石見神楽をもっと楽しむ" && a.length === 2 && a.first().attr("href") === book.url && a.toArray().every((x) => /sponsored/.test($(x).attr("rel")) && $(x).attr("data-affiliate-placement") === "kagura_learn") && $(".pick .pr").length === 0 && $(".more-picks>.pr.pr-foot:last-child").text() === "PR", "本の紹介: 発行URLのまま、sponsored と計測の印つき。PR は商品ごとでなく、枠の下に1つ");
   const f = cheerio.load(furusatoBlock(settings, { prefecture: "広島県", towns: ["山県郡北広島町"] }, today, "pref_furusato"));
+  {
+    const shimane = { ...furusato, id: "misato-test", prefecture: "島根県", city: "邑智郡美郷町", url: "https://hb.afl.rakuten.co.jp/hgc/test.misato/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Ff324485-misato%2Fx%2F" };
+    const dec = { verifiedAt: "2026-12-01", expiresAt: "2026-12-31" };
+    const all = { ...settings, offers: [{ ...furusato, ...dec }, { ...shimane, ...dec }] };
+    const n = cheerio.load(furusatoNationalBlock(all, ["島根県", "広島県", "島根県"], "2026-12-13", "home_furusato"));
+    ok(n("a").length === 2 && n("a").first().attr("data-affiliate-id") === "misato-test" && n("a").attr("data-affiliate-placement") === "home_furusato" && n("p").first().text().includes("12月31日まで") && n(".annotation").text().includes("寄付"),
+      "全国のページのふるさと納税: 開催の多い県から1件ずつ、重ねずに出し、12月は締め切りを添え、広告と示す");
+    ok(!cheerio.load(furusatoNationalBlock({ ...settings, offers: [furusato] }, ["広島県"], "2026-11-20", "home_furusato"))("p").first().text().includes("12月31日") && cheerio.load(furusatoNationalBlock({ ...settings, offers: [furusato] }, ["広島県"], "2026-11-20", "home_furusato"))("a").length === 1 && furusatoNationalBlock(all, ["東京都"], "2026-12-13", "home_furusato") === "", "12月以外は締め切りを書かず、返礼品のない県だけなら枠を出さない");
+  }
   ok(f("h2").text() === "神楽の町を応援する" && f("a").attr("data-affiliate-category") === "furusato" && f("small").text().includes("北広島町") && f(".annotation").text().includes("寄付"), "ふるさと納税: 町の名前と、広告であることを示す");
   const esc = cheerio.load(learnBlock({ ...settings, offers: [{ ...book, title: "<img src=x onerror=alert(1)>" }] }, { kagura: "石見神楽" }, today, "kagura_learn"));
   ok(esc("img").length === 0, "タイトルなどは、エスケープする");
