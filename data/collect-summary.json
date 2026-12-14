@@ -1,8 +1,8 @@
 {
-  "date": "2026-12-07",
+  "date": "2026-12-14",
   "autoPublish": true,
-  "published": 1,
-  "held": 5,
+  "published": 2,
+  "held": 0,
   "stillPending": 0,
   "withdrawn": 0,
   "errors": 0,
@@ -14,79 +14,55 @@
       "id": "otaru-matsumae",
       "url": "https://otaru.gr.jp/event/matsumae-kagura-2026",
       "reason": "B：2026/10/24は終了済み。次回告知の掲載導線を確認。単発ページを将来日程へ流用しない。",
-      "digest": "8b2c2d3629336c9f19e21e9688cc3022963fa0d24cd52123d7a4e29ea6f23cb7"
-    },
-    {
-      "id": "iwate-hanakitatoono",
-      "url": "https://www.pref.iwate.jp/kennan/tono_doboku/1087877/index.html",
-      "reason": "A：表(公演日・名称・内容)から、会場が1つに決まる神楽の行だけ抽出。まつりのパレード等の複数会場の行は除外。",
-      "digest": "25cb8355232aee9953c0ac0a6fb27157002d14fd2ad04c50d6a574aab4a38aef"
-    },
-    {
-      "id": "chichibu-jinja-kagura",
-      "url": "https://www.chichibu-jinja.or.jp/kagura/",
-      "reason": "B：年間の奉納日を掲載。例年日程だけで当年開催を確定せず、当年告知と開始時刻を確認。",
-      "digest": "72d00d489e1db4532d1e6fd30d6b6949acefc840776d83d6df8c2c640349c4f1"
+      "digest": "981d3a998ee6fed5d4f0f1cb73bb1ab51af7c730b68edbf197266e198395ed69"
     },
     {
       "id": "toei-hanamatsuri",
       "url": "https://www.toeinavi.jp/column/detail/72/",
       "reason": "A：複数地区の令和8年度花祭日程。画像と町HTMLカレンダーを照合。終日表示00:00を終了時刻にしない。夜越し対応。",
-      "digest": "cec219abaacbfdf655d51b6b6a82ed4b1d4501588115fda3cf1d44bc0cf357ed"
-    },
-    {
-      "id": "ise-daikagura-kandayu",
-      "url": "https://www.kandayuyamamoto.jp/category/kouen/",
-      "reason": "A：公演予定と公演報告が混在。開催予定のみ抽出。団体所在地ではなく実会場の都道府県で登録。非公開訪問を除外。",
-      "digest": "14446557a6136715ae8c5f35bfbd6581444f4e6b79225b0f2460743643c7bf8a"
+      "digest": "dd2405b5829861563c27451ecb6c507fff9314ebd46eb501fd55d80681e259c4"
     },
     {
       "id": "kitahiroshima-kagura",
       "url": "https://www.town.kitahiroshima.lg.jp/soshiki/11/48450.html",
       "reason": "B：令和8年度予定PDFと本文訂正を併読。本文の訂正を旧PDFより優先。既存広島収集との重複を統合。",
-      "digest": "5524bbf4b4c929377279426fc72864a56b7f776ebe92c1344d49829692c221ef"
+      "digest": "321de6dadd61b608da702d5f275ada0662ec0a271d9ecb0dd5dc1d48552e7b0e"
     },
     {
       "id": "iinan-kaguradan",
       "url": "https://iinankagura.jimdofree.com/%E5%85%AC%E6%BC%94%E4%BA%88%E5%AE%9A/",
       "reason": "B：日付・会場・演目を掲載。11/14一般観覧不可などは公開公演から除外。催事開演と当団出演時刻を区別。",
-      "digest": "0ddf10d60952faba5d79ca858ac244a05ee987f6e8a9531652ab6ca62e78b529"
+      "digest": "0d3882e880a301fc33cf6b6563f4e9d023c07deeafcb53932062488dfcd98b9e"
     },
     {
       "id": "niyodogawa-tosa-kagura",
       "url": "https://www.niyodogawa.tv/schedule/schedule-22516/",
       "reason": "B：池川神社秋季大祭。神楽時間未定と12〜16時が同ページ内で不一致のため要確認。稽古日を公演に混入しない。",
-      "digest": "d2cf51823069c145964ca6e3e5b291972e6cec6fee99deabd08e8023df2891f0"
+      "digest": "0536aa8ed9caad6cbb6f82de7a6341194874fe6518d594c117a515c681deb72c"
     },
     {
       "id": "yufu-shonai-kagura",
       "url": "https://yufuin.gr.jp/news/news-6903/",
       "reason": "B：庄内神楽定期公演の月別告知。確認した9/19は終了済み。翌年度へ例年規則で自動展開しない。中止告知との照合。",
-      "digest": "11a29d182c3607b1a8898f3017d4de0a6a5773cd79eb257d9791fc4f7e4c3a83"
+      "digest": "6dcfcdee4598eb6713cbb9eec765c90796673c835973fd8fe243f57dab579857"
     },
     {
       "id": "toyama-shimotsuki",
       "url": "https://tohyamago.com/archives/1203",
       "reason": "C・年度更新待ち：霜月祭案内と2025年日程を確認。2026年開催日程は未確認。翌日未明の時刻・隔年開催を要確認。",
-      "digest": "16d5081f64e588d937bb34be7a18073cf8ccb3bb5bd679a86d2959466f93ee5f"
+      "digest": "6e5cd2409ac0c688a213de500740078a788262ea07a0e09d686009978c3d10ab"
     },
     {
       "id": "masuda-yokagura",
       "url": "https://www.city.masuda.lg.jp/soshikikarasagasu/seisakukikakukyoku/hishokouhouka/4_1/1/9467.html",
       "reason": "B：令和8年度の年間スケジュールPDF(土曜19:30の定期公演と特別公演)。PDFの差し替え・年度更新を確認し、data/regular.json と特別公演の開催を手で直す。",
-      "digest": "28d50a193ffcef8f70f753800957d1d20f728aa55ad78e8efd7bb116a0ec0262"
+      "digest": "4687c69e30694729338cb49b633c197f6bbddb410399b55f7e018098b875649d"
     },
     {
       "id": "tsuwano-yokagura",
       "url": "https://tsuwano-kanko.net/yokagura2026/",
       "reason": "B：月1回(土曜20:00)の通常公演と出演社中。社中の追記・変更と、2027年度のページ(URLの年)を確認する。",
-      "digest": "78b5597f39693f405488945d75dfc85c56fac84106d37c82101f9c2874b9b535"
-    },
-    {
-      "id": "kanagawa-minzoku-geino",
-      "url": "https://www.city.yokohama.lg.jp/kurashi/kyodo-manabi/bunkazai/bunya12000.html",
-      "reason": "B：3か月ごとのPDF(民俗芸能情報)の追加を検出。PDFの各行は自動で読まない。新しい号が出たら、神楽の行を人が確かめて events.json に登録。",
-      "digest": "24402310969d5d30f1da833759880d013442c22dd77541cfadb28ade490e2032"
+      "digest": "9bfebee9f40b21ce4a3283a3982ed0d46a33208e170b606a938932151a48ccd2"
     }
   ],
   "affiliate": {
@@ -95,13 +71,20 @@
     "counts": {
       "learn_unconfigured": 1,
       "expired": 6,
-      "learn_unmatched": 1,
-      "furusato_unmatched": 1
+      "learn_unmatched": 2,
+      "furusato_unmatched": 2
     },
-    "unlinkedTotal": 1,
+    "unlinkedTotal": 2,
     "unlinked": [
       {
-        "id": "hanamaki-hayachine-0b9d67a594",
+        "id": "hanamaki-hayachine-a2a28c5dff",
+        "missing": [
+          "本・グッズ",
+          "ふるさと納税"
+        ]
+      },
+      {
+        "id": "hanamaki-hayachine-2aa358a21c",
         "missing": [
           "本・グッズ",
           "ふるさと納税"
@@ -112,55 +95,21 @@
   "items": {
     "published": [
       {
-        "name": "おおはさま神楽の日【2月 岳神楽】",
-        "start": "2027-02-14T00:00",
+        "name": "早池峰神楽（岳神楽）舞納め",
+        "start": "2026-12-17T00:00",
         "prefecture": "岩手県",
         "city": "花巻市",
-        "url": "https://www.kanko-hanamaki.ne.jp/event/event_detail.php?id=1061&m=2"
+        "url": "https://www.kanko-hanamaki.ne.jp/event/event_detail.php?id=66&m=12"
+      },
+      {
+        "name": "早池峰神楽（大償神楽）舞納め",
+        "start": "2026-12-20T00:00",
+        "prefecture": "岩手県",
+        "city": "花巻市",
+        "url": "https://www.kanko-hanamaki.ne.jp/event/event_detail.php?id=63&m=12"
       }
     ],
-    "held": [
-      {
-        "name": "ひろしま夜神楽 琴庄神楽団",
-        "start": "2027-01-20T21:00",
-        "prefecture": "広島県",
-        "city": "",
-        "url": "https://www.npo-hiroshima.jp/cgi-bin/schedule2/sche14.cgi?year=2027&mon=1#487",
-        "reason": "場所(市区町村・会場)が不明"
-      },
-      {
-        "name": "ひろしま夜神楽 山王神楽団",
-        "start": "2027-01-21T21:00",
-        "prefecture": "広島県",
-        "city": "",
-        "url": "https://www.npo-hiroshima.jp/cgi-bin/schedule2/sche14.cgi?year=2027&mon=1#488",
-        "reason": "場所(市区町村・会場)が不明"
-      },
-      {
-        "name": "ひろしま夜神楽 鈴張神楽団",
-        "start": "2027-02-03T21:00",
-        "prefecture": "広島県",
-        "city": "",
-        "url": "https://www.npo-hiroshima.jp/cgi-bin/schedule2/sche14.cgi?year=2027&mon=2#489",
-        "reason": "場所(市区町村・会場)が不明"
-      },
-      {
-        "name": "ひろしま夜神楽 亀山神楽団",
-        "start": "2027-02-04T21:00",
-        "prefecture": "広島県",
-        "city": "",
-        "url": "https://www.npo-hiroshima.jp/cgi-bin/schedule2/sche14.cgi?year=2027&mon=2#490",
-        "reason": "場所(市区町村・会場)が不明"
-      },
-      {
-        "name": "さえき夢神楽公演 山王神楽団",
-        "start": "2027-02-21T00:00",
-        "prefecture": "広島県",
-        "city": "",
-        "url": "https://saekibc.com/",
-        "reason": "場所(市区町村・会場)が不明"
-      }
-    ],
+    "held": [],
     "stillPending": [],
     "withdrawn": []
   }
