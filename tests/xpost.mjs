@@ -33,6 +33,16 @@ export function xpostTests({ ok, section }) {
   ok(weightedLength(composeReading({ label: "神楽の歴史", title: "x", body: long, url: "", tags: "#神楽" })) <= 280 && composeReading({ label: "神楽の歴史", title: "x", body: long, url: "", tags: "#神楽" }).includes("い".repeat(60)) && !composeReading({ label: "神楽の歴史", title: "x", body: long, url: "https://kagurameguri.jp/history/", tags: "#神楽" }).includes("い".repeat(60)), "URLがない分、本文を長く出せる");
   ok(cands.some((c) => c.id === "r:page:weekend:2026-11-13") && !readingCandidates(info, base, "2026-11-12").some((c) => c.id.startsWith("r:page:weekend")), "「今週末の神楽」は金曜だけ候補になる");
   ok(pickReadings(cands, [], "2026-11-13", 1)[0]?.id === "r:page:weekend:2026-11-13", "金曜は「今週末の神楽」をいちばん先に出す");
+  {
+    const ev = (id, prefecture, start, status = "published") => ({ id, prefecture, start, status });
+    const evs = [ev("a", "広島県", "2026-12-20T19:00"), ev("b", "広島県", "2026-12-26T19:00"), ev("c", "広島県", "2027-01-05T19:00"), ev("c2", "広島県", "2027-01-10T19:00"), ev("d", "島根県", "2026-12-21T20:00"), ev("e", "島根県", "2026-12-22T20:00"),
+      ev("f", "島根県", "2026-12-23T20:00"), ev("g", "島根県", "2026-12-24T20:00", "held"), ev("h", "宮崎県", "2027-02-01T19:00"), ev("i", "宮崎県", "2027-01-08T19:00")];
+    const pc = readingCandidates(info, base, "2026-12-16", {}, { events: evs }).filter((c) => c.id.startsWith("r:page:pref:"));
+    ok(pc.map((c) => c.id).join() === "r:page:pref:広島県:2026-12-14,r:page:pref:島根県:2026-12-14" && pc[0].url.includes("/pref/%E5%BA%83%E5%B3%B6%E7%9C%8C.html?utm_source=x") && pc[0].text.includes("4件"),
+      "今後30日の開催が3件以上の県のページを、多い順に、週ごとのIDで候補にする(掲載中だけ数える)");
+    ok(readingCandidates(info, base, "2026-12-20", {}, { events: evs }).some((c) => c.id === "r:page:month:2027-01" && c.timely) && !readingCandidates(info, base, "2026-12-19", {}, { events: evs }).some((c) => c.id === "r:page:month:2027-01"),
+      "20日からは、開催のある来月の月のページを候補にする");
+  }
   ok(pickReadings(cands, [], "2026-11-09", 1)[0]?.theme === "program", "月曜は演目の紹介から出す");
   const four = pickReadings(cands, [], "2026-11-10", 4);
   ok(new Set(four.map((c) => c.id)).size === 4 && new Set(four.map((c) => c.theme)).size === 4, "1日の読み物は、テーマを散らす", four.map((c) => c.id).join());

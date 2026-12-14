@@ -33,6 +33,7 @@ const UTM = "utm_source=x&utm_medium=social";
 
 const dayNum = (ymd) => Math.floor(Date.parse(`${ymd}T00:00:00Z`) / 86400e3);
 const weekday = (ymd) => new Date(`${ymd}T00:00:00Z`).getUTCDay();
+const ymdAdd = (ymd, n) => new Date(Date.parse(`${ymd}T00:00:00Z`) + n * 86400e3).toISOString().slice(0, 10);
 const tag = (s) => `#${String(s).replace(/[\s・()()]/g, "")}`;
 
 /** 投稿する開催を選ぶ: 掲載中・未投稿・開催まで 3〜14日。開催が近い順 */
@@ -199,6 +200,18 @@ export function readingCandidates(info, baseUrl, todayJst, hooks = {}, { long = 
   if (todayJst) {
     if (weekday(todayJst) === 5) page(`weekend:${todayJst}`, "今週末の神楽", "今週末に各地で観られる神楽を、日付順にまとめました。", "/weekend.html", true);
     if (Number(todayJst.slice(8, 10)) <= 7 && weekday(todayJst) === 0) page(`month:${todayJst.slice(0, 7)}`, "今月の神楽", "今月、各地で観られる神楽の開催予定をまとめています。", "/this-month.html", true);
+    // 来月の日程(20日から): 旅の計画を立てる人向け。月ごとに1回
+    if (Number(todayJst.slice(8, 10)) >= 20) {
+      const [y, m] = todayJst.slice(0, 7).split("-").map(Number), nx = m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, "0")}`;
+      if (events.some((e) => e.start?.startsWith(nx))) page(`month:${nx}`, `${Number(nx.slice(5))}月の神楽`, `${Number(nx.slice(5))}月に各地で観られる神楽の日程を、日付順にまとめました。旅の予定づくりにどうぞ。`, `/month/${nx}.html`, true);
+    }
+    // 開催の多い県のページ(今後30日の開催が3件以上の県を、多い順に3つ)。週ごとにIDを変えて出し直す
+    // (2026-12-14 AI役員チーム: 「ページの紹介」は反応が全体の約3倍。案内ページだけでは数が足りないので、季節で中身が変わる県のページを足す)
+    const end = ymdAdd(todayJst, 30), wk = ymdAdd(todayJst, -((weekday(todayJst) + 6) % 7));
+    const per = new Map();
+    for (const e of events) { const d = e.start?.slice(0, 10); if (e.prefecture && d && d >= todayJst && d <= end && (e.status ?? "published") === "published") per.set(e.prefecture, (per.get(e.prefecture) ?? 0) + 1); }
+    [...per].filter(([, n]) => n >= 3).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 3)
+      .forEach(([pref, n]) => page(`pref:${pref}:${wk}`, `${pref}の神楽`, `この先30日、${pref}では${n}件の神楽が観られます。日程と会場を、県のページにまとめています。`, encodeURI(`/pref/${pref}.html`)));
   }
   return out.map(({ info: x, program, ...c }) => {
     const hook = validHook(hooks?.[c.id]) ? hooks[c.id].trim() : "";
