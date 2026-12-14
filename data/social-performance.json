@@ -1,148 +1,153 @@
 {
-  "updated": "2026-12-07",
+  "updated": "2026-12-14",
   "status": "ok",
-  "samples": 158,
+  "samples": 194,
   "period": {
     "days": 35,
     "settleDays": 2
   },
   "themes": {
     "event": {
-      "n": 60,
-      "index": 0.9,
-      "reach": 1
-    },
-    "feature": {
-      "n": 20,
-      "index": 1.2,
-      "reach": 0.8
-    },
-    "history": {
-      "n": 16,
-      "index": 1.2,
+      "n": 78,
+      "index": 1,
       "reach": 1.1
     },
+    "feature": {
+      "n": 22,
+      "index": 1,
+      "reach": 0.7
+    },
+    "history": {
+      "n": 23,
+      "index": 1.1,
+      "reach": 1
+    },
     "kind": {
-      "n": 27,
+      "n": 31,
       "index": 0.9,
       "reach": 1.2
     },
     "page": {
-      "n": 8,
+      "n": 9,
       "index": 3,
       "reach": 0.4
     },
     "program": {
-      "n": 20,
+      "n": 21,
       "index": 0.8,
-      "reach": 0.9
+      "reach": 1.1
     },
     "viewing": {
-      "n": 7,
-      "index": 1.1,
-      "reach": 1.1
+      "n": 10,
+      "index": 0.8,
+      "reach": 1
     }
   },
   "slots": {
     "11": {
-      "n": 27,
+      "n": 33,
       "index": 1.1,
-      "reach": 0.9
+      "reach": 1.1
     },
     "15": {
-      "n": 27,
+      "n": 33,
+      "index": 1.2,
+      "reach": 0.9
+    },
+    "19": {
+      "n": 32,
+      "index": 0.9,
+      "reach": 0.9
+    },
+    "23": {
+      "n": 33,
       "index": 1,
       "reach": 1
     },
-    "19": {
-      "n": 27,
-      "index": 0.9,
-      "reach": 1
-    },
-    "23": {
-      "n": 27,
-      "index": 1.2,
-      "reach": 1
-    },
     "03": {
-      "n": 26,
+      "n": 33,
       "index": 1,
       "reach": 1.2
     },
     "07": {
-      "n": 24,
-      "index": 1.1,
-      "reach": 1
+      "n": 30,
+      "index": 1,
+      "reach": 0.9
     }
   },
   "styles": {
     "event": {
-      "n": 60,
-      "index": 0.9,
-      "reach": 1
+      "n": 74,
+      "index": 1,
+      "reach": 1.1
     },
-    "hook": {
-      "n": 29,
+    "event-hook": {
+      "n": 4,
       "index": 1,
       "reach": 1
     },
-    "label": {
-      "n": 69,
-      "index": 1.1,
-      "reach": 1
+    "hook": {
+      "n": 37,
+      "index": 0.9,
+      "reach": 1.1
     },
-    "manual": {
-      "n": 32,
+    "label": {
+      "n": 79,
       "index": 1.1,
       "reach": 0.9
+    },
+    "manual": {
+      "n": 5,
+      "index": 1.9,
+      "reach": 0.8
     }
   },
   "links": {
     "nourl": {
-      "n": 50,
+      "n": 57,
       "index": 0.9,
       "reach": 1
     },
     "tail": {
-      "n": 33,
+      "n": 45,
       "index": 0.9,
       "reach": 1.5
     },
     "url": {
-      "n": 15,
-      "index": 1.9,
+      "n": 14,
+      "index": 2.4,
       "reach": 0.5
     }
   },
   "lengths": {
     "long": {
-      "n": 32,
+      "n": 46,
       "index": 0.9,
       "reach": 1.7
     },
     "medium": {
-      "n": 46,
-      "index": 0.9,
-      "reach": 1
+      "n": 66,
+      "index": 1,
+      "reach": 1.1
     },
     "short": {
-      "n": 80,
-      "index": 1.1,
+      "n": 82,
+      "index": 1.2,
       "reach": 0.9
     }
   },
   "top": [
     "r:history:江戸里神楽:0",
-    "r:page:weekend:2026-12-04",
     "r:page:map",
+    "r:page:weekend:2026-12-04",
     "r:page:history",
     "r:page:weekend:2026-11-27"
   ],
   "bottom": [
     "r:program:花祭:1",
     "r:kind:湯立神楽",
-    "r:program:巫女神楽:0",
-    "r:history:湯立神楽:0",
-    "r:viewing:春日若宮おん祭:1"
+    "niimi-kagura-kyoenkai-2026",
+    "r:program:豊後神楽:0",
+    "r:viewing:都々古別神社の御神楽:1"
   ]
 }

@@ -1,38 +1,35 @@
 {
-  "updated": "2026-12-07",
+  "updated": "2026-12-14",
   "metrics": {
-    "date": "2026-12-07",
+    "date": "2026-12-14",
     "listing": {
-      "upcoming14": 37,
-      "upcoming30": 50,
-      "upcoming60": 69,
+      "upcoming14": 24,
+      "upcoming30": 44,
+      "upcoming60": 61,
       "byRegion30": {
         "北海道・東北": 5,
         "関東": 3,
-        "中部": 10,
+        "中部": 7,
         "近畿": 4,
-        "中国": 13,
+        "中国": 16,
         "四国": 1,
-        "九州・沖縄": 14
+        "九州・沖縄": 8
       },
       "emptyRegions30": [],
       "timeUnknown14": [
-        "2026-12-12 八槻都々古別神社 霜月大祭の御神楽",
-        "2026-12-15 謝恩祭 神楽(山王寺本郷神楽社中)",
-        "2026-12-17 春日若宮おん祭(お渡り式・お旅所祭)"
+        "2026-12-17 早池峰神楽（岳神楽）舞納め",
+        "2026-12-20 早池峰神楽（大償神楽）舞納め"
       ]
     },
     "collect": {
-      "date": "2026-12-07",
+      "date": "2026-12-14",
       "daysAgo": 0,
-      "published": 1,
-      "held": 5,
+      "published": 2,
+      "held": 0,
       "withdrawn": 0,
       "errors": 0,
-      "heldReasons": {
-        "場所(市区町村・会場)が不明": 5
-      },
-      "sourceReviews": 13,
+      "heldReasons": {},
+      "sourceReviews": 9,
       "sourcesEnabled": 22,
       "sourcesDisabled": 7
     },
@@ -44,62 +41,62 @@
       "expected7": 42,
       "eventCapacity7": 21,
       "missedEvents": [],
-      "readingsUnposted": 354,
-      "readingDaysLeft": 88,
+      "readingsUnposted": 332,
+      "readingDaysLeft": 83,
       "performance": {
         "status": "ok",
         "reason": "",
-        "samples": 158,
+        "samples": 194,
         "themes": {
           "event": {
-            "n": 60,
-            "index": 0.9,
-            "reach": 1
-          },
-          "feature": {
-            "n": 20,
-            "index": 1.2,
-            "reach": 0.8
-          },
-          "history": {
-            "n": 16,
-            "index": 1.2,
+            "n": 78,
+            "index": 1,
             "reach": 1.1
           },
+          "feature": {
+            "n": 22,
+            "index": 1,
+            "reach": 0.7
+          },
+          "history": {
+            "n": 23,
+            "index": 1.1,
+            "reach": 1
+          },
           "kind": {
-            "n": 27,
+            "n": 31,
             "index": 0.9,
             "reach": 1.2
           },
           "page": {
-            "n": 8,
+            "n": 9,
             "index": 3,
             "reach": 0.4
           },
           "program": {
-            "n": 20,
+            "n": 21,
             "index": 0.8,
-            "reach": 0.9
+            "reach": 1.1
           },
           "viewing": {
-            "n": 7,
-            "index": 1.1,
-            "reach": 1.1
+            "n": 10,
+            "index": 0.8,
+            "reach": 1
           }
         }
       }
     },
     "pc": {
-      "analysisDate": "2026-12-05",
-      "analysisDaysAgo": 2,
+      "analysisDate": "2026-12-11",
+      "analysisDaysAgo": 3,
       "noteStatus": "ok",
-      "noteLastPost": "2026-12-05",
-      "noteDaysAgo": 2
+      "noteLastPost": "2026-12-13",
+      "noteDaysAgo": 1
     },
     "quiz": {
       "kinds": 31,
       "checked": "2026-11-15",
-      "checkedDaysAgo": 22,
+      "checkedDaysAgo": 29,
       "reviewed": "2026-11-26",
       "missing": [],
       "changed": [],
@@ -115,6 +112,7 @@
         "飯南神楽",
         "豊前神楽",
         "江戸里神楽",
+        "都々古別神社の御神楽",
         "番楽",
         "平戸神楽"
       ],
@@ -131,33 +129,28 @@
     {
       "key": "source-reviews",
       "owner": "Claude",
-      "text": "確認待ちの収集元が 13 件。公式ページを確かめ、自動掲載に回せるものは収集元に加える",
+      "text": "確認待ちの収集元が 9 件。公式ページを確かめ、自動掲載に回せるものは収集元に加える",
       "since": "2026-11-09",
-      "weeks": 5
+      "weeks": 6
     },
     {
       "key": "time-unknown",
       "owner": "Claude",
-      "text": "2週間以内で開始時刻が未定の開催が 3 件(いちばん近いのは 2026-12-12)。開催日の前に、公式の最新情報で時刻を確かめる",
+      "text": "2週間以内で開始時刻が未定の開催が 2 件(いちばん近いのは 2026-12-17)。開催日の前に、公式の最新情報で時刻を確かめる",
       "since": "2026-11-09",
-      "weeks": 5
+      "weeks": 6
     }
   ],
-  "resolved": [
-    "regions-empty",
-    "social-capacity",
-    "social-weak-program"
-  ],
-  "prevCount": 5,
+  "resolved": [],
+  "prevCount": 2,
   "focus": {
     "regions": [
       "四国",
       "関東"
     ],
     "timeUnknown": [
-      "2026-12-12 八槻都々古別神社 霜月大祭の御神楽",
-      "2026-12-15 謝恩祭 神楽(山王寺本郷神楽社中)",
-      "2026-12-17 春日若宮おん祭(お渡り式・お旅所祭)"
+      "2026-12-17 早池峰神楽（岳神楽）舞納め",
+      "2026-12-20 早池峰神楽（大償神楽）舞納め"
     ],
     "needReadings": false
   },
@@ -229,6 +222,18 @@
       "socialReadings": 21,
       "actions": 2,
       "resolved": 3
+    },
+    {
+      "date": "2026-12-14",
+      "upcoming14": 24,
+      "upcoming30": 44,
+      "upcoming60": 61,
+      "held": 0,
+      "published": 2,
+      "socialEvents": 21,
+      "socialReadings": 21,
+      "actions": 2,
+      "resolved": 0
     }
   ]
 }
