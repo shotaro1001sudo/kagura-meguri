@@ -1379,6 +1379,9 @@ ${adSlot(cfg.adsense.slotDetail)}</div></div>`,
   }));
 }
 
+// お正月の神楽のページ(下)で使う。月のページの1月からもリンクする
+const nyYear = Number(today.slice(0, 4)) + (today.slice(5, 7) === "01" ? 0 : 1);
+const nyEvents = upcoming.filter((e) => { const d = e.start.slice(0, 10), end = (e.end || e.start).slice(0, 10); return (d >= `${nyYear - 1}-12-31` && d <= `${nyYear}-01-03`) || (d < `${nyYear}-01-01` && end >= `${nyYear}-01-01`); });
 // ---------- 月別ページ(「11月 神楽 開催」のような、日付の検索に当てる。日付・場所の検索はJSで結果を出すため、検索エンジンには中身が見えない) ----------
 months.forEach((k) => {
   const list = monthMap.get(k), label = monthLabel(k);
@@ -1389,7 +1392,7 @@ months.forEach((k) => {
     path: `/month/${k}.html`, active: "/month/",
     ld: [crumbsLd([["ホーム", "/"], ["日付・会場・キーワードから探す", "/calendar.html"], [label]]), itemListLd(`${label}の神楽`, list.map((e) => ({ href: `/events/${e.id}.html`, name: e.name })))],
     body: `${crumbNav([["ホーム", "/"], ["日付・会場・キーワードから探す", "/calendar.html"], [label]])}${hero(`${label}の神楽`, countLine(list.length, 0))}
-<p class="lead">${label}に開催される神楽を、日付順にまとめています。</p>
+<p class="lead">${label}に開催される神楽を、日付順にまとめています。</p>${k === `${nyYear}-01` && nyEvents.length ? `<p class="meta"><a class="textlink" href="/shogatsu.html">三が日に観られる神楽(${nyEvents.length}件)をまとめて見る ›</a></p>` : ""}
 <nav class="month-regions chiprow" aria-label="${label}に開催のある県"><span class="meta">各県の全日程を見る</span>${prefsIn.map((p) => `<a class="chip" href="${prefHref(p)}">${esc(p)}</a>`).join("")}</nav>
 ${adSlot(cfg.adsense.slotList)}<h2 class="sr">${label}の開催一覧</h2>${withStrips(list.map((e) => ({ html: card(e), item: listItem(e, e.start.slice(0, 10), "event") })), "/month/", {})}
 ${furusatoNational(list, "month_furusato")}
@@ -1454,6 +1457,28 @@ ${dailyBlock(tmDaily)}
 </div><div class="d-side">${tripBand("this-month", "今月の旅の宿を探す")}${selfPair("this-month")}${prStripFor("/this-month.html", { wide: true })}</div><div class="d-rest">
 ${late && nmEvents.length ? `<h2>来月(${monthLabel(nextMk)})の神楽</h2>${nmEvents.slice(0, 5).map((e) => card(e)).join("")}${nmEvents.length > 5 || months.includes(nextMk) ? `<p class="meta"><a class="textlink" href="/month/${nextMk}.html">${monthLabel(nextMk)}の開催一覧(${nmEvents.length}件)を見る ›</a></p>` : ""}` : ""}
 ${otherWays("/this-month.html")}</div></div>`,
+  }));
+}
+
+// ---------- お正月の神楽(「正月 神楽」「初詣 神楽」「三が日 神楽」の検索と、年末のSNS・noteの入口に当てる) ----------
+// 次のお正月(大晦日〜1月3日)に観られる開催を、日付順に。2〜11月は翌年の分(まだ載っていなければ、案内だけ)。
+// (2026-12-16 AI役員チーム: 会長の決定で「アクセス増」が最優先。正月三が日は年間の山のひとつ)
+{
+  const nyRegions = [...new Set(nyEvents.map((e) => e.prefecture))];
+  const nyKinds = [...new Set(nyEvents.map((e) => e.kagura).filter((k) => k && !prefOnly[k]))];
+  write("dist/shogatsu.html", layout({
+    title: `お正月の神楽 ${nyYear}年 三が日に観られる神楽${nyEvents.length ? `(${nyEvents.length}件)` : ""} | ${cfg.siteName}`,
+    desc: padDesc(clip(`${nyYear}年のお正月(大晦日から1月3日まで)に観られる神楽を、日付順にまとめています。${nyRegions.length ? `${nyRegions.slice(0, 4).join("・")}${nyRegions.length > 4 ? "など" : ""}の${nyEvents.length}件。` : ""}初詣にあわせて、神社の神楽殿で舞われる神楽を探せます。公式情報をもとに掲載しています。`)),
+    path: "/shogatsu.html", active: "/month/", noindex: !nyEvents.length,
+    ld: [crumbsLd([["ホーム", "/"], ["日付・会場・キーワードから探す", "/calendar.html"], ["お正月の神楽"]]), itemListLd(`お正月の神楽(${nyYear}年)`, nyEvents.map((e) => ({ href: `/events/${e.id}.html`, name: e.name })))].filter(Boolean),
+    body: `${crumbNav([["ホーム", "/"], ["日付・会場・キーワードから探す", "/calendar.html"], ["お正月の神楽"]])}${hero(`お正月の神楽 ${nyYear}`, nyEvents.length ? `三が日に観られる神楽 ${nyEvents.length}件` : "")}
+<p class="lead">${nyYear}年の大晦日から1月3日までに観られる神楽を、日付順に並べています(${jpDate(today)}時点)。初詣の神社で、その年はじめての神楽が奉納されることがあります。${nyKinds.length ? `${nyKinds.slice(0, 5).join("・")}など、地域ごとに違う神楽を観られます。` : ""}</p>
+${nyRegions.length ? `<nav class="chiprow" aria-label="お正月に開催のある県"><span class="meta">各県の全日程を見る</span>${nyRegions.map((p) => `<a class="chip" href="${prefHref(p)}">${esc(p)}</a>`).join("")}</nav>` : ""}
+${adSlot(cfg.adsense.slotList)}<h2>お正月の開催予定${nyEvents.length ? `(${nyEvents.length}件)` : ""}</h2>
+${withStrips(nyEvents.map((e) => ({ html: card(e), item: listItem(e, e.start.slice(0, 10), "event") })), "/month/", {}) || empty(`${nyYear}年のお正月の開催情報は、まだ掲載していません。公式の発表を確かめて、順に載せます。`)}
+<p class="meta">初詣の時期は、神社の周りが混み合います。時刻や奉納の有無は、出かける前に、それぞれの公式情報で確かめてください。</p>
+${furusatoNational(nyEvents.length ? nyEvents : upcoming, "month_furusato")}
+${otherWays("/shogatsu.html", { lead: months.includes(`${nyYear}-01`) ? [[`/month/${nyYear}-01.html`, `${nyYear}年1月の神楽`]] : [] })}`,
   }));
 }
 
@@ -1636,6 +1661,7 @@ const sm = [
   // 日付で変わるページ: 「その週末・その月になった日」と、載せている情報の確認日の、新しいほう
   ["/weekend.html", maxDay(daysBetween(addDays(today, -6), today).find((d) => weekendRange(d).end === wk.end), [...wkEvents, ...wkRegs.map((x) => x.r), ...wkDaily.map((x) => x.r)].map((x) => x.checked))],
   ["/this-month.html", maxDay(`${mk}-01`, [...tmEvents, ...tmRegs.map((x) => x.r), ...tmDaily.map((x) => x.r)].map((x) => x.checked), events.filter((e) => e.start.slice(0, 7) === mk && !isUpcoming(e)).map((e) => addDays((e.end || e.start).slice(0, 10), 1)).filter((d) => d <= today))],
+  ...(nyEvents.length ? [["/shogatsu.html", lastmodOf(nyEvents)]] : []),
   ["/guide.html", GUIDE_CHECKED], ["/history/", HISTORY_CHECKED], ...HISTORY_ERAS.map((e) => [`/history/${e.slug}.html`, HISTORY_CHECKED]), ["/organizers.html", staticDay], ["/sponsor.html", staticDay],
   ["/about.html", staticDay], ["/contact.html", staticDay], ["/editorial-policy.html", maxDay(staticDay, corrections.map((c) => c.date))], ["/privacy.html", (() => { const m = privacyUpdated(cfg).match(/(\d{4})年(\d{1,2})月(\d{1,2})日/); return m ? `${m[1]}-${pad(m[2])}-${pad(m[3])}` : staticDay; })()], ["/terms.html", staticDay], ["/disclaimer.html", staticDay],
   // 検索に載せないページ(noindex)は、サイトマップにも入れない
