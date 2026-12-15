@@ -2513,5 +2513,77 @@
     "bufferId": "6b1f6717409ff95798ac5ab5",
     "date": "2026-12-15",
     "hash": "93adf7b0bdd420f2"
+  },
+  {
+    "id": "hanamaki-hayachine-2aa358a21c",
+    "type": "event",
+    "style": "event",
+    "link": true,
+    "long": true,
+    "format": "medium",
+    "dueAt": "2026-12-15T22:00:00.000Z",
+    "bufferId": "6b21112f634e104e2dc14501",
+    "date": "2026-12-16",
+    "hash": "41a3076454579458"
+  },
+  {
+    "id": "hamada-mimata-yokagura-2026-12-20",
+    "type": "event",
+    "style": "event",
+    "link": true,
+    "long": true,
+    "format": "medium",
+    "dueAt": "2026-12-16T02:00:00.000Z",
+    "bufferId": "6b21112f1b3609f77ca1bf02",
+    "date": "2026-12-16",
+    "hash": "4a068a2c6ae1df8f"
+  },
+  {
+    "id": "r:history:御嶽神楽:2",
+    "type": "reading",
+    "style": "label",
+    "link": "tail",
+    "long": true,
+    "format": "long",
+    "dueAt": "2026-12-16T06:00:00.000Z",
+    "bufferId": "6b2111301b3609f77ca1bf04",
+    "date": "2026-12-16",
+    "hash": "4d86c0f262c6ad72"
+  },
+  {
+    "id": "kuwana-ise-daikagura-somai-2026",
+    "type": "event",
+    "style": "event-hook",
+    "link": true,
+    "long": true,
+    "format": "medium",
+    "dueAt": "2026-12-16T10:00:00.000Z",
+    "bufferId": "6b21113080961968e6073b76",
+    "date": "2026-12-16",
+    "hash": "d0152535e23b7106"
+  },
+  {
+    "id": "r:page:pref:広島県:2026-12-14",
+    "type": "reading",
+    "style": "label",
+    "link": true,
+    "long": false,
+    "format": "short",
+    "dueAt": "2026-12-16T14:00:00.000Z",
+    "bufferId": "6b211130f8cd075af7ab63d8",
+    "date": "2026-12-16",
+    "hash": "8620259e921761b2"
+  },
+  {
+    "id": "r:program:豊後神楽:5",
+    "type": "reading",
+    "style": "label",
+    "link": false,
+    "long": true,
+    "format": "medium",
+    "dueAt": "2026-12-16T18:00:00.000Z",
+    "bufferId": "6b21113058993ae187487a6c",
+    "date": "2026-12-16",
+    "hash": "b43259cb9195af7e"
   }
 ]
