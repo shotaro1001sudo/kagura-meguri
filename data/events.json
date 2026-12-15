@@ -4148,12 +4148,14 @@
     "start": "2027-01-24T13:00",
     "fee": "",
     "url": "https://kunimitsukagura.wixsite.com/kunimitsukagura/schedule",
-    "description": "広島市中区立町の「広島酒菜神楽」の3階大広間で開かれる定期公演です。この日は十二神祇神楽の國光神楽団が出演します(演目は未定)。12時開場、13時開演。料金は公表されていません(御花を受け付けています)。",
+    "description": "主催側の案内により、広島酒菜神楽の定期公演は2026年12月20日で終了しました。",
     "source": "國光神楽団 公式サイト「公演予定」",
-    "checked": "2026-11-19",
-    "status": "published",
+    "checked": "2026-12-15",
+    "status": "withdrawn",
     "lat": 34.39398,
-    "lng": 132.46213
+    "lng": 132.46213,
+    "cancellationConfirmed": true,
+    "withdrawnReason": "國光神楽団公式サイトが2026年12月公演をもって終了と告知。"
   },
   {
     "id": "aozora-fureaiichi-kagura-2027-02-07",
@@ -4206,12 +4208,14 @@
     "start": "2027-02-14T13:00",
     "fee": "",
     "url": "https://kunimitsukagura.wixsite.com/kunimitsukagura/schedule",
-    "description": "広島市中区立町の「広島酒菜神楽」の3階大広間で開かれる定期公演です。この日は十二神祇神楽の國光神楽団が出演します(演目は未定)。12時開場、13時開演。料金は公表されていません(御花を受け付けています)。",
+    "description": "主催側の案内により、広島酒菜神楽の定期公演は2026年12月20日で終了しました。",
     "source": "國光神楽団 公式サイト「公演予定」",
-    "checked": "2026-11-19",
-    "status": "published",
+    "checked": "2026-12-15",
+    "status": "withdrawn",
     "lat": 34.39398,
-    "lng": 132.46213
+    "lng": 132.46213,
+    "cancellationConfirmed": true,
+    "withdrawnReason": "國光神楽団公式サイトが2026年12月公演をもって終了と告知。"
   },
   {
     "id": "rcc-soshun-kagura-2027-02-28",
@@ -4419,9 +4423,9 @@
     "start": "2026-12-20T13:00",
     "fee": "",
     "url": "https://kunimitsukagura.wixsite.com/kunimitsukagura/schedule",
-    "description": "広島市中区立町の「広島酒菜神楽」の3階大広間で開かれる定期公演です。この日は十二神祇神楽の國光神楽団が出演します(演目は未定)。12時開場、13時開演。料金は公表されていません(御花を受け付けています)。",
+    "description": "広島酒菜神楽の定期公演はこの日が最終回です。12時開場、13時開演。國光神楽団が「鈴鹿山」「蛇切り」を舞います。料金は公表されていません（御花歓迎）。",
     "source": "國光神楽団 公式サイト「公演予定」",
-    "checked": "2026-11-20",
+    "checked": "2026-12-15",
     "status": "published",
     "lat": 34.39398,
     "lng": 132.46213
@@ -4943,11 +4947,10 @@
     "prefecture": "岩手県",
     "city": "花巻市",
     "venue": "早池峰神社 参集殿",
-    "start": "2026-12-17T00:00",
-    "timeUnknown": true,
-    "fee": "",
+    "start": "2026-12-17T19:00",
+    "fee": "無料",
     "url": "https://www.kanko-hanamaki.ne.jp/event/event_detail.php?id=66&m=12",
-    "description": "",
+    "description": "年の締めくくりに、早池峰神社参集殿で岳神楽を奉納します。",
     "auto": true,
     "sourceId": "hanamaki-hayachine",
     "source": "花巻観光協会 イベントカレンダー(早池峰神楽・おおはさま神楽の日)",
@@ -4958,7 +4961,9 @@
     "status": "published",
     "lat": 39.38861,
     "lng": 141.1169,
-    "geoPrecision": "city"
+    "geoPrecision": "city",
+    "end": "2026-12-17T21:00",
+    "checked": "2026-12-15"
   },
   {
     "id": "hanamaki-hayachine-2aa358a21c",
@@ -4967,11 +4972,10 @@
     "prefecture": "岩手県",
     "city": "花巻市",
     "venue": "神楽の館",
-    "start": "2026-12-20T00:00",
-    "timeUnknown": true,
-    "fee": "",
+    "start": "2026-12-20T13:30",
+    "fee": "無料",
     "url": "https://www.kanko-hanamaki.ne.jp/event/event_detail.php?id=63&m=12",
-    "description": "",
+    "description": "神楽の館で大償神楽を奉納します。終演は16時ごろの予定です。",
     "auto": true,
     "sourceId": "hanamaki-hayachine",
     "source": "花巻観光協会 イベントカレンダー(早池峰神楽・おおはさま神楽の日)",
@@ -4982,6 +4986,8 @@
     "status": "published",
     "lat": 39.38861,
     "lng": 141.1169,
-    "geoPrecision": "city"
+    "geoPrecision": "city",
+    "end": "2026-12-20T16:00",
+    "checked": "2026-12-15"
   }
 ]
