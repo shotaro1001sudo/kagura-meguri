@@ -42,6 +42,8 @@ export function xpostTests({ ok, section }) {
       "今後30日の開催が3件以上の県のページを、多い順に、週ごとのIDで候補にする(掲載中だけ数える)");
     ok(readingCandidates(info, base, "2026-12-20", {}, { events: evs }).some((c) => c.id === "r:page:month:2027-01" && c.timely) && !readingCandidates(info, base, "2026-12-19", {}, { events: evs }).some((c) => c.id === "r:page:month:2027-01"),
       "20日からは、開催のある来月の月のページを候補にする");
+    ok(readingCandidates(info, base, "2026-12-16", {}, { events: evs }).some((c) => c.id === "r:page:shogatsu:2027" && c.timely && c.url.includes("/shogatsu.html")) && !readingCandidates(info, base, "2026-12-14", {}, { events: evs }).some((c) => c.id.startsWith("r:page:shogatsu")),
+      "12/15〜1/2 は、お正月の神楽のページを候補にする");
   }
   ok(pickReadings(cands, [], "2026-11-09", 1)[0]?.theme === "program", "月曜は演目の紹介から出す");
   const four = pickReadings(cands, [], "2026-11-10", 4);

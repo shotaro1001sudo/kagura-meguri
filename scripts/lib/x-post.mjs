@@ -200,6 +200,8 @@ export function readingCandidates(info, baseUrl, todayJst, hooks = {}, { long = 
   if (todayJst) {
     if (weekday(todayJst) === 5) page(`weekend:${todayJst}`, "今週末の神楽", "今週末に各地で観られる神楽を、日付順にまとめました。", "/weekend.html", true);
     if (Number(todayJst.slice(8, 10)) <= 7 && weekday(todayJst) === 0) page(`month:${todayJst.slice(0, 7)}`, "今月の神楽", "今月、各地で観られる神楽の開催予定をまとめています。", "/this-month.html", true);
+    // お正月の神楽(12/15〜1/2)。年に1回
+    if (todayJst.slice(5) >= "12-15" || todayJst.slice(5) <= "01-02") { const ny = Number(todayJst.slice(0, 4)) + (todayJst.slice(5, 7) === "12" ? 1 : 0); page(`shogatsu:${ny}`, "お正月の神楽", `${ny}年の三が日に観られる神楽を、日付順にまとめました。初詣の神社で舞われる神楽も。`, "/shogatsu.html", true); }
     // 来月の日程(20日から): 旅の計画を立てる人向け。月ごとに1回
     if (Number(todayJst.slice(8, 10)) >= 20) {
       const [y, m] = todayJst.slice(0, 7).split("-").map(Number), nx = m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, "0")}`;
