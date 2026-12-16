@@ -2585,5 +2585,77 @@
     "bufferId": "6b21113058993ae187487a6c",
     "date": "2026-12-16",
     "hash": "b43259cb9195af7e"
+  },
+  {
+    "id": "masuda-yokagura-maiosame-2026-12-26",
+    "type": "event",
+    "style": "event-hook",
+    "link": true,
+    "long": false,
+    "format": "short",
+    "dueAt": "2026-12-16T22:00:00.000Z",
+    "bufferId": "6b222883ff6a692064717e51",
+    "date": "2026-12-17",
+    "hash": "03d0c0eb30ce5aaa"
+  },
+  {
+    "id": "yuki-lodge-kagura-2026-12-27",
+    "type": "event",
+    "style": "event",
+    "link": true,
+    "long": false,
+    "format": "short",
+    "dueAt": "2026-12-17T02:00:00.000Z",
+    "bufferId": "6b22288315fab30c3c5c25e6",
+    "date": "2026-12-17",
+    "hash": "b10b6188efe0a885"
+  },
+  {
+    "id": "r:feature:庄内神楽:0",
+    "type": "reading",
+    "style": "label",
+    "link": false,
+    "long": false,
+    "format": "short",
+    "dueAt": "2026-12-17T06:00:00.000Z",
+    "bufferId": "6b22288415fab30c3c5c25e8",
+    "date": "2026-12-17",
+    "hash": "6af6320d8f31c34b"
+  },
+  {
+    "id": "r:page:shogatsu:2027",
+    "type": "reading",
+    "style": "label",
+    "link": true,
+    "long": false,
+    "format": "short",
+    "dueAt": "2026-12-17T10:00:00.000Z",
+    "bufferId": "6b2228843bd148c2c9b05640",
+    "date": "2026-12-17",
+    "hash": "0abcde0bd1b5e6f8"
+  },
+  {
+    "id": "r:history:御嶽神楽:0",
+    "type": "reading",
+    "style": "label",
+    "link": false,
+    "long": false,
+    "format": "short",
+    "dueAt": "2026-12-17T14:00:00.000Z",
+    "bufferId": "6b2228847015302f331fc6f7",
+    "date": "2026-12-17",
+    "hash": "9f2a258fe51b518c"
+  },
+  {
+    "id": "r:program:遠山の霜月祭:1",
+    "type": "reading",
+    "style": "hook",
+    "link": false,
+    "long": false,
+    "format": "short",
+    "dueAt": "2026-12-17T18:00:00.000Z",
+    "bufferId": "6b2228843bd148c2c9b05641",
+    "date": "2026-12-17",
+    "hash": "a02446c92ed18cf1"
   }
 ]
