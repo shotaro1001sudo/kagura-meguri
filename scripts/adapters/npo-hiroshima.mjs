@@ -49,7 +49,11 @@ export function parse(html, source, pageUrl = source.url) {
     const field = (label) => (text.match(new RegExp(`■(?:${label})\\s*[/／:：]?\\s*([^■※▼]*)`)) ?? [])[1]?.trim() ?? "";
     const venue = field("会場").split(/開場|開演/)[0].trim().slice(0, 80);
     const address = field("住所|所在地");
-    const t = text.match(/開演\s*[/／:]?\s*(\d{1,2})(?::(\d{2})|時(?:(\d{1,2})分)?)/);
+    // 開演の時刻: 「開演/10:30」「開演　20:30」のように後ろに書く形と、「19:00開演 21:00頃終了」のように前に書く形がある。
+    // 後ろの時刻が「頃終了」「終演」なら、それは終わりの時刻なので、前の時刻を使う(2026-12-15 ひろしま夜神楽で、終演の21:00を開演と読んでいた)
+    const TIME = "(\\d{1,2})(?::(\\d{2})|時(?:(\\d{1,2})分)?)";
+    const after = text.match(new RegExp(`開演\\s*[/／:]?\\s*${TIME}(\\s*(?:頃|ごろ)?\\s*(?:終了|終演))?`));
+    const t = after && !after[4] ? after : text.match(new RegExp(`${TIME}\\s*開演`)) ?? (after?.[4] ? null : after);
     const fee = field("入場料|料金|観覧料").slice(0, 80);
     // Only venue/address and then title supply location hints; ticket vendors do not.
     const findCity = (s) => hints.find(([k]) => s.includes(k))?.[1] ?? "";
