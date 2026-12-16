@@ -1464,15 +1464,16 @@ ${otherWays("/this-month.html")}</div></div>`,
 // 次のお正月(大晦日〜1月3日)に観られる開催を、日付順に。2〜11月は翌年の分(まだ載っていなければ、案内だけ)。
 // (2026-12-16 AI役員チーム: 会長の決定で「アクセス増」が最優先。正月三が日は年間の山のひとつ)
 {
+  const nyPeriod = `${nyYear - 1}年12月31日〜${nyYear}年1月3日`;
   const nyRegions = [...new Set(nyEvents.map((e) => e.prefecture))];
   const nyKinds = [...new Set(nyEvents.map((e) => e.kagura).filter((k) => k && !prefOnly[k]))];
   write("dist/shogatsu.html", layout({
     title: `お正月の神楽 ${nyYear}年 三が日に観られる神楽${nyEvents.length ? `(${nyEvents.length}件)` : ""} | ${cfg.siteName}`,
-    desc: padDesc(clip(`${nyYear}年のお正月(大晦日から1月3日まで)に観られる神楽を、日付順にまとめています。${nyRegions.length ? `${nyRegions.slice(0, 4).join("・")}${nyRegions.length > 4 ? "など" : ""}の${nyEvents.length}件。` : ""}初詣にあわせて、神社の神楽殿で舞われる神楽を探せます。公式情報をもとに掲載しています。`)),
+    desc: padDesc(clip(`${nyPeriod}に観られる神楽を、日付順にまとめています。${nyRegions.length ? `${nyRegions.slice(0, 4).join("・")}${nyRegions.length > 4 ? "など" : ""}の${nyEvents.length}件。` : ""}初詣にあわせて、神社の神楽殿で舞われる神楽を探せます。公式情報をもとに掲載しています。`)),
     path: "/shogatsu.html", active: "/month/", noindex: !nyEvents.length,
     ld: [crumbsLd([["ホーム", "/"], ["日付・会場・キーワードから探す", "/calendar.html"], ["お正月の神楽"]]), itemListLd(`お正月の神楽(${nyYear}年)`, nyEvents.map((e) => ({ href: `/events/${e.id}.html`, name: e.name })))].filter(Boolean),
     body: `${crumbNav([["ホーム", "/"], ["日付・会場・キーワードから探す", "/calendar.html"], ["お正月の神楽"]])}${hero(`お正月の神楽 ${nyYear}`, nyEvents.length ? `三が日に観られる神楽 ${nyEvents.length}件` : "")}
-<p class="lead">${nyYear}年の大晦日から1月3日までに観られる神楽を、日付順に並べています(${jpDate(today)}時点)。初詣の神社で、その年はじめての神楽が奉納されることがあります。${nyKinds.length ? `${nyKinds.slice(0, 5).join("・")}など、地域ごとに違う神楽を観られます。` : ""}</p>
+<p class="lead">${nyPeriod}に観られる神楽を、日付順に並べています(${jpDate(today)}時点)。初詣の神社で、その年はじめての神楽が奉納されることがあります。${nyKinds.length ? `${nyKinds.slice(0, 5).join("・")}など、地域ごとに違う神楽を観られます。` : ""}</p>
 ${nyRegions.length ? `<nav class="chiprow" aria-label="お正月に開催のある県"><span class="meta">各県の全日程を見る</span>${nyRegions.map((p) => `<a class="chip" href="${prefHref(p)}">${esc(p)}</a>`).join("")}</nav>` : ""}
 ${adSlot(cfg.adsense.slotList)}<h2>お正月の開催予定${nyEvents.length ? `(${nyEvents.length}件)` : ""}</h2>
 ${withStrips(nyEvents.map((e) => ({ html: card(e), item: listItem(e, e.start.slice(0, 10), "event") })), "/month/", {}) || empty(`${nyYear}年のお正月の開催情報は、まだ掲載していません。公式の発表を確かめて、順に載せます。`)}
