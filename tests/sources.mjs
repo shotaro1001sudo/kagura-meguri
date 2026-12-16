@@ -16,6 +16,7 @@ const block = (id, date, title, body) => `<a name="${id}"></a><table width=700 b
 const SAMPLE = `<html><body><a href="sche14.cgi?year=2026&mon=11">次の月</a>
 ${block("344", "2026年10月3日", "【広島県】第78回 芸石神楽競演大会", "■会場／Kumahira Park北広島(千代田運動公園総合体育館）<br>開場/9:30 開演/10:30<br>■入場料／前売2,000円 当日2,500円<br>※チケットは北広島町観光案内所で販売<br><a href=\"https://npo-kagura.jp/x\" target=\"_blank\">https://npo-kagura.jp/x</a>")}
 ${block("423", "2026年10月2日", "【広島県】神楽門前湯治村「夜神楽」青神楽団", "■会場／神楽門前湯治村（かむくら座）<br>■開門／19：30　開演　20：30")}
+${block("430", "2027年1月20日", "【広島県】ひろしま夜神楽　琴庄神楽団", "■会場／JMSアステールプラザ 大ホール<br>18:30開場 19:00開演 21:00頃終了")}
 ${block("429", "2026年10月28日", "【広島県】ひろしま神楽定期公演　中原神楽団", "■会場／広島県民文化センター")}
 ${block("500", "2026年11月8日", "【島根県】第49回美都町神楽競演大会", "■会場／美都町総合体育館")}
 ${block("501", "2026年11月15日", "【広島県】あさきた神楽公演", "■会場／未定<br>※詳細は決まり次第")}
@@ -178,9 +179,11 @@ export function sourcesTests({ ok, section }) {
   ok(!!cfg && cfg.termsChecked && cfg.enabled && cfg.adapter === "npo-hiroshima" && /定期公演/.test(cfg.exclude), "収集元に登録済み(規約の確認日あり・定期公演は除く設定)");
   const items = parse(SAMPLE, cfg, "https://www.npo-hiroshima.jp/cgi-bin/schedule2/sche14.cgi?year=2026&mon=10");
   const names = items.map((x) => x.name);
-  ok(!names.some((n) => /定期公演|「夜神楽」/.test(n)) && names.length === 3, "定期公演と、湯治村の毎週の「夜神楽」は、取り込まない", names.join(" / "));
+  ok(!names.some((n) => /定期公演|「夜神楽」/.test(n)) && names.length === 4, "定期公演と、湯治村の毎週の「夜神楽」は、取り込まない", names.join(" / "));
   const geiseki = items.find((x) => x.name === "第78回 芸石神楽競演大会");
   ok(geiseki?.start === "2026-10-03T10:30" && !geiseki.timeUnknown && geiseki.prefecture === "広島県" && geiseki.city === "北広島町" && geiseki.venue.startsWith("Kumahira Park北広島") && geiseki.fee === "前売2,000円 当日2,500円", "日付・開演時刻・県・市町(会場から推定)・会場・料金を読む", JSON.stringify(geiseki));
+  const koto = items.find((x) => /琴庄/.test(x.name));
+  ok(koto?.start === "2027-01-20T19:00" && !koto.timeUnknown, "「19:00開演 21:00頃終了」は、開演の前の時刻を読み、終わりの時刻を開演にしない", JSON.stringify(koto));
   ok(geiseki?.url === "https://npo-kagura.jp/x", "公式情報は、本文の中の主催者などのリンク(画像は除く)");
   const mito = items.find((x) => /美都町/.test(x.name)), asa = items.find((x) => /あさきた/.test(x.name));
   ok(mito?.prefecture === "島根県" && mito.kagura === "石見神楽" && mito.city === "益田市" && mito.timeUnknown, "島根県の開催は、石見神楽として扱い、町名から市を推定する(時刻がなければ時間未定)");
