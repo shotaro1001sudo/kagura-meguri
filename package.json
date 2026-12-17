@@ -12,7 +12,8 @@
         "test:quick": "node tests/all.mjs --quick",
         "test:data": "node tests/social-evidence.mjs && node tests/collection-172.mjs && node tests/national-sources.mjs",
         "admin": "node scripts/admin/server.mjs",
-        "admin:shortcut": "node scripts/admin/shortcut.mjs"
+        "admin:shortcut": "node scripts/admin/shortcut.mjs",
+        "admin:snapshot": "node scripts/admin/snapshot.mjs"
     },
     "dependencies": {
         "budoux": "0.10.4",

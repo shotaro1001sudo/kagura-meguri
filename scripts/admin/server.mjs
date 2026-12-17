@@ -31,6 +31,7 @@ import { loadPipeline, saveLead, setStage, setStageMany, pipelineSummary, record
 import { buildOverview, loadRuns, checkSite, loadReviewIssues } from "./overview.mjs";
 import { refreshVc, earningsStatus, loadEarnings, VC_MIN_HOURS } from "./earnings.mjs";
 import { phoneKey, resetPhoneKey, sameKey, cookieValue, detectPhoneHost, qrSvg } from "./phone.mjs";
+import { writeSnapshot, secretValues } from "./snapshot.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 // 画面のファイル。プログラムは、このフォルダの .js(画面ごとに分けたもの)だけを出す(.mjs はサーバー側なので出さない)
@@ -61,7 +62,7 @@ export function restartViaStartCmd() {
 /**
  * サーバーを起動する。テストでは root(作業用のコピー)・fetchMails(偽のメール取得)・geocode・publisher(コミットと push)を差し替える。
  */
-export function startAdmin({ root = process.cwd(), port = 4300, fetchMails = fetchFormMails, fetchReplies = fetchLeadReplies, geocode = runGeocode, today = todayJst, publisher = publish, pending = pendingChanges, commitIds = mentionedIds, repoUrl = repoWebUrl, phoneHost = detectPhoneHost, tasks = loadTasks, sync = syncMain, autoChanged = autoDataChanged, refreshHours = loadLocal(root).refreshHours ?? 3, now = () => Date.now(), runs = loadRuns, siteCheck = checkSite, reviewIssues = loadReviewIssues, vcFetch = globalThis.fetch, codeDirs = CODE_DIRS, canRestart = process.platform === "win32" && process.env.KAGURA_ADMIN_START === "1", restarter = () => { restartViaStartCmd(); setTimeout(() => process.exit(0), 300); } } = {}) {
+export function startAdmin({ root = process.cwd(), port = 4300, fetchMails = fetchFormMails, fetchReplies = fetchLeadReplies, geocode = runGeocode, today = todayJst, publisher = publish, pending = pendingChanges, commitIds = mentionedIds, repoUrl = repoWebUrl, phoneHost = detectPhoneHost, tasks = loadTasks, sync = syncMain, autoChanged = autoDataChanged, refreshHours = loadLocal(root).refreshHours ?? 3, now = () => Date.now(), runs = loadRuns, siteCheck = checkSite, reviewIssues = loadReviewIssues, vcFetch = globalThis.fetch, codeDirs = CODE_DIRS, canRestart = process.platform === "win32" && process.env.KAGURA_ADMIN_START === "1", restarter = () => { restartViaStartCmd(); setTimeout(() => process.exit(0), 300); }, writeSnapshots = true } = {}) {
   const token = randomBytes(24).toString("hex");
   // 起動したときのプログラム。変わったかは、画面を読み込むたびに比べる(ファイルの一覧と日時だけなので軽い)
   const bootStamp = codeStamp(codeDirs);
@@ -171,8 +172,13 @@ export function startAdmin({ root = process.cwd(), port = 4300, fetchMails = fet
     lastRefresh = r;
     ext = null; // 次に概要を開いたとき、GitHub の実行とサイトを確かめ直す
     issues = null; // 振り返りの Issue のチェックも、読み直す
+    // 管理者用ページの写し(analytics/admin-snapshot/。Google ドライブの同期で Muse が読む)。失敗しても、更新は成功として返す
+    if (writeSnapshots) { try { const w = await snapshot(); r.snapshot = { ok: true, text: `写しを書き出しました(${w.day})` }; } catch (err) { r.snapshot = { ok: false, text: `写しを書き出せませんでした: ${err.message}` }; } }
     return r;
   });
+  // 画面に出ている中身を、ファイルに書き出す(scripts/admin/snapshot.mjs)
+  const snapshot = async () => writeSnapshot(root, { state: await state(), overview: await overview(true), tasks: safeTasks({ runs: true }), generatedAt: new Date(now()).toISOString(),
+    includeBank: loadLocal(root).snapshot?.includeBank ?? true }, { secrets: secretValues(loadLocal(root)) });
   let timer = null, first = null;
   if (refreshHours > 0) {
     first = setTimeout(() => refresh("起動のあと").catch(() => {}), 60e3);
@@ -485,7 +491,7 @@ export function startAdmin({ root = process.cwd(), port = 4300, fetchMails = fet
   return new Promise((resolve, reject) => {
     const listen = (p) => server.listen(p, "127.0.0.1");
     server.once("error", (err) => { if (err.code === "EADDRINUSE" && port !== 0) { server.once("error", reject); listen(0); } else reject(err); });
-    server.once("listening", () => resolve({ server, token, url: `http://127.0.0.1:${server.address().port}/`, phoneReady, refresh }));
+    server.once("listening", () => resolve({ server, token, url: `http://127.0.0.1:${server.address().port}/`, phoneReady, refresh, snapshot }));
     server.on("close", () => { clearInterval(timer); clearTimeout(first); });
     listen(port);
   });

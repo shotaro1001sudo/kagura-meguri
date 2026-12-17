@@ -10,6 +10,7 @@ import { pipelineSummary, addSuggestedLeads, leadSummary } from "../scripts/admi
 import { weekBuckets, recentWindows, pace, revenueOf, deriveActuals, workflowSignal, parseNoteLog, listingSection, opsSection, revenueSection, isEnded } from "../scripts/admin/overview.mjs";
 import { publish, pendingChanges, findGit, DATA_TESTS } from "../scripts/admin/publish.mjs";
 import { execFileSync } from "node:child_process";
+import { stripSecrets, secretValues, snapshotData, snapshotMarkdown, writeSnapshot, installScript, SNAPSHOT_DIR } from "../scripts/admin/snapshot.mjs";
 import { request as httpRequest } from "node:http";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -937,4 +938,37 @@ export async function adminTests({ ok, section }) {
   const css = read("scripts/admin/app.css");
   ok(css.includes("@media(prefers-color-scheme:dark)") && css.includes(":focus-visible{outline:3px solid var(--ac)") && css.includes(".tabbar{display:grid") && css.includes("prefers-reduced-motion"), "見た目: 明暗の両方・キーボードの枠・スマホの下のメニュー・動きを減らす設定に対応する");
   ok(!existsSync("dist-test/admin") && !read("scripts/build.mjs").includes("scripts/admin"), "管理者用ページは、公開サイトには含めない");
+
+  section("管理者用ページ: 写しの書き出し(Muse が Drive で読む)");
+  {
+    const st = { gmailUser: "me@example.com", gmail: { user: "me@example.com", appPassword: "APP-PW" }, valuecommerce: { clientKey: "CK" }, apiKey: "K", token: "T",
+      inbox: [{ id: "a", kind: "contact", status: "new", received: "2026-12-16T01:00:00Z", sender: "山田花子", email: "hanako@example.net", topic: "協賛", message: "見積もり|を\nください", memo: "" }],
+      inboxStatus: { new: "未対応" }, events: [], pipeline: { leads: [{ name: "テスト旅館", stage: "sent", email: "inn@example.jp", phone: "000-0000" }], stages: { sent: "送信済み" }, billingReady: true,
+        billing: { issuerName: "編集部", bankName: "テスト銀行", branchName: "本店", accountType: "普通", accountNumber: "1234567", accountHolder: "テスト タロウ" } } };
+    const all = JSON.stringify(snapshotData({ state: st, generatedAt: "2026-12-17T22:00:00Z" }));
+    ok(!/APP-PW|"CK"|"K"|"T"/.test(all) && all.includes("me@example.com"), "写し: パスワード・キー・トークンは値ごと外す(メールアドレスなどは残す)");
+    ok(all.includes("1234567") && all.includes("hanako@example.net") && all.includes("inn@example.jp"), "写し: 口座・問い合わせの人・営業の相手の連絡先は、そのまま写す(2026-12-17 のオーナーの決定)");
+    const noBank = snapshotData({ state: st, generatedAt: "2026-12-17T22:00:00Z", includeBank: false });
+    ok(!JSON.stringify(noBank).includes("1234567") && noBank.state.pipeline.billing.issuerName === "編集部" && /設定済み/.test(noBank.state.pipeline.billing.bankAccount) && st.pipeline.billing.accountNumber === "1234567",
+      "写し: 口座を外す設定では、口座の中身だけ外して「設定済み」と書く(元のデータは変えない)");
+    const md = snapshotMarkdown(snapshotData({ state: st, generatedAt: "2026-12-17T22:00:00Z" }));
+    ok(md.includes("2026-12-18 07:00") && md.includes("| 2026-12-16 10:00 | 問い合わせ | 未対応 | 山田花子 | hanako@example.net | 協賛 | 見積もり／を ください |") && md.includes("テスト銀行 本店 普通 1234567"),
+      "写し: 人が読む版は、日本時間で書き、表を壊す文字(| と改行)を置き換える", md.split("\n").find((l) => l.includes("山田")));
+    const root = mkdtempSync(join(tmpdir(), "km-snap-"));
+    mkdirSync(join(root, SNAPSHOT_DIR, "daily"), { recursive: true });
+    writeFileSync(join(root, SNAPSHOT_DIR, "daily", "2026-10-01.md"), "old");
+    writeFileSync(join(root, SNAPSHOT_DIR, "daily", "2026-12-01.md"), "keep");
+    const w = writeSnapshot(root, { state: st, generatedAt: "2026-12-17T22:00:00Z" });
+    const daily = readdirSync(join(root, SNAPSHOT_DIR, "daily")).sort();
+    ok(w.day === "2026-12-18" && existsSync(join(root, SNAPSHOT_DIR, "latest.md")) && existsSync(join(root, SNAPSHOT_DIR, "latest.json")) && daily.join() === "2026-12-01.md,2026-12-18.md",
+      "写し: latest.md・latest.json と日ごとの控えを書き、45日より古い控えは消す", daily.join());
+    const leak = { ...st, inbox: [{ ...st.inbox[0], memo: "合言葉は LONG-SECRET-1 です" }] };
+    writeSnapshot(root, { state: leak, generatedAt: "2026-12-17T22:00:00Z" }, { secrets: secretValues({ gmail: { appPassword: "LONG-SECRET-1" }, refreshHours: 3 }) });
+    const out = read(join(root, SNAPSHOT_DIR, "latest.md")) + read(join(root, SNAPSHOT_DIR, "latest.json"));
+    ok(!out.includes("LONG-SECRET-1") && out.includes("合言葉は (秘密のため外しました) です"), "写し: 設定の秘密の値が、メモなどの本文に紛れていても消す");
+    rmSync(root, { recursive: true, force: true });
+    ok(read(".gitignore").split(/\r?\n/).includes("analytics/") && SNAPSHOT_DIR.startsWith("analytics"), "写し: 置き場所は analytics/ の中(GitHub には送らない)");
+    const ps = installScript("C:\\km", { node: "C:\\node.exe" });
+    ok(ps.includes("-StartWhenAvailable") && ps.includes("-Daily -At '07:00'") && !/-Password|-User /.test(ps), "写し: 毎朝7時に登録し、PC が切れていたら次の起動で取り戻す(パスワードは保存しない)");
+  }
 }
