@@ -9,7 +9,7 @@ import { loadTasks, cronStep, describeCron, missedSlots, parseStartupState, clau
 import { pipelineSummary, addSuggestedLeads, leadSummary } from "../scripts/admin/pipeline.mjs";
 import { weekBuckets, recentWindows, pace, revenueOf, deriveActuals, workflowSignal, parseNoteLog, listingSection, opsSection, revenueSection, isEnded } from "../scripts/admin/overview.mjs";
 import { publish, pendingChanges, findGit, DATA_TESTS } from "../scripts/admin/publish.mjs";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { stripSecrets, secretValues, snapshotData, snapshotMarkdown, writeSnapshot, installScript, SNAPSHOT_DIR } from "../scripts/admin/snapshot.mjs";
 import { request as httpRequest } from "node:http";
 import { mkdtempSync } from "node:fs";
@@ -969,6 +969,8 @@ export async function adminTests({ ok, section }) {
     rmSync(root, { recursive: true, force: true });
     ok(read(".gitignore").split(/\r?\n/).includes("analytics/") && SNAPSHOT_DIR.startsWith("analytics"), "写し: 置き場所は analytics/ の中(GitHub には送らない)");
     const ps = installScript("C:\\km", { node: "C:\\node.exe" });
+    const chk = spawnSync(process.execPath, ["scripts/admin/snapshot.mjs", "--check"], { encoding: "utf8", timeout: 20000 });
+    ok(chk.status === 0 && chk.stdout.trim() === "OK", "写し: コマンドで動かしたとき、server.mjs と互いに待ち合って止まらない(2026-12-18 の exit 13)", `${chk.status} ${chk.stdout}${chk.stderr}`.slice(0, 300));
     ok(ps.includes("-StartWhenAvailable") && ps.includes("-Daily -At '07:00'") && !/-Password|-User /.test(ps), "写し: 毎朝7時に登録し、PC が切れていたら次の起動で取り戻す(パスワードは保存しない)");
   }
 }
