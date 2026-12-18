@@ -2765,5 +2765,77 @@
     "bufferId": "6b24225632d659f7249e3a8a",
     "date": "2026-12-19",
     "hash": "546af1f661148eee"
+  },
+  {
+    "id": "hanamaki-hayachine-171335678c",
+    "type": "event",
+    "style": "event-hook",
+    "link": true,
+    "long": false,
+    "format": "short",
+    "dueAt": "2026-12-19T10:00:00.000Z",
+    "bufferId": "6b2570d72b182f5020b83857",
+    "date": "2026-12-19",
+    "hash": "ef1056add7bfc14b"
+  },
+  {
+    "id": "r:viewing:鎌倉神楽:0",
+    "type": "reading",
+    "style": "label",
+    "link": false,
+    "long": false,
+    "format": "short",
+    "dueAt": "2026-12-19T14:00:00.000Z",
+    "bufferId": "6b2570d72b182f5020b83859",
+    "date": "2026-12-19",
+    "hash": "b47ff772416c5cfc"
+  },
+  {
+    "id": "r:page:pref:宮崎県:2026-12-14",
+    "type": "reading",
+    "style": "label",
+    "link": true,
+    "long": false,
+    "format": "short",
+    "dueAt": "2026-12-19T18:00:00.000Z",
+    "bufferId": "6b2570d76fd6c774bcbc15ca",
+    "date": "2026-12-19",
+    "hash": "5b2b91eec0e143d1"
+  },
+  {
+    "id": "hanamatsuri-toyone-shimokurokawa-2027",
+    "type": "event",
+    "style": "event-hook",
+    "link": true,
+    "long": false,
+    "format": "short",
+    "dueAt": "2026-12-19T22:00:00.000Z",
+    "bufferId": "6b2570d72b182f5020b8385a",
+    "date": "2026-12-20",
+    "hash": "92762c2545e85acb"
+  },
+  {
+    "id": "kochi-moak-tsunoyama-kagura-2027",
+    "type": "event",
+    "style": "event-hook",
+    "link": true,
+    "long": false,
+    "format": "short",
+    "dueAt": "2026-12-20T02:00:00.000Z",
+    "bufferId": "6b2570d8582f23ac1bf814f5",
+    "date": "2026-12-20",
+    "hash": "3c61af584297d5e9"
+  },
+  {
+    "id": "r:page:month:2027-01",
+    "type": "reading",
+    "style": "label",
+    "link": true,
+    "long": false,
+    "format": "short",
+    "dueAt": "2026-12-20T06:00:00.000Z",
+    "bufferId": "6b2570d844cf8408dad6210a",
+    "date": "2026-12-20",
+    "hash": "33eaf56e2d659a76"
   }
 ]
