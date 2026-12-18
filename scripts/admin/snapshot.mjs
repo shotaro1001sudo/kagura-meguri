@@ -218,7 +218,9 @@ export function installScript(root, { node = process.execPath, at = "07:00" } = 
   ].join("; ");
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+// 実行の部分は、トップレベルの await を使わず、関数の中で動かす。
+// server.mjs がこのファイルを読み込むため、ここでトップレベルの await のまま server.mjs を読むと、互いに待ち合って止まる(2026-12-18 に PC で起きた。exit 13)
+async function main() {
   const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
   const ps = (cmd) => spawnSync("powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", cmd], { encoding: "utf8" });
   if (process.argv.includes("--install") || process.argv.includes("--uninstall")) {
@@ -227,9 +229,11 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     console.log(r.status === 0 && /OK/.test(r.stdout) ? (process.argv.includes("--install") ? `登録しました: 「${TASK_NAME}」毎朝7時(PC が切れていたら、次に起動したとき)` : "登録を消しました") : `うまくいきませんでした:\n${r.stdout}\n${r.stderr}`);
     process.exit(r.status === 0 ? 0 : 1);
   }
+  const { startAdmin } = await import("./server.mjs");
+  // --check: 読み込めるかだけを確かめて終わる(テスト用。互いに待ち合って止まらないか)
+  if (process.argv.includes("--check")) { console.log(typeof startAdmin === "function" ? "OK" : "NG"); process.exit(0); }
   // 管理者用ページが動いていれば、GitHub と Gmail の読み込みはそちらに任せる(同時に git を触らないように)。動いていなければ、ここで1回読み込む
   const running = await fetch("http://127.0.0.1:4300/", { signal: AbortSignal.timeout(1500) }).then((r) => r.text()).then((t) => t.includes("管理者用ページ")).catch(() => false);
-  const { startAdmin } = await import("./server.mjs");
   const { server, refresh, snapshot } = await startAdmin({ root, port: 0, refreshHours: 0, writeSnapshots: false });
   try {
     if (!running && !process.argv.includes("--no-refresh")) { const r = await refresh("毎日の書き出し"); console.log(`読み込み: git ${r.git?.ok === false ? "失敗" : "済み"}・メール ${r.mail ? (r.mail.ok ? "済み" : "失敗") : "設定なし"}`); }
@@ -238,3 +242,4 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   } finally { server.close(); }
   process.exit(0);
 }
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main().catch((err) => { console.error(`写しを書き出せませんでした: ${err.stack || err.message}`); process.exit(1); });
