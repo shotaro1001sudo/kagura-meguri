@@ -35,7 +35,8 @@ export function affiliateCoverageTests({ ok, section }) {
   const expiredBooks=affiliateCoverage({events:[],affiliate,planning,more:moreOn,today:addDays(more.offers.map(o=>o.expiresAt).sort().at(-1),1)});
   ok(expiredBooks.expiring.some(o=>o.source==="data/more-offers.json")&&expiredBooks.counts.expired>0,"本・返礼品の期限を共通監査へ含める");
   const many=affiliateCoverage({events:Array.from({length:10000},(_,i)=>({...auto,id:String(i)})),affiliate,planning,more,today});
-  ok(many.counts.learn_unmatched===10000&&coverageReport(many).text.split("\n").length<60,"1万公演の診断は全件集計し表示を50件までに制限");
+  const manyText=coverageReport(many).text, manyRows=manyText.split("\n").filter(l=>/^- (✅|⚠) 自動収集の公演:/.test(l)).length; // 期限が近い広告の行は本番データの日付で増減するので、公演の行だけを数える
+  ok(many.counts.learn_unmatched===10000&&manyRows===50&&manyText.includes("公演10000件"),"1万公演の診断は全件集計し表示を50件までに制限",String(manyRows));
   const collect = readFileSync("scripts/collect.mjs", "utf8");
   ok(/affiliateCoverage\(\{ events: published,/.test(collect) && /## アフィリエイトの紐づけ/.test(collect) && /covReport\.attention/.test(collect), "週次の収集レポートに、新規掲載分の紐づけの節があり、注意が要れば Issue で知らせる");
 }
