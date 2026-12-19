@@ -646,6 +646,10 @@ const venueCell = (x, fallback = "未確認") => `${x.venue ? `<span class="vn">
 const today = nowJst.slice(0, 10);
 const moreOffers = createMoreOfferIndex(moreOffersData, today);
 // 全国の一覧のページの「神楽の町を応援する」: 開催の多い県から順に(list は開催の配列)
+// ふるさと納税の枠を、宿・体験の枠より上(基本情報のすぐ下)に置くページ(SEO-20261214-1、2026-12-19)。
+// 高千穂の3種類のページ(高千穂町の高千穂神楽の開催・定期公演と、種類のページ)だけ。ほかの町のページは、これまでどおり下の方。文言・置き場所の名前(計測)は同じ
+const FURUSATO_FIRST_KAGURA = new Set(["高千穂神楽"]);
+const furusatoFirst = (x) => FURUSATO_FIRST_KAGURA.has(x.kagura) && /高千穂町$/.test(x.city ?? "");
 const furusatoNational = (list, placement) => { const n = new Map(); for (const e of list) n.set(e.prefecture, (n.get(e.prefecture) ?? 0) + 1); return furusatoNationalBlock(moreOffers, [...n.entries()].sort((a, b) => b[1] - a[1]).map(([p]) => p).concat(PREFECTURES), today, placement); };
 const sponsorsNow = activeSponsors(sponsorsData, today);
 // 協賛枠は、あればページの上のほう(県・種類のページは説明の直後、開催・定期公演のページは右の列の先頭。スマホでは要点のすぐ後)に出す。なければ何も出さない
@@ -1116,7 +1120,8 @@ for (const k of kaguras) {
   const kFurusato = list.length + reg.length ? furusatoBlock(moreOffers, { prefecture: homePref, towns: [...list, ...reg].map((x) => x.city) }, today, "kagura_furusato") : "";
   const kBoundary = grouped ? (townGroups.length > 1 ? townGroups[0][1].length - 1 : -1) : list.findIndex((e, i) => i + 1 < list.length && list[i + 1].start.slice(0, 7) !== e.start.slice(0, 7));
   const kFurusatoAt = kBoundary >= 0 ? kBoundary : list.length ? list.length - 1 : list.length + reg.length - 1;
-  const kAt = (i) => kAfter(i) + (i === kFurusatoAt ? kFurusato : "");
+  const kFurusatoTop = FURUSATO_FIRST_KAGURA.has(k);
+  const kAt = (i) => kAfter(i) + (i === kFurusatoAt && !kFurusatoTop ? kFurusato : "");
   const listHtml = grouped
     ? townGroups.map(([t, xs]) => `<section class="town-group" aria-labelledby="town-${esc(t)}"><h3 id="town-${esc(t)}">${esc(t)}の${esc(k)}</h3>${xs.map((e) => card(e, "h4", true, false) + kAt(kOrder.indexOf(e))).join("")}</section>`).join("")
     : list.length ? cardsByMonth(list, false, kAt) : "";
@@ -1136,7 +1141,7 @@ for (const k of kaguras) {
     body: `${crumbNav([["ホーム", "/"], ["種類で探す", "/kagura/"], [k]])}${hero(esc(k), countLine(list.length, reg.length))}
 ${info?.tagline ? `<p class="lead kagura-lead">${cl(info.tagline)}</p>` : ""}${sponsorFor("kagura", { kagura: k, places: [...list, ...reg] })}
 ${summaryHtml}
-${affiliateBlock({ prefecture: homePref, city: "", kagura: k }, { overnight: events.filter((x) => x.kagura === k) })}${expBlock(homePref)}${adSlot(cfg.adsense.slotList)}
+${kFurusatoTop ? kFurusato : ""}${affiliateBlock({ prefecture: homePref, city: "", kagura: k }, { overnight: events.filter((x) => x.kagura === k) })}${expBlock(homePref)}${adSlot(cfg.adsense.slotList)}
 ${kaguraFolds(k, info, scheduleHtml)}${prStripFor("/kagura/")}
 ${learnBlock(moreOffers, { kagura: k }, today, "kagura_learn")}
 ${otherWays("", { lead: kindPrefs.map((p) => [prefHref(p), `${esc(p)}の神楽`]) })}`,
@@ -1287,6 +1292,7 @@ for (const e of events) {
   const others = sameSeries(e).filter(isUpcoming);
   // 説明と「公式情報を見る」: 要点(日時・会場・料金)の枠の上に出す(2026-11-14 運営者の依頼)。
   // PC では右の列より上の段(d-lead)に置き、要点の枠と右の列の宿の枠の上端をそろえる。終了した開催は右の列がないので、終了のお知らせのあとに置く
+  const eFurusato = isUpcoming(e) ? furusatoBlock(moreOffers, { prefecture: e.prefecture, city: e.city ?? "", towns: [e.city] }, today, "event_furusato") : "";
   const lead = `<div class="desc-lead">${descParas(shownDesc(e, e.timeUnknown || !e.venue || !e.fee || reservationLabel(e) === "要確認"))}</div>
 ${e.url ? `<p class="actions"><a class="btn" data-official-link href="${esc(e.url)}" rel="noopener" target="_blank">公式情報を見る</a></p>` : ""}
 `;
@@ -1302,12 +1308,12 @@ ${e.url ? `<p class="actions"><a class="btn" data-official-link href="${esc(e.ur
 <div class="dpage">${isUpcoming(e) ? `<div class="d-lead">${lead}</div>` : ""}<div class="d-top">${isUpcoming(e) ? "" : endedNote(e) + lead}<div class="keyinfo" id="performance-info" tabindex="-1"><table class="info"><tr><th>日時</th><td><span class="when">${nobr(when)}</span>${isUpcoming(e) ? `<a class="tocal" href="${esc(gcalEvent(e))}" target="_blank" rel="noopener">Googleカレンダーに${!e.timeUnknown && !e.end ? "仮登録(終了未確認)" : "追加"}</a>` : ""}</td></tr><tr><th>会場</th><td>${venueCell(e)}</td></tr>
 <tr><th>料金</th><td>${e.fee ? cellLines(e.fee) : "未確認"}</td></tr><tr><th>予約要否</th><td>${esc(unknownAs(reservationLabel(e)))}</td></tr></table>${unknownNote(e.timeUnknown || !e.venue || !e.fee || reservationLabel(e) === "要確認")}${glossHtml(e, { esc })}</div>
 ${noteBlock(e)}
-${others.length ? `<p class="dates"><span class="meta">ほかの日程:</span> ${others.map((x) => `<a class="chip" href="/events/${x.id}.html">${esc(mdw(x.start.slice(0, 10)))}</a>`).join("")}</p>` : ""}
+${isUpcoming(e) && furusatoFirst(e) ? eFurusato : ""}${others.length ? `<p class="dates"><span class="meta">ほかの日程:</span> ${others.map((x) => `<a class="chip" href="/events/${x.id}.html">${esc(mdw(x.start.slice(0, 10)))}</a>`).join("")}</p>` : ""}
 ${shareBlock(`/events/${e.id}.html`, e.name)}${lineFollow()}</div>
 ${isUpcoming(e) ? `<div class="d-side">${sponsorFor("event", e, { side: true })}${stayBlock(e)}${planningLinks(e,today,experienceAff,{prep:false,rakuten:rakutenOn})}${prStrip(e,'event_rental')}</div>` : ""}<div class="d-rest">
 ${isUpcoming(e) ? "" : related(e)}
 ${sourceNote(e)}
-${isUpcoming(e)?`${offerCards(visitorPlanning,'experiences',e,today,'event_experiences')}${learnBlock(moreOffers, { kagura: e.kagura, prefecture: e.prefecture }, today, "event_learn")}${furusatoBlock(moreOffers, { prefecture: e.prefecture, city: e.city ?? "", towns: [e.city] }, today, "event_furusato")}`:''}
+${isUpcoming(e)?`${offerCards(visitorPlanning,'experiences',e,today,'event_experiences')}${learnBlock(moreOffers, { kagura: e.kagura, prefecture: e.prefecture }, today, "event_learn")}${furusatoFirst(e) ? "" : eFurusato}`:''}
 ${isUpcoming(e) ? related(e) : ""}
 ${otherWays()}
 ${adSlot(cfg.adsense.slotDetail)}</div></div>`,
@@ -1358,6 +1364,7 @@ const bookingFlowHtml = (r) => {
 };
 for (const r of regular) {
   const row = (th, v) => (v ? `<tr><th>${th}</th><td>${cellLines(v)}</td></tr>` : "");
+  const rFurusato = furusatoBlock(moreOffers, { prefecture: r.prefecture, city: r.city ?? "", towns: [r.city] }, today, "regular_furusato");
   write(`dist/regular/${r.id}.html`, layout({
     // seoTitle: 検索語に合わせたタイトル(なければ、名前と公演日時から作る)。seoDesc: 検索語に合わせた説明文(どちらも、公式の情報で確かめたことだけを書く)
     title: r.seoTitle ? `${r.seoTitle} | ${cfg.siteName}` : `${r.name} | ${r.schedule.replace(/\(.*$/, "").trim()} | ${cfg.siteName}`,
@@ -1367,11 +1374,11 @@ for (const r of regular) {
     body: `${crumbNav([["ホーム", "/"], [r.prefecture, prefHref(r.prefecture)], [r.name]])}${hero(esc(r.name),`<span class="tag">定期公演</span>${kaguraTag(r.kagura, undefined, kindLabel(r))}<a class="tag" href="${prefHref(r.prefecture)}">${esc(r.prefecture)}</a>`)}
 <div class="dpage"><div class="d-lead">${nextProgramHtml(r)}<div class="desc-lead">${descParas(shownDesc(r, !r.fee || !r.venue || reservationLabel(r) === "要確認"))}</div>
 ${r.url ? `<p class="actions"><a class="btn" data-official-link href="${esc(r.url)}" rel="noopener" target="_blank">公式情報を見る</a></p>` : ""}</div><div class="d-top">${bookingFlowHtml(r)}<div class="keyinfo" id="performance-info" tabindex="-1"><table class="info">${r.schedule ? `<tr><th>公演日時</th><td>${scheduleCell(r.schedule)}</td></tr>` : ""}${row("期間", r.season)}${row("休演日", r.closed || r.closedDates?.map(d => `${+d.slice(0, 2)}月${+d.slice(3)}日`).join("、"))}<tr><th>会場</th><td>${venueCell(r, "")}</td></tr>${row("料金", r.fee || "未確認")}${row("予約要否", unknownAs(reservationLabel(r)))}${row("予約・受付方法", r.booking)}</table>${unknownNote(!r.fee || !r.venue || reservationLabel(r) === "要確認")}${glossHtml(r, { esc })}</div>
-${programTable(r)}
+${furusatoFirst(r) ? rFurusato : ""}${programTable(r)}
 ${shareBlock(`/regular/${r.id}.html`, r.name)}${lineFollow()}</div>
 <div class="d-side">${sponsorFor("regular", r, { side: true })}${affiliateBlock(r)}${planningLinks(r,today,experienceAff,{prep:false,rakuten:rakutenOn})}${prStrip(r,'regular_rental')}</div><div class="d-rest">
 ${sourceNote(r)}
-${offerCards(visitorPlanning,'experiences',r,today,'regular_experiences')}${learnBlock(moreOffers, { kagura: r.kagura, prefecture: r.prefecture }, today, "regular_learn")}${furusatoBlock(moreOffers, { prefecture: r.prefecture, city: r.city ?? "", towns: [r.city] }, today, "regular_furusato")}
+${offerCards(visitorPlanning,'experiences',r,today,'regular_experiences')}${learnBlock(moreOffers, { kagura: r.kagura, prefecture: r.prefecture }, today, "regular_learn")}${furusatoFirst(r) ? "" : rFurusato}
 ${related(r)}
 ${otherWays()}
 ${adSlot(cfg.adsense.slotDetail)}</div></div>`,

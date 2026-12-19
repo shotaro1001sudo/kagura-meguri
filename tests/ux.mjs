@@ -158,8 +158,8 @@ export async function uxTests({ ok, section, OUT }) {
   }
   { // 本・ふるさと納税の紹介は、右の列ではなく、本文の下のほう(周辺体験のあと)に出す(2026-11-14 運営者の依頼。右の列を宿・レンタカーだけにして、画面に収める)
     const src = read("scripts/build.mjs");
-    ok(!/<div class="d-side">[^\n]*(learnBlock|furusatoBlock)/.test(src) && ["event", "regular"].every((k) => new RegExp(`offerCards\\(visitorPlanning,'experiences',[er],today,'${k}_experiences'\\)\\}\\$\\{learnBlock\\([^\\n]*"${k}_learn"\\)\\}\\$\\{furusatoBlock\\([^\\n]*"${k}_furusato"\\)\\}`).test(src)),
-      "本・ふるさと納税の紹介は、右の列に置かず、周辺体験のあとに置く(開催・定期公演とも)");
+    ok(!/<div class="d-side">[^\n]*(learnBlock|furusatoBlock|[er]Furusato)/.test(src) && [["event", "e"], ["regular", "r"]].every(([k, v]) => new RegExp(`offerCards\\(visitorPlanning,'experiences',${v},today,'${k}_experiences'\\)\\}\\$\\{learnBlock\\([^\\n]*"${k}_learn"\\)\\}\\$\\{furusatoFirst\\(${v}\\) \\? "" : ${v}Furusato\\}`).test(src) && new RegExp(`const ${v}Furusato = [^\\n]*furusatoBlock\\([^\\n]*"${k}_furusato"\\)`).test(src)),
+      "本・ふるさと納税の紹介は、右の列に置かず、周辺体験のあとに置く(開催・定期公演とも。高千穂だけは基本情報のすぐ下。SEO-20261214-1)");
   }
   // 違和感の点検(PR 1): 右の列の固定・区切りの「・」・日付と時刻の割れ・終了済みのカレンダー・カッコと時刻の書き方
   ok(!/\.d-side\{[^}]*(position:sticky|max-height|overflow-y)/.test(css), "PCの右の列は固定せず、高さの上限も付けない(画面より長いと下が切れて中だけスクロールするため)");
