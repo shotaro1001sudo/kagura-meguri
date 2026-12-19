@@ -387,3 +387,32 @@ function installKaguraAnalyticsRetryTrigger() {
   ScriptApp.newTrigger("retryKaguraAnalyticsSync").timeBased().inTimezone("Asia/Tokyo").atHour(8).everyDays(1).create();
   return {status:"installed",schedule:"08:00-09:00 Asia/Tokyo; approximate"};
 }
+/** MEAS-20261214-1 (2026-12-19): same-day check of today's overall 14_計測実行 row (ID = date only).
+ * Reads the ledger only: no GA4/GSC request, no write, no mail scope. When the row is missing or not
+ * "success" it throws, so the trigger's own failure notification (set to "immediately") emails the owner.
+ * A missed run caused by expired authorization stops this trigger too; the PC-side check
+ * (scripts/admin/measure-check.mjs) covers that case. */
+function checkKaguraAnalyticsRunToday() {
+  const ss=SpreadsheetApp.getActiveSpreadsheet();
+  if(!ss || ss.getId()!==KAGURA_ANALYTICS_SYNC.SPREADSHEET_ID) throw kaguraFailure_("BOUND_SHEET_REQUIRED");
+  const day=kaguraDay_(new Date(),"Asia/Tokyo",0),name=KAGURA_ANALYTICS_SYNC.RUNS,header=KAGURA_ANALYTICS_SYNC.RUN_HEADER;
+  const sheet=ss.getSheetByName(name);
+  if(!sheet || !sheet.getLastRow()) throw kaguraFailure_("RUN_MISSING_"+day);
+  const rows=sheet.getRange(1,1,sheet.getLastRow(),header.length).getValues();
+  if(rows[0].join()!==header.join()) throw kaguraFailure_("SHEET_HEADERS_MISMATCH");
+  const zone=ss.getSpreadsheetTimeZone();
+  const row=rows.slice(1).find(r=>{try{return String(kaguraOverallId_(r[0],name,header,zone))===day;}catch(e){return false;}});
+  if(!row) throw kaguraFailure_("RUN_MISSING_"+day);
+  if(row[1]!=="success") throw kaguraFailure_("RUN_NOT_SUCCESS_"+day+"_"+(/^[a-z_]{1,20}$/.test(row[1])?row[1].toUpperCase():"UNKNOWN"));
+  return {status:"ok",day};
+}
+/** Owner-only, after the retry trigger exists. 09:00-10:00 JST: after the 08 retry. */
+function installKaguraAnalyticsCheckTrigger() {
+  const triggers=ScriptApp.getProjectTriggers();
+  if(!triggers.some(t=>t.getHandlerFunction()==="retryKaguraAnalyticsSync")) throw kaguraFailure_("RETRY_TRIGGER_REQUIRED");
+  const existing=triggers.filter(t=>t.getHandlerFunction()==="checkKaguraAnalyticsRunToday");
+  if(existing.length>1) throw kaguraFailure_("DUPLICATE_TRIGGERS_REVIEW_REQUIRED");
+  if(existing.length===1) return {status:"already_installed"};
+  ScriptApp.newTrigger("checkKaguraAnalyticsRunToday").timeBased().inTimezone("Asia/Tokyo").atHour(9).everyDays(1).create();
+  return {status:"installed",schedule:"09:00-10:00 Asia/Tokyo; approximate"};
+}

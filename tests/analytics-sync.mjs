@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
+import { parseRuns, checkRuns } from "../scripts/admin/measure-check.mjs";
+import { opsSection } from "../scripts/admin/overview.mjs";
 
 const code=readFileSync("scripts/apps-script/analytics-sheet-sync.gs","utf8");
 export function harness({sessions=false} = {}) {
@@ -243,6 +245,38 @@ export function analyticsSyncTests({ok,section}) {
     ok(res.status==="success"&&cut.props.KAGURA_ANALYTICS_LAST_SUCCESS==="2026-10-24"&&cut.log("2026-10-24-GA4")[3].includes("attempt=2"),"取り直し: 7時台が途中で止まった日は、同じ処理をもう一度動かす(1日2回までの上限の内)");
     const both=harness({sessions:true});both.ready();both.run();const n=both.calls.length;
     ok(both.context.retryKaguraAnalyticsSync().status==="already_synced"&&both.calls.length===n,"取り直し: 訪問の内訳までそろっていれば、APIを呼ばない"); }
+  // MEAS-20261214-1: 今日の全体の行(ID が日付だけ)が無い・success でなければ、例外で止める(トリガーの失敗の通知でメールが届く)。台帳を読むだけ
+  { const chk=(h)=>{try{return h.context.checkKaguraAnalyticsRunToday().status;}catch(e){return e.message;}};
+    const ok1=harness();ok1.ready();ok1.run();const n0=ok1.calls.length;
+    ok(chk(ok1)==="ok"&&ok1.calls.length===n0,"当日点検: 今日の全体の行が success なら通り、APIを呼ばない");
+    const date=harness();date.ready();date.run();date.state.coerceOverallId=true;
+    ok(chk(date)==="ok","当日点検: シートが ID を日付の値で返しても、今日の行として読む");
+    const none=harness();none.ready();
+    ok(chk(none)==="RUN_MISSING_2026-10-24","当日点検: 今日の行が無ければ RUN_MISSING_<日付> で止める");
+    const part=harness();part.ready();part.state.gaFailure=true;part.run();
+    ok(/^RUN_NOT_SUCCESS_2026-10-24_(PARTIAL|ERROR)$/.test(chk(part)),"当日点検: success でなければ、状態を添えて止める");
+    const n1=part.records("14_計測実行").length;chk(part);
+    ok(part.records("14_計測実行").length===n1,"当日点検: 台帳に書き込まない");
+    let rejected=false;try{none.context.installKaguraAnalyticsCheckTrigger();}catch(_){rejected=true;}
+    ok(rejected&&none.triggers.length===0,"当日点検のトリガーは、取り直しのトリガーがあるときだけ作る");
+    trigger.context.installKaguraAnalyticsCheckTrigger();trigger.context.installKaguraAnalyticsCheckTrigger();
+    const checks=trigger.triggers.filter(t=>t.getHandlerFunction()==="checkKaguraAnalyticsRunToday");
+    ok(checks.length===1&&checks[0].hour===9&&checks[0].zone==="Asia/Tokyo"&&trigger.triggers.length===4,"当日点検のトリガーは9時台に1つだけ。ほかのトリガーは維持"); }
+  // PC側の点検(scripts/admin/measure-check.mjs)。14_計測実行 をコネクタで読んだ表から、今日の取得を確かめる
+  { const at=(t)=>Date.parse(t);
+    const csv='ID,status,fetched_at_JST,notes\n2026/12/18,success,2026-12-18 07:31:00,\n2026-12-19-GA4,error,2026-12-19 07:30:00,"QUOTA, x"\n2026-12-19,partial,2026-12-19 07:31:00,"GA4=error; GSC=success"\n';
+    const runs=parseRuns(csv);
+    ok(runs.length===3&&runs[1].notes==="QUOTA, x","PC側の点検: CSV(引用符のカンマ)を読む");
+    const f=checkRuns(runs,at("2026-12-19T09:10:00+09:00"));
+    ok(f.state==="failed"&&f.alert&&f.message.includes("partial"),"PC側の点検: 今日の全体の行が success でなければ知らせる(GA4 だけの行は全体の行と見なさない)");
+    ok(f.recentMissing.includes("2026-12-17")&&!f.recentMissing.some(d=>d.startsWith("2026-12-18")),"PC側の点検: 直近7日の抜けた日を出す(2026/12/18 の書き方も日付として読む)");
+    const vals={values:[["ID","status","fetched_at_JST","notes"],["2026-12-19","success","2026-12-19 07:40:00",""]]};
+    ok(checkRuns(parseRuns(vals),at("2026-12-19T09:10:00+09:00")).state==="ok","PC側の点検: Sheets のコネクタの形({values})を読み、success なら知らせない");
+    const early=checkRuns(parseRuns(vals),at("2026-12-20T08:30:00+09:00")),late=checkRuns(parseRuns(vals),at("2026-12-20T09:00:00+09:00"));
+    ok(early.state==="waiting"&&!early.alert&&late.state==="missing"&&late.alert,"PC側の点検: 9:00 前は待ち、9:00 を過ぎても無ければ知らせる");
+    ok(checkRuns(parseRuns("見出しのない表"),at("2026-12-19T09:10:00+09:00")).state==="unreadable","PC側の点検: 表が読めなければ、読めないと知らせる(成功と見なさない)");
+    const sig=(mc)=>opsSection({state:{updated:"2026-12-18",snapshot:{health:{successDays7:7}}},series:{days:{}},measureCheck:mc,today:"2026-12-19",nowMs:at("2026-12-19T10:00:00+09:00")}).signals.find(s=>s.id==="measure");
+    ok(sig(f).state==="stop"&&sig({...f,day:"2026-12-18"}).state==="ok"&&sig(checkRuns(parseRuns(vals),at("2026-12-19T09:10:00+09:00"))).detail.includes("今日の取得: 済み"),"管理者用ページの「計測」: 今日の点検で抜け・失敗があれば停止(前の日の点検は使わない)"); }
   const config=harness();config.ready();config.run();config.props.KAGURA_GA4_PROPERTY_ID="999999";config.run();
   ok(config.calls.filter(c=>c.source==="GA4").length===20,"プロパティ設定変更時に別プロパティの成功記録を流用しない");
   config.props.KAGURA_GA4_PROPERTY_ID="777777";rejected=false;
