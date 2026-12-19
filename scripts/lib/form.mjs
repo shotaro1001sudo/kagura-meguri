@@ -1,6 +1,7 @@
 // 掲載の依頼フォーム・お問い合わせフォーム(静的サイト用)
 // 送信先は config.json の form.endpoint(Web3Forms / Formspree など)。未設定の間は、入力内容を入れた
 // メールの作成画面を開く(= 受け取れる状態で公開できる)。迷惑投稿は、ハニーポット・送信間隔・送信先側の対策で抑える。
+import { SPONSOR_PLANS, SPONSOR_TOPIC } from "./sponsor.mjs";
 import { PREFECTURES } from "./util.mjs";
 
 const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -64,7 +65,11 @@ ${consent(cfg)}
 export function contactForm(cfg) {
   const [u, d] = mailParts(cfg);
   return `<form class="form" id="contact-form" data-form="contact" data-u="${esc(u)}" data-d="${esc(d)}" novalidate>
-${select("topic", "ご用件", ["掲載内容の訂正", "掲載の削除依頼", "サイトの不具合", "広告・取材などのご相談", "その他"], { required: true })}
+${select("topic", "ご用件", ["掲載内容の訂正", "掲載の削除依頼", "サイトの不具合", SPONSOR_TOPIC, "その他"], { required: true })}
+<div id="plan-box" hidden>
+${select("plan", "ご希望のメニュー", Object.values(SPONSOR_PLANS), { first: "相談して決める" })}
+<p class="meta">掲載したい地域や時期、紹介したいお店や施設について、分かる範囲で「内容」にお書きください。ご相談・お見積もりは無料です。</p>
+</div>
 ${field("sender", "お名前", { required: true, max: 60, autocomplete: "name" })}
 ${field("email", "メールアドレス", { type: "email", required: true, max: 120, autocomplete: "email" })}
 ${field("target", "対象のページのURL", { type: "url", max: 300, placeholder: "https://", hint: "訂正・削除のご依頼は、該当のページのURLをお書きください。" })}
@@ -92,6 +97,27 @@ var kind=form.dataset.form,btn=document.getElementById('send'),st=document.getEl
 var t0=Date.now();form.querySelector('input[name=_t]').value=String(t0);
 var $=function(id){return document.getElementById(id)};
 var val=function(id){var e=$(id);return e?e.value.trim():''};
+// 協賛の入口は決められた値だけを使う。自由記述・同意欄は変更しない。
+if(kind==='contact'&&$('plan-box')){
+  var plans=${JSON.stringify(SPONSOR_PLANS)},adTopic=${JSON.stringify(SPONSOR_TOPIC)};
+  var fromPlan=new URLSearchParams(location.search).get('plan');
+  var known=Object.prototype.hasOwnProperty.call(plans,fromPlan);
+  if(!val('topic')&&(known||fromPlan==='ask')){
+    $('topic').value=adTopic;
+    if(known)$('plan').value=plans[fromPlan];
+  }
+  var targetHint=$('target-h'), originalHint=targetHint.textContent;
+  function syncPlan(){
+    var hide=val('topic')!==adTopic;
+    $('plan-box').hidden=$('plan').disabled=hide;
+    targetHint.textContent=hide?originalHint:'お店や施設のウェブサイト、または掲載をご希望のページがあればご記入ください。';
+    if(hide)$('plan').value='';
+  }
+  syncPlan();
+  $('topic').addEventListener('change',syncPlan);
+  window.addEventListener('pageshow',syncPlan);
+  form.addEventListener('reset',function(){setTimeout(syncPlan,0)});
+}
 function err(id,m){var e=$(id+'-e');if(e)e.textContent=m||'';var i=$(id);if(i)i.setAttribute('aria-invalid',m?'true':'false')}
 // 1つの欄を確かめて、誤りがあればその欄の下に出す(なければ消す)。誤りの文を返す
 function one(el){
@@ -117,10 +143,12 @@ form.addEventListener('change',function(e){var el=e.target;if(!el.id||!el.closes
 function lines(){
   var L=[];
   form.querySelectorAll('input,select,textarea').forEach(function(el){
-    if(!el.id||el.type==='hidden'||el.type==='checkbox'||el.name==='website')return;
+    if(!el.id||el.id==='plan'||el.type==='hidden'||el.type==='checkbox'||el.name==='website')return;
     var lab=form.querySelector('label[for='+el.id+']');
     var name=lab?lab.firstChild.textContent:el.id;
-    if(el.value.trim())L.push('■'+name+': '+el.value.trim());
+    var part=el.value.trim();
+    if(el.id==='message'&&kind==='contact'&&val('topic')===adTopic&&val('plan'))part='【'+val('plan')+'】'+part;
+    if(part)L.push('■'+name+': '+part);
   });
   return L;
 }

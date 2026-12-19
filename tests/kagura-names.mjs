@@ -78,7 +78,7 @@ export function kaguraNamesTests({ ok, section, build }) {
 
     // 種類のページ
     const $g = page("kagura/芸北神楽.html"), about = $g("#k-about").parent();
-    ok(about.children("p.naming").length === 1 && about.children("p.naming").next("p").text().startsWith(info["芸北神楽"].intro.slice(0, 12)), "種類のページの冒頭: 「〇〇とは」のすぐ下に、呼び名が何を指すか。その次に概要");
+    ok(about.children(".supplement").find("p.naming").length===1 && about.children("p").first().text().startsWith(info["芸北神楽"].intro.slice(0, 12)), "種類の冒頭は概要。呼び名と出典は同じ欄で展開できる");
     const folds = $g(".kagura-folds > details").map((_, d) => $g(d).attr("id")).get();
     ok(folds.join() === `k-history,k-features,k-programs,k-viewing,${info["芸北神楽"].sections.map((x) => `k-${x.id}`).join()},k-schedule` && $g("#k-akitakata summary h2").text() === "安芸高田市の神楽" && !$g("#k-akitakata").attr("open"), "追加の欄(安芸高田市の神楽)は、観賞のコツの後、開催予定の前に、同じ折り畳みで並べる", folds.join());
     const note = $g("p.info-note");

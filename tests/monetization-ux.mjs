@@ -15,17 +15,8 @@ export function monetizationUxTests({ ok, section, OUT, build }) {
   ok(home(".home-find").length === 0 &&
     home(".home-search-link").length === 0 && home(".discovery-prefs").length === 0,
     "検索入口の重複(「日付・場所で詳しく探す」・上部の都道府県リンク)を置かない");
-  ok(home(".home-discovery").next().hasClass("home-hero") &&
-    home(".home-discovery .quick").length === 1,
-    "初訪問で探し始められるよう、日付・地域の検索入口をヒーローより前に出す");
-  ok(home(".quick a[href='/calendar.html']").length === 1 && home("main h2").filter((_, h) => home(h).text() === "都道府県で探す").length === 1,
-    "日付・場所の検索は上部の入口に、都道府県は下部の一覧に、1か所ずつ置く");
-  ok(home(".quick a").length === 5 &&
-    home(".quick a[href='/weekend.html']").length === 1 &&
-    home(".quick a[href='/this-month.html']").length === 1 &&
-    home(".quick a[href='/map.html']").length === 1 &&
-    home(".quick a.pc-only[href='/kagura/']").length === 1,
-    "今週末・今月・日付地域検索・地図の4つの入口(縦書きの札)と、PCだけの種類の札を表示する");
+  ok(home(".home-hero").next().is(".cover-search") && home(".cover-search #home-pref").length === 1, "日付と地域の入口は画像の下の一つのフォームにする");
+  ok(home(".periods a[href='/weekend.html']").length === 1 && home(".periods a[href='/this-month.html']").length === 1 && !home(".quick").length, "定期公演を含む週末・今月のリンクを残す");
   ok(home(".home-hero .copy h1").text().includes("神話を受け継ぐ") &&
     home(".hero-art img").attr("src") === "/hero-pc.webp" &&
     home(".hero-art source").attr("srcset") === "/hero-sp.webp",
@@ -143,7 +134,7 @@ export function monetizationUxTests({ ok, section, OUT, build }) {
   ok(built.status === 0, "実際のアフィリエイト設定を模したビルドが成功", built.stderr);
   if (built.status === 0) {
     const a = cheerio.load(read("dist-test-revenue-ux/pref/広島県.html"));
-    const links = a("#hiroshima-stay .stay-banner");
+    const links = a("#hiroshima-stay .trip-option > [data-goatcounter-click]");
     ok(a(".pref-month-nav").length === 0 &&
        a("#hiroshima-stay").length === 1,
        "広告を設定すると宿探しの枠を出す(月の目次は 2026-11-15 に削除)");
@@ -151,8 +142,8 @@ export function monetizationUxTests({ ok, section, OUT, build }) {
        links.toArray().every((x) => { const link=a(x).is("a")?a(x):a(x).find("a"); return link.length===1 && link.attr("rel")?.includes("sponsored") && link.attr("rel")?.includes("noopener") && (!a(x).is("[data-vc-ad]") || link.attr("rel")?.includes("nofollow")); }),
        "じゃらん・楽天トラベルの広告リンクとPR属性を維持する");
     ok(links.map((_, x) => a(x).attr("data-goatcounter-click")).get().sort().join() ===
-       "banner-jalan/広島県,banner-rakuten/広島県",
-       "GoatCounterの既存クリックラベルは維持する");
+       "aff-jalan/t-timeunknown,aff-rakuten/r-weekly",
+       "地域検索は対象公演ごとに計測");
     ok(a("#hiroshima-stay .pr").length === 1 &&
        a('script[data-require-statistics-consent]').length === 1,
        "広告のPR表記とGA4の同意制御を維持する");
@@ -162,21 +153,25 @@ export function monetizationUxTests({ ok, section, OUT, build }) {
   const bn = STAY_BANNERS;
   if (built.status === 0) {
     const ev = cheerio.load(read("dist-test-revenue-ux/events/t-full.html"));
-    const links = ev(".d-side .stay .stay-banner");
-    ok(links.length === 2 && ev(".d-side .stay h2").length === 1 && ev(".d-side .stay .stay-banners").length === 1 && ev(".d-side .staylinks").length === 0, "開催ページ: サイドの宿カードは、楽天トラベル・じゃらんの公式バナー(画像)にする(2026-11-14 運営者の依頼)");
-    const rk = links.filter("a").attr("href"), jl = links.filter("[data-vc-ad]").find("a").attr("href") ?? "";
-    ok(rk === bn.rakuten.url && jl.includes("//ck.jp.ap.valuecommerce.com/servlet/referral?"), "楽天トラベルは発行済みバナー、じゃらんはバリューコマースの公式タグ");
-    ok(/sponsored/.test(links.filter("a").attr("rel")) && /noopener/.test(links.filter("a").attr("rel")) && links.filter("a").attr("target") === "_blank" && links.filter("a").find("img").attr("alt") === "楽天トラベルの宿泊予約", "広告リンクの属性(sponsored・noopener)と、画像の説明(alt)がある");
-    ok(links.map((_, x) => ev(x).attr("data-goatcounter-click")).get().join() === "banner-rakuten/t-full,banner-jalan/t-full", "GoatCounterのクリック名は banner-◯◯/開催ID");
+    const links = ev(".d-side .stay .trip-option > [data-goatcounter-click]");
+    ok(links.length === 2 && ev(".d-side .stay h2").length === 1 && !ev(".d-side .stay-banners, .d-side .staylinks").length, "開催ページの宿の入口は各予約先1件");
+    const rk = links.filter("a"), jl = links.filter("[data-vc-ad]").find("a");
+    const issued = JSON.parse(read("data/rakuten-stay-issued.json"));
+    ok(issued.some(x=>x.href===rk.attr("href")) && jl.attr("href")?.includes("//ck.jp.ap.valuecommerce.com/servlet/referral?"), "楽天は発行済みの検索URL、じゃらんはバリューコマース");
+    ok([rk,jl].every(link=>/sponsored/.test(link.attr("rel")) && /noopener/.test(link.attr("rel")) && link.attr("target")==="_blank" && link.text().includes("高千穂町")), "両方ともリンク属性と開催地を明示");
+    ok(links.map((_, x) => ev(x).attr("data-goatcounter-click")).get().join() === "stay-rakuten/t-full,stay-jalan/t-full", "検索リンクの計測は予約先と開催ID");
+    const fallback = cheerio.load(read("dist-test-revenue-ux/events/t-timeunknown.html"));
+    const banner = fallback(".stay a.stay-banner");
+    ok(banner.length===1 && banner.attr("href")===bn.rakuten.url && banner.find("img").attr("alt")==="楽天トラベルの宿泊予約" && banner.attr("data-goatcounter-click")==="banner-rakuten/t-timeunknown" && fallback(".stay [data-vc-ad=stay]").length===1, "未発行の楽天だけ公式バナーで補う");
     const csp = cheerio.load(read("dist-test-revenue-ux/weekend.html"))('meta[http-equiv="Content-Security-Policy"]').attr("content");
     const imageSources=csp.split(";").find(d=>d.trim().startsWith("img-src ")).trim().split(/\s+/).slice(1);
     ok(imageSources.includes("https:") && /img-src[^;]*hbb.afl.rakuten.co.jp/.test(csp) && /img-src[^;]*ba.afl.rakuten.co.jp/.test(csp), "CSP: バナーのあるページだけ、画像の配信元(楽天の転送先を含む)を許可する");
-    ok(ev("script[src*='valuecommerce']").length===0 && !ev("noscript").toArray().some(x=>/valuecommerce/.test(ev.html(x))) && ev(".stay-banner[data-vc-ad] img[src*='gifbanner'][border='0']").length===1, "公式非JSタグ(バナーの画像)を保持し、外部JSタグは導入しない");
+    ok(ev("script[src*='valuecommerce']").length===0 && !ev("noscript").toArray().some(x=>/valuecommerce/.test(ev.html(x))) && ev(".trip-option [data-vc-ad] img[src*='gifbanner'][border='0']").length===1, "公式非JSタグ(バナーの画像)を保持し、外部JSタグは導入しない");
     const wk = cheerio.load(read("dist-test-revenue-ux/weekend.html")), tm = cheerio.load(read("dist-test-revenue-ux/this-month.html"));
     ok(wk(".d-side .trip-band .stay-banner").length === 2 && wk(".trip-band .pr").length >= 1 && wk(".d-top .card").length > 0 && wk(".d-side").prev().hasClass("d-top"), "今週末: 宿のバナー(PR表示つき)は右の列(スマホでは一覧の後)");
     ok(tm(".trip-band .stay-banner").map((_, x) => tm(x).attr("data-goatcounter-click")).get().join() === "banner-rakuten/this-month,banner-jalan/this-month", "今月: 宿のバナーのクリックは、ページ名で数える");
     const pf = cheerio.load(read("dist-test-revenue-ux/pref/広島県.html"));
-    ok(pf("#hiroshima-stay .stay-banner").length === 2, "県のページの宿の帯にも、バナーを出す");
+    ok(pf("#hiroshima-stay .trip-option").length === 2 && !pf("#hiroshima-stay .stay-banner").length, "県の宿は掲載地の検索を優先する");
   }
   const off = cheerio.load(read(join(OUT, "events/t-full.html")));
   ok(off(".stay-banner").length === 0, "提携IDが未設定なら、バナーを出さない");

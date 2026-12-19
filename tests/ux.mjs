@@ -1,6 +1,6 @@
 // UI/UX の決まりのテスト(UI/UX の目線の点検で決めたこと)
 //  - 固定ヘッダー・文字の大きさの基準・補足の文字の大きさ
-//  - トップの最初の画面(次の開催・入口の横並び)、定期公演は3件まで
+//  - トップの最初の画面、定期公演と都道府県の開閉
 //  - 地図: 同じ場所のピンをまとめる・凡例・操作の切り替え・会場名から地図へ
 //  - 開催ページ: 要点の帯・ボタンの強弱・共有・ほかの日程・小さな地図
 //  - 検索のリセット、ガイドの目次へ戻る、フォームの「くわしく書く」と同意の欄
@@ -35,28 +35,9 @@ export async function uxTests({ ok, section, OUT }) {
 
   section("UI: トップの最初の画面");
   ok(home(".home-hero .next").length === 0, "見出しの中に「次の開催」は出さない(運営者の判断で外した)");
-  ok(home(".home-discovery .quick a").length === 5 && home(".home-discovery a[href='/calendar.html']").length === 1 && home(".home-discovery a[href='/map.html']").length === 1 && home(".home-discovery .quick a:last-child").is(".pc-only[href='/kagura/']"), "トップ上部から今週末・今月・日付地域検索・地図へ進める(PCは5枚目に種類の札)");
-  { const css = readFileSync("scripts/style.css", "utf8"), f = home(".home-discovery .quick.fuda a");
-    ok(f.length === 5 && f.toArray().every((a) => home(a).children("b").text() && (home(a).attr("href") === "/calendar.html" ? home(a).children("small").length === 0 && home(a).find("b br").length === 1 && home(a).children("b").text() === "日付・会場・キーワードから探す" : home(a).children("small").text())) && /\.home-discovery \.quick b\{writing-mode:vertical-rl/.test(css) && /\.home-discovery \.quick \.tcy\{text-combine-upright:all\}/.test(css) && /\.home-discovery \.quick\{grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/.test(css) && !/\.home-discovery \.quick a:last-child\{grid-column/.test(css) && /^\d+日〜\d+日$/.test(f.eq(0).children("small").text()) && f.eq(0).find(".tcy").length === 2, "トップの入口は縦書きの札(スマホ4枚・PC5枚。名前と小さな添え書き。今週末は日付、数字は縦中横。2026-11-16 運営者が案Aを選んだ)", f.map((_, a) => home(a).text()).get().join(" / "));
-    ok(/@media\(min-width:641px\)\{\s*html:not\(\[lang=en\]\) \.home-discovery\{padding-left:clamp\(24px,6vw,88px\)\}\s*\.home-discovery \.quick\{grid-template-columns:repeat\(5,minmax\(0,1fr\)\);[^}]*max-width:none\}/.test(css) && /html:not\(\[lang=en\]\) \.home-hero \.copy\{margin-left:clamp\(24px,6vw,88px\)\}/.test(css) && /@media\(max-width:640px\)\{\.home-discovery \.quick a\.pc-only\{display:none\}\}/.test(css), "PCの札は5枚(種類の札を足す)。題と札の列は、下の縦書きの見出しの左の端から絵の右の端まで(見出しと同じ左の余白)。スマホでは種類の札を出さない(2026-11-16 運営者の依頼)");
-    ok(["shimenawa.svg", "shimenawa-stain.svg", "shimenawa-fuzz.svg", "shimenawa-end.svg", "shimenawa-end-r.svg", "shide.svg"].every((f) => existsSync(join(OUT, f)) && css.includes(`url(/${f})`)) && /\.home-discovery \.quick a\+a::before\{content:"";[^}]*url\(\/shide\.svg\)/.test(css) && /main \.home-discovery \.quick\{gap:calc\(var\(--shide\) \+ 6px\)\}/.test(css), "トップの札は、細い藁の縄(両端に結び目と房)に下げ、札と札の間に紙垂を下げる(2026-11-16 運営者が案Bを選び、写真を送って「よりリアルな絵に」)");
-    ok(/\.home-discovery \.quick :is\(b,small\)\{text-align:start\}/.test(css), "札の書き出しは、どの札も上の縁から同じ高さ(2行の札の短い行を、真ん中に下げない)");
-    const sp = css.slice(css.search(/@media\(max-width:640px\)\{\s*main \.home-hero/));
-    ok(/main \.home-discovery\{padding-bottom:0\}/.test(sp) && /main \.home-hero\{padding-top:6px\}/.test(sp), "スマホのトップ: 絵と見出しを、札のすぐ下に寄せる(2026-11-16 運営者の依頼)");
-    const spEnd = sp.slice(0, sp.indexOf("\n}") + 2);
-    ok(/html:not\(\[lang=en\]\) \.home-hero \.copy\{position:relative;z-index:0;text-shadow:/.test(spEnd) && /html:not\(\[lang=en\]\) \.home-hero \.copy::before\{content:"";position:absolute;[^}]*z-index:-1;[^}]*radial-gradient\([^}]*var\(--bg\)/.test(spEnd), "スマホのトップ: 見出しが絵に重なっても読めるよう、見出しの後ろに地色を丸くにじませる(絵は隠さない。2026-11-16 運営者が案Aを選んだ)");
-    ok(/html:not\(\[lang=en\]\) main \.home-hero\{min-height:max\(calc\(var\(--hh\) - var\(--lift\)\),calc\(100svh - \d+px\)\)\}/.test(spEnd), "スマホのトップ: 縦に長い画面でも、最初の画面に「開催予定」の見出しを出さない(絵の枠を画面の下の端まで伸ばす。2026-11-16 運営者の依頼)");
-    ok(/\.scroll-cue\{display:flex;position:absolute;right:6px;[^}]*color:var\(--ac\);[^}]*border:1px solid[^}]*border-radius:var\(--pill\)/.test(css), "スマホのトップの「開催予定へ」は、朱の文字の縦長の札にして目立たせ、左の縦書きの見出しと重ならないよう右下に置く"); }
-  const regN = home(".reglist .card").length;
-  ok(regN <= 3 ? home("#regmore").length === 0 : home("#regmore").length === 1 && home("#regmore").parent().attr("hidden") !== undefined, "定期公演が4件以上なら「すべて表示」のボタンを用意する(JS が動くときだけ出す)", String(regN));
-  const hd = new JSDOM(read(join(OUT, "index.html")), { runScripts: "dangerously" });
-  const regs = [...hd.window.document.querySelectorAll(".reglist .card")];
-  ok(regs.filter((c) => !c.hidden).length === Math.min(3, regs.length) && (regs.length <= 3 || !hd.window.document.getElementById("regmore").parentNode.hidden), "定期公演: 最初は3件", String(regs.length));
-  hd.window.document.getElementById("regmore")?.click();
-  ok(regs.every((c) => !c.hidden), "「すべて表示」で、定期公演がすべて出る");
-  hd.window.close();
-  const hh = read(join(OUT, "index.html"));
-  ok(hh.indexOf('class="reglist"') < hh.lastIndexOf("トップの「開催予定」"), "トップのスクリプトは、定期公演の一覧より後ろに置く(読み込んだ時点で、一覧がある)");
+  ok(home(".cover-search").length === 1 && home(".front .quick,.home-program .regions,.top .mobile-find").length === 0, "トップでは公演の検索欄と重なるメニューを出さない");
+  ok(home(".home-hero .copy h1").length === 1 && home(".scroll-cue").attr("href")==="#upcoming" && home("#upcoming").length === 1, "見出しと日程へのリンク");
+  ok(home("details.browse-more:not([open]) .reglist .card").length === home(".reglist .card").length && !home("#regmore").length, "定期公演は追加のスクリプトなしで全件を展開");
   ok(/\.card\.reg\{background:/.test(css), "定期公演のカードは、地色で、日付のある開催と見分けられる");
 
   section("UI: 地図で探す");
@@ -143,9 +124,7 @@ export async function uxTests({ ok, section, OUT }) {
 
   section("UI: 開催ページ・定期公演ページ");
   const full = page("events/t-full.html");
-  // 2026-11-14 運営者の依頼: 説明と「公式情報を見る」のボタンを、要点(日時・会場・料金)の枠の上に出す
-  ok(full(".keyinfo table.info").length === 1 && full(".d-lead > .desc-lead").next(".actions").length === 1 && full(".d-lead").next(".d-top").children().first().is(".keyinfo") && page("regular/r-weekly.html")(".d-lead > .desc-lead").next(".actions").length === 1 && page("regular/r-weekly.html")(".d-lead").next(".d-top").children().first().is(".keyinfo"), "説明 → 「公式情報を見る」のボタン → 要点(日時・会場・料金)の枠の順(開催・定期公演とも)");
-  // PC では、説明とボタン(d-lead)を右の列より上の段に置き、要点の枠と右の列の上端をそろえる
+  ok([full,page("regular/r-weekly.html")].every(p => p(".guide-head .index-links a[data-official-link]").length === 1 && p(".d-top > .keyinfo").length === 1 && p(".keyinfo").next(".desc-lead").length === 1 && !p(".itinerary").length), "公演・定期公演は同じ操作、基本情報、説明の順に表示する");
   { // PC の並び(2026-11-14 運営者の依頼)
     const css = read("scripts/style.css");
     ok(css.includes('grid-template-areas:"lead lead" "top side" "rest side"') && css.includes(".d-side .stay,.d-side .aff{margin:0 0 var(--sp-1)}"), "PC: 説明は右端まで使い、要点の枠と右の列の最初の枠(宿)の上端がそろう");
@@ -158,7 +137,12 @@ export async function uxTests({ ok, section, OUT }) {
   }
   { // 本・ふるさと納税の紹介は、右の列ではなく、本文の下のほう(周辺体験のあと)に出す(2026-11-14 運営者の依頼。右の列を宿・レンタカーだけにして、画面に収める)
     const src = read("scripts/build.mjs");
-    ok(!/<div class="d-side">[^\n]*(learnBlock|furusatoBlock|[er]Furusato)/.test(src) && [["event", "e"], ["regular", "r"]].every(([k, v]) => new RegExp(`offerCards\\(visitorPlanning,'experiences',${v},today,'${k}_experiences'\\)\\}\\$\\{learnBlock\\([^\\n]*"${k}_learn"\\)\\}\\$\\{furusatoFirst\\(${v}\\) \\? "" : ${v}Furusato\\}`).test(src) && new RegExp(`const ${v}Furusato = [^\\n]*furusatoBlock\\([^\\n]*"${k}_furusato"\\)`).test(src)),
+    const common = src.slice(src.indexOf("function performancePage("), src.indexOf("const shareBlock"));
+    ok(src.includes('performancePage(e, "event")') && src.includes('performancePage(r, "regular")')
+      && !/<div class="d-side">[^\n]*(learnBlock|furusatoBlock)/.test(src)
+      && common.includes('const local = ended ? "" : furusatoBlock')
+      && common.indexOf("offerCards(") >= 0 && common.indexOf("learnBlock(") > common.indexOf("offerCards(")
+      && common.includes('${furusatoFirst(x) ? local : ""}') && common.includes('${offers}${furusatoFirst(x) ? "" : local}'),
       "本・ふるさと納税の紹介は、右の列に置かず、周辺体験のあとに置く(開催・定期公演とも。高千穂だけは基本情報のすぐ下。SEO-20261214-1)");
   }
   // 違和感の点検(PR 1): 右の列の固定・区切りの「・」・日付と時刻の割れ・終了済みのカレンダー・カッコと時刻の書き方
@@ -201,7 +185,7 @@ export async function uxTests({ ok, section, OUT }) {
       const sheet = read("scripts/style.css"), built = read("scripts/build.mjs");
       ok(/^\.bw\{display:contents;overflow-wrap:anywhere\}/m.test(sheet) && /^\.tline\{display:block\}/m.test(sheet) && ["<p>${topicLines(String(s).trim())}</p>", "<li>${topicLines(t)}</li>", '<span class="line">${cl(t)}</span>'].every((x) => built.includes(x)), "公演の説明・この開催のポイントは話題ごとの段落に、要点の表は文ごとの行に分ける(本文は字で詰める)"); }
     ok(pages.every((p) => { const t = p(".page-notes").text(); return !/リアルタイム表示ではありません|会場の公式アクセスと公共交通を先に|泊・大人2名で検索します|掲載情報確認:/.test(t) && (t.match(/アフィリエイトリンク/g) || []).length <= 1; }), "ページ下の注記は、ほかで伝わる注意をくり返さず、広告の注記は1行にまとめる"); }
-  ok(full(".actions .btn:not(.ghost)").length <= 1 && full(".keyinfo tr").first().find("a.tocal[href*='calendar.google.com']").length === 1 && full(".actions a[href*='calendar.google.com']").length === 0 && full(".stay .btn").toArray().every((b) => full(b).hasClass("stay-btn") && !full(b).hasClass("ghost")) && full(".dpage .d-side .stay").length === 0 && full(".d-lead .actions").length === 1, "主役のボタンは「公式情報を見る」だけ(カレンダーは控えめ)。未設定の宿枠は省略する");
+  ok(full(".guide-head .btn").length === 1 && full(".guide-head .btn[data-official-link]").length === 1 && full(".keyinfo tr").first().find("a.tocal[href*='calendar.google.com']").length === 1 && !full(".d-side .stay,[data-trip-jump]").length, "主な操作は公式情報。カレンダーは日時欄、未設定の宿枠は入口ごと省略");
   const sh = full(".share");
   ok(sh.find("a[href^='https://social-plugins.line.me/lineit/share?url=']").attr("rel")?.includes("noopener") && sh.find("button[data-copy]").attr("data-copy") === "https://kagurameguri.jp/events/t-full.html" || /\/events\/t-full\.html$/.test(sh.find("button[data-copy]").attr("data-copy") ?? ""), "共有: LINE で送る・リンクをコピー", sh.text());
   ok(full("#map,#mapbig").length === 0 && full(".keyinfo a.tomap").attr("href")?.startsWith("https://www.google.com/maps/search/"), "開催ページは地図を置かず、会場の欄から Google マップへ");
@@ -209,8 +193,8 @@ export async function uxTests({ ok, section, OUT }) {
   const reg = page("regular/r-weekly.html");
   ok(reg(".keyinfo").length === 1 && reg(".share").length === 1, "定期公演ページも、要点の帯と共有");
   // スマホでは、右の列(宿・本などの広告)が、要点と本文のあいだに入る。説明文は要点の帯の中に置き、広告より先に読めるようにする
-  const descFirst = (p) => { const h = p("main").html(); return p(".d-lead .desc-lead").length === 1 && p(".d-rest .desc-lead").length === 0 && h.indexOf("desc-lead") < h.indexOf('class="d-side"'); };
-  ok(full(".d-side").length === 1 && reg(".d-side").length === 1 && descFirst(full) && descFirst(reg), "開催・定期公演ページの説明文は、要点の枠の上(スマホでは広告の列より前)に出る");
+  const descFirst = (p) => { const h = p("main").html(); return p(".d-top .desc-lead").length === 1 && p(".d-rest .desc-lead").length === 0 && h.indexOf("desc-lead") < h.indexOf('class="d-side"'); };
+  ok(full(".d-side").length === 1 && reg(".d-side").length === 1 && descFirst(full) && descFirst(reg), "開催・定期公演ページの説明文は、要点の枠の下(スマホでは広告の列より前)に出る");
   { const h = reg("main").html(); ok(reg(".d-top > .share").length === 1 && h.indexOf('class="share"') > h.indexOf('class="keyinfo"') && h.indexOf('class="share"') < h.indexOf("planning-links"), "定期公演ページも、共有のボタンは、公演内容の枠の下、周辺体験の上"); }
   { // 見出しの下の「明日開催」などは、並ぶタグと文字の大きさ・そろえ方が違うと、スマホで高さと位置がずれる
     const rule = (sel) => (css.match(new RegExp(`(?:^|[}\\s/])${sel.replace(/\./g, "\\.")}\\{([^}]*)\\}`)) ?? [])[1] ?? "";

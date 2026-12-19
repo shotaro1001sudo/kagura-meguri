@@ -29,7 +29,7 @@
     }
     back.disabled=index===0;next.disabled=!answers[index];next.textContent=index===count-1?'結果を見る':'次へ';legend.focus();
   }
-  function begin(){try{sessionStorage.setItem('km-quiz-offer','1')}catch{}index=0;answers=data.questions.map(q=>q.type==='preference'?null:'unknown');day='';complete=false;result.hidden=true;result.replaceChildren();start.hidden=true;form.hidden=false;draw();event('quiz_start');}
+  function begin(){index=0;answers=data.questions.map(q=>q.type==='preference'?null:'unknown');day='';complete=false;result.hidden=true;result.replaceChildren();start.hidden=true;form.hidden=false;draw();event('quiz_start');}
   start.textContent=`${count}問の診断をはじめる`;start.hidden=false;start.addEventListener('click',begin);back.addEventListener('click',()=>{if(index>0){index--;draw()}});
   const md=s=>`${+s.slice(5,7)}月${+s.slice(8,10)}日`,datesLabel=ds=>!ds?'指定なし':ds[0]===ds[1]?md(ds[0]):`${md(ds[0])}〜${md(ds[1])}`;
   const regionLabel=r=>['unknown','all'].includes(r)?'全国':r.startsWith('地方:')?r.slice(3)+'地方':r;

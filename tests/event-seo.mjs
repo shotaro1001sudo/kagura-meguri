@@ -27,7 +27,7 @@ export function eventSeoTests({ ok, section, build }) {
     ok($('meta[name="description"]').attr("content") === ev.seoDesc, "seoDesc があれば、説明文をそれにする");
     ok($("h1").text().trim() === ev.name, "ページの見出しは、名称のまま");
     const plain = cheerio.load(read(join(out, "events", `${base[0].id}.html`)));
-    const $h = cheerio.load(read(join(out, "events", "t-hana.html"))), hanaNote = $h(".page-notes").text();
+    const $h = cheerio.load(read(join(out, "events", "t-hana.html"))), hanaNote = $h(".stay-note").text();
     ok(hanaNote.includes("奥三河周辺") && !hanaNote.includes("東栄町周辺"), "花祭(東栄町)の開催ページの宿は、東栄町ではなく奥三河で探すよう案内する", hanaNote);
     ok(!existsSync(join(out, "feature")) && !read(join(out, "sitemap.xml")).includes("/feature/") && !$h("a[href^='/feature/']").length, "特集ページ(/feature/)は作らず、どこからも案内しない");
     ok(plain("title").text().startsWith(base[0].name.slice(0, 10)), "titleName のない開催は、これまでどおり名称から作る");
@@ -80,7 +80,7 @@ export function eventSeoTests({ ok, section, build }) {
       ok($("title").text() === `${flowed.seoTitle} | 神楽めぐり` && $('meta[name="description"]').attr("content") === flowed.seoDesc, "seoTitle・seoDesc があれば、タイトル・説明文をそれにする", $('meta[name="description"]').attr("content"));
       ok(p('meta[name="description"]').attr("content").startsWith("広島県広島市中区のテスト文化センターで観られる、芸北神楽の定期公演です。"), "seoDesc のない定期公演は、これまでどおりの説明文");
       const sec = $(".booking-flow");
-      ok(sec.length === 1 && $(".d-top").children().first().is(".booking-flow") && sec.next().is(".keyinfo") && $(".d-lead .booking-flow").length === 0, "「予約と当日の流れ」は、説明と公式のボタンのすぐ下・要点の表の上(左の列の先頭)に置く");
+      ok(sec.length === 1 && sec.prevAll(".keyinfo").length===1 && $(".d-top > .booking-flow").length===1, "予約と当日の流れは共通の基本情報のあと");
       ok(sec.find("h2").text() === "予約と当日の流れ" && sec.find(".bf-lead").text() === flowed.bookingFlow.lead && sec.find("ol.flow > li").length === 3 && sec.find("ol.flow > li").first().find("b").text() === "予約(しなくても観られます)" && sec.find("ol.flow > li").last().find(".d").length === 0, "見出し・答えの一文・手順を、データのとおりに出す(説明のない手順は見出しだけ)");
       ok(sec.find("ol.flow > li").first().find(".d").text().includes("<b>電話</b>") && sec.find("ol.flow b b").length === 0, "手順の文は、HTMLとして解釈しない(エスケープする)");
       const sideOf = (x) => x(".d-side").children().map((_, c) => x(c).attr("class")).get().join(" ");
@@ -158,8 +158,8 @@ export function eventSeoTests({ ok, section, build }) {
       const $r = cheerio.load(read(join(out5, "regular", "t-prog.html")));
       ok($r("title").text() === `${progReg.seoTitle} | 神楽めぐり`, "定期公演のタイトルは seoTitle のとおり", $r("title").text());
       ok($r('meta[name="description"]').attr("content").startsWith("次の公演は11月21日(土)夜20:30〜、テスト神楽団(かむくら座)。料金はおとな800〜1,200円。"), "説明文の {next} は、今日以降でいちばん近い回の日・開演時刻・出演・会場", $r('meta[name="description"]').attr("content"));
-      const ns = $r(".d-lead > .next-show");
-      ok(ns.length === 1 && $r(".d-lead").children().first().is(".next-show") && ns.find("b").text().replace(/\s+/g, " ") === "11月21日(土) 夜 20:30〜" && ns.find(".ns-who").text() === "テスト神楽団・かむくら座" && ns.find('a[href="#program-h"]').length === 1, "ページの先頭の段(説明の上)に「次の公演」と、日程表へのリンク", ns.text());
+      const ns = $r(".d-top > .next-show");
+      ok(ns.length === 1 && $r(".d-top").children().first().is(".next-show") && ns.find("b").text().replace(/\s+/g, " ") === "11月21日(土) 夜 20:30〜" && ns.find(".ns-who").text() === "テスト神楽団・かむくら座" && ns.find('a[href="#program-h"]').length === 1, "ページの先頭の段(説明の上)に「次の公演」と、日程表へのリンク", ns.text());
       ok($r("#program-h").length === 1, "リンク先の日程表がある");
       // 日程表のない定期公演・{next} のない seoDesc は、これまでどおり
       const $p = cheerio.load(read(join(out5, "regular", `${r0.id}.html`)));

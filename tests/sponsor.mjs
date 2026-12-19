@@ -18,19 +18,19 @@ export function sponsorTests({ ok, section, OUT }) {
   const text = $("main").text();
   ok($("title").text() === "広告・協賛のご案内 | 神楽めぐり" && $("h1").text() === "広告・協賛のご案内" && !/noindex/.test($('meta[name="robots"]').attr("content")) && read(join(OUT, "sitemap.xml")).includes("/sponsor.html</loc>"), "タイトル・見出し、検索に載せる(サイトマップ・noindex なし)");
   ok($('script[type="application/ld+json"]').map((_, s) => JSON.parse($(s).text())).get().flat().some((x) => x["@type"] === "BreadcrumbList"), "パンくずの構造化データ");
-  const internal = $("main a[href^='/']").map((_, a) => $(a).attr("href").split("#")[0]).get();
+  const internal = $("main a[href^='/']").map((_, a) => new URL($(a).attr("href"), "https://example.invalid").pathname).get();
   const fileOf = (h) => join(OUT, decodeURIComponent(h.endsWith("/") ? h + "index.html" : h));
   ok(internal.length >= 5 && internal.every((h) => existsSync(fileOf(h))), "サイト内のリンクが、すべて実在するページにつながる", internal.filter((h) => !existsSync(fileOf(h))).join(", "));
 
   // 伝えたいこと: 細かく書かず、内容・期間・ご予算を相談しながら決められること
-  ok($(".sp-open").first().text().includes("決まった型はありません") && text.includes("下のメニューは目安です") && text.includes("ご相談しながら決められます"), "書き出しで、メニューは目安で、相談しながら決められると伝える");
+  ok($(".sp-open").first().text().includes("公演の前に") && $(".sp-open").first().text().includes("夜神楽のあとに") && text.includes("下のメニューは目安です") && text.includes("ご相談しながら決められます"), "書き出しで、メニューは目安で、相談しながら決められると伝える");
   ok($(".sp-menu-box .sp-any").text().includes("ここにない形も") && $(".sp-menu-box .sp-terms").text().includes("ご事情に合わせて調整します") && $(".sp-menu-box .sp-terms").text().includes("お見積書") && $(".sp-menu-box .sp-terms").text().includes("お支払いは後払いです") && $(".sp-menu-box .sp-terms").text().includes("掲載を始めたあとにご請求書") && !text.includes("前払い") && !text.includes("掲載の前に、銀行振込"),
     "メニューのすぐ下に、ここにない形の相談・金額や期間の調整・見積書を出せること・後払い(掲載を始めたあとに請求)を書く");
   const asks = $(".sp-asks > div").map((_, d) => [[$(d).find("dt").text(), $(d).find("dd").text()]]).get();
   ok(asks.length >= 5 && asks.every(([q, a]) => /^「.+」$/.test(q) && a.length > 0) && asks.some(([q]) => q.includes("予算")) && asks.some(([q]) => q.includes("時期")) && asks.some(([q]) => q.includes("メニューにない")), "相談の例: 時期・予算・メニューにない形など、相談とその応え方を並べる", JSON.stringify(asks.map(([q]) => q)));
   const order = $("main h2").map((_, h) => $(h).text()).get();
   ok(order.join("|") === "メニューと料金の目安|こんなご相談も、お受けします|数字で見る神楽めぐり|掲載までの流れ|掲載にあたってのお約束", "見出しの並び: メニューと料金の目安 → 相談の例 → 数字 → 流れ → お約束", order.join("|"));
-  ok($(".sp-steps li").length === 3 && $(".sp-steps").text().includes("ここまでは無料") && $(".sp-end a.btn[href='/contact.html']").length === 1 && $(".sp-cta a.btn[href='/contact.html']").length === 2, "流れは3段(相談・提案・掲載)。提案までは無料と書き、相談の入口を冒頭と末尾に置く");
+  ok($(".sp-steps li").length === 3 && $(".sp-steps").text().includes("ここまでは無料") && $(".sp-end a.btn[href='/contact.html?plan=ask#contact-form']").length === 1 && $(".sp-cta a.btn[href='/contact.html?plan=ask#contact-form']").length === 2, "流れは3段(相談・提案・掲載)。提案までは無料と書き、相談の入口を冒頭と末尾に置く");
 
   // メニューと料金の目安: 協賛枠・記事広告・年間協賛。料金は config.json の sponsorPrices
   {
@@ -90,7 +90,7 @@ export function sponsorTests({ ok, section, OUT }) {
     ok(sampleText.includes("◯◯") && found.length === 0, "見本・メニュー・相談の例に、特定の神楽の名前・団体の名前を使っていない", found.join(", "));
   }
   ok($('.sp-menu a[href="/pr/sample.html"]').length === 1 && /noindex/.test(prPage('meta[name="robots"]').attr("content")) && !read(join(OUT, "sitemap.xml")).includes("/pr/sample.html") && prPage("title").text() === "記事広告の見本 | 神楽めぐり", "記事広告の見本ページへメニューから案内する。見本ページは検索に載せない(noindex・サイトマップに入れない)");
-  ok(prPage("main .pr").first().text() === "PR記事" && prPage("main").text().includes("見本") && prPage("main").text().includes("架空") && prPage("main").text().includes("編集部が取材して書き") && prPage("main").text().includes("並び順は変わりません") && prPage('main a[href="/sponsor.html"]').length >= 1 && prPage('main a[href="/contact.html"]').length >= 1, "見本ページ: PR記事の表示、架空である旨、取材して書くこと、中立の方針、案内と問い合わせへのリンク");
+  ok(prPage("main .pr").first().text() === "PR記事" && prPage("main").text().includes("見本") && prPage("main").text().includes("架空") && prPage("main").text().includes("編集部が取材して書き") && prPage("main").text().includes("並び順は変わりません") && prPage('main a[href="/sponsor.html"]').length >= 1 && prPage('main a[href="/contact.html?plan=article#contact-form"]').length >= 1, "見本ページ: PR記事の表示、架空である旨、取材して書くこと、中立の方針、案内と問い合わせへのリンク");
   ok(prPage('main a[href^="http"]').length === 0 && prPage(".crumbs a[href='/sponsor.html']").length === 1 && prPage("main h2").length >= 5, "見本ページに外へのリンクはなく、パンくずは広告・協賛のご案内から。見出しごとの本文がある");
   // 協賛のページだけの CSS は、その2ページの head にだけ入れる(全ページの CSS には入れない)
   const hasCss = (p) => /\.sp-menu-box\{/.test(read(join(OUT, p))) && /\.pr-photo-box\{/.test(read(join(OUT, p)));
@@ -99,6 +99,7 @@ export function sponsorTests({ ok, section, OUT }) {
 
   // 問い合わせの案内が、実物のフォームの選択肢と一致している
   const cf = cheerio.load(read(join(OUT, "contact.html")));
+  ok($(".plan-link").map((_,a) => $(a).attr("href")).get().join() === ["monthly", "article", "annual"].map(plan => `/contact.html?plan=${plan}#contact-form`).join() && cf("#contact-form #plan").length === 1, "各メニューの相談先は対応するプラン付きの問い合わせフォーム");
   ok(text.includes(`「${SPONSOR_TOPIC}」`) && cf("#topic option").map((_, o) => cf(o).text()).get().includes(SPONSOR_TOPIC), `お問い合わせの「ご用件」に「${SPONSOR_TOPIC}」があり、その名前で案内している`);
 
   // 中立の方針が、「主催者の方へ」・運営者情報と食い違わない
@@ -109,10 +110,10 @@ export function sponsorTests({ ok, section, OUT }) {
 
   // 入口
   const home = cheerio.load(read(join(OUT, "index.html")));
-  ok(home('.top nav a[href="/sponsor.html"]').length === 1 && home('.top .subnav a[href="/sponsor.html"]').length === 1 && home('footer a[href="/sponsor.html"]').length === 0 && about('main a[href="/sponsor.html"]').text() === "広告・協賛のご案内", "メニュー(PCは上の細い段)と運営者情報から、協賛の案内へリンクしている(フッターはサイトについての6つだけ)");
+  ok(home('.top nav a[href="/sponsor.html"]').length === 1 && home('.top a[href="/sponsor.html"]').length === 1 && home('footer a[href="/sponsor.html"]').length === 0 && about('main a[href="/sponsor.html"]').text() === "広告・協賛のご案内", "共通メニューと運営者情報から、協賛の案内へリンクしている(フッターはサイトについての6つだけ)");
   ok(home('.top nav a[href="/sponsor.html"]').length === 1 && home('.top nav a:last-child').attr("href") === "/sponsor.html", "メインメニューの最後に「広告・協賛」(読者向けの探し方のあと)");
-  { const css = read(join(OUT, "index.html")); const sub = home(".top .subnav a").map((_, a) => home(a).attr("href")).get().join(); ok(home(".top nav a.nav-sub").map((_, a) => home(a).attr("href")).get().join() === "/organizers.html,/sponsor.html" && sub === "/organizers.html,/sponsor.html" && /\.top nav \.nav-sub\{display:none\}/.test(css) && /\.subnav\{display:none\}/.test(css), "PC は2段: 主催者の方へ・広告・協賛は上の細い段(帯からは外す)。スマホ・タブレットは開くメニューのカードに9つ", sub); }
-  { const css = read(join(OUT, "index.html")); ok(home(".top nav a[data-s]").length === 6 && /\.top nav a\[data-s\] span\{position:absolute;/.test(css) && /\.top nav a\[data-s\]:after\{content:attr\(data-s\);content:attr\(data-s\)\/""\}/.test(css), "PC の帯は短い名前を見せ、読み上げは元の名前のまま(短い名前は読み上げない)"); }
+  ok(home(".top nav a.nav-sub").map((_, a) => home(a).attr("href")).get().join() === "/organizers.html,/sponsor.html" && !home(".top .subnav").length, "主催者・協賛のリンクは各一つ");
+  ok(home(".top nav a[data-s]").length===0 && home('.top nav a[href="/calendar.html"]').text()==="公演検索", "表示と読み上げで名前を統一する");
 
   sponsorSlotTests({ ok, section, OUT });
   mediaStatsTests({ ok, section });
