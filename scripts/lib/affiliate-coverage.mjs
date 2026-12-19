@@ -27,7 +27,9 @@ export function affiliateCoverage({ events, affiliate = {}, planning = {}, more 
   ].filter(Boolean);
   const index = createMoreOfferIndex(more, today);
   const counts = more ? Object.fromEntries(["learn","furusato"].filter(k=>!index.configured[k]).map(k=>[k+"_unconfigured",1])) : {};
-  const diagnostics = [...index.diagnostics, ...(planning.offers ?? []).map(o=>({id:o.id,category:o.category,reason:offerEligibility(o,today)})).filter(o=>o.reason)];
+  // 枠(カテゴリ)ごと止めている広告は、期限切れなどでも注意にしない(下の expiring と同じ考え)。理由は category_disabled にそろえる
+  const moreOff = (d) => more && more.categories?.[d.category]?.enabled !== true && d.reason !== "category_disabled" ? { ...d, reason: "category_disabled" } : d;
+  const diagnostics = [...index.diagnostics.map(moreOff), ...(planning.offers ?? []).map(o=>({id:o.id,category:o.category,reason:planning.categories?.[o.category]?.enabled === true ? offerEligibility(o,today) : "category_disabled"})).filter(o=>o.reason)];
   for (const d of diagnostics) counts[d.reason]=(counts[d.reason]??0)+1;
   const rows = events.map((e) => {
     const stay = [jalanOn && "じゃらん", rakutenOn && "楽天トラベル"].filter(Boolean);
