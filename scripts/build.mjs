@@ -227,6 +227,36 @@ const noteBlock = (e) => {
   const local = n.local?.[e.id];
   return `<section class="detail note"><h2>この開催のポイント</h2>${[...(n.paras ?? []), ...(local ? [local] : [])].map((t) => `<p>${topicLines(t)}</p>`).join("")}<ul>${n.points.map((t) => `<li>${topicLines(t)}</li>`).join("")}</ul>${refList(n.refs)}</section>`;
 };
+// 地区ごとの日程の表(seo.districtTable。花祭など、町の地区ごとに日が決まる神楽。SEO-20261208-1、2026-12-19)。
+// 今季(7月〜翌6月。これからの開催がある季、なければ今日の季)の開催を、町ごと・日付順に。済んだ地区も残し、休止の地区は公式に書かれたものだけ(paused)。
+// 載せるのは events.json の開催(公式で確かめたもの)だけ。季の年は、題・説明文の {season} にも使う
+const seasonOf = (d) => (+d.slice(5, 7) >= 7 ? +d.slice(0, 4) : +d.slice(0, 4) - 1);
+const seasonYear = (all, list) => seasonOf((list[0] ?? all.find((e) => e.start.slice(0, 10) >= today))?.start.slice(0, 10) ?? today);
+const seasonLabel = (y) => `${y}〜${y + 1}`;
+const districtTableHtml = (k, info, all, list) => {
+  const t = info?.seo?.districtTable, towns = info?.seo?.towns ?? [];
+  if (!t) return "";
+  const y = seasonYear(all, list), xs = all.filter((e) => seasonOf(e.start.slice(0, 10)) === y && towns.includes(townOf(e.city ?? ""))).sort((a, b) => a.start.localeCompare(b.start));
+  if (!xs.length) return "";
+  const day = (d, withYear) => `${withYear ? `${d.slice(0, 4)}年` : ""}${mdw(d)}`;
+  const when = (e) => {
+    const a = e.start.slice(0, 10), b = e.end?.slice(0, 10), ty = (d) => +d.slice(0, 4) !== y;
+    const st = e.timeUnknown ? "" : ` ${e.start.slice(11, 16)}`;
+    if (!b || b === a) return `${day(a, ty(a))}${st}${e.end && !e.timeUnknown ? `〜${e.end.slice(11, 16)}` : ""}`;
+    return `${day(a, ty(a))}${st}〜${b.slice(0, 7) === a.slice(0, 7) ? `${+b.slice(8, 10)}日(${WD[new Date(b + "T00:00:00Z").getUTCDay()]})` : day(b, ty(b) && !ty(a))}${e.timeUnknown ? "" : ` ${e.end.slice(11, 16)}`}`;
+  };
+  const rows = towns.map((town) => {
+    const mine = xs.filter((e) => townOf(e.city ?? "") === town), paused = (t.paused ?? []).filter((p) => p.town === town);
+    if (!mine.length && !paused.length) return "";
+    const tr = mine.map((e) => {
+      const done = !isUpcoming(e);
+      return `<tr${done ? ' class="dt-done"' : ""}><td>${esc(districtOf(e, town) || e.name)}</td><td>${nobr(esc(when(e)))}</td><td>${esc(e.venue ?? "")}</td><td>${done ? "済み" : `<a href="/events/${esc(e.id)}.html">これから</a>`}</td></tr>`;
+    }).join("") + paused.map((p) => `<tr class="dt-done"><td>${esc(p.district)}</td><td colspan="2">今季は休止</td><td>—</td></tr>`).join("");
+    return `<tbody><tr><th scope="rowgroup" colspan="4">${esc(town)}</th></tr>${tr}</tbody>`;
+  }).join("");
+  const src = (t.sources ?? []).map((x) => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a>`).join("・");
+  return `<section class="program district-schedule" aria-labelledby="k-districts"><h2 id="k-districts">${esc(k)}の日程 ${esc(seasonLabel(y))}(地区ごと)</h2>${t.lead ? `<p>${cl(t.lead)}</p>` : ""}<div class="tablewrap"><table class="program-table"><thead><tr><th scope="col">地区</th><th scope="col">日時</th><th scope="col">会場</th><th scope="col">状況</th></tr></thead>${rows}</table></div>${src ? `<p class="meta">出典: ${src}${t.checked ? `(${esc(jpDate(t.checked))}確認)` : ""}</p>` : ""}</section>`;
+};
 // 都道府県ページの解説
 const SEO = cfg.seo ?? {};
 // 検索結果の説明文は、全角で80〜120字くらいが、読まれやすい長さ。長すぎるものは、文の切れ目で切る
@@ -1111,7 +1141,8 @@ for (const k of kaguras) {
   const townLead = grouped ? townGroups.map(([t, xs]) => `${t}: ${xs.map((e) => `${+e.start.slice(5, 7)}/${+e.start.slice(8, 10)}${districtOf(e, t) ? " " + districtOf(e, t) : ""}`).join("、")}`).join("。") + "。" : "";
   // 日程の一覧は別のページ(県のページ)が受け持つ神楽: 説明を先に、日程へのリンクを目立たせる(同じ検索語で2ページが競らないように)
   const hub = seo.scheduleHub && [...events, ...regular].some((e) => e.prefecture === seo.scheduleHub) ? seo.scheduleHub : "";
-  const title = seo.title ? seo.title.replace("{years}", yearsOf(list).replace(/年$/, "")).replace("{towns}", townGroups.map(([t]) => t).join("・") || first.city) : `${k}の日程【${yearsOf(list)}】公演・開催情報`;
+  const kAll = events.filter((e) => e.kagura === k), season = seasonLabel(seasonYear(kAll, list)), townNames = townGroups.map(([t]) => t).join("・") || first.city;
+  const title = seo.title ? seo.title.replace("{years}", yearsOf(list).replace(/年$/, "")).replace("{season}", season).replace("{towns}", townNames) : `${k}の日程【${yearsOf(list)}】公演・開催情報`;
   // 一覧の途中の帯(スマホなど、両サイドのPR枠が出ない画面だけ。都道府県のページと同じく、開催予定と定期公演を通して5件ごと。2026-11-15 の監査)
   const kOrder = grouped ? townGroups.flatMap(([, xs]) => xs) : list;
   const kAfter = stripAfter([...kOrder.map((e) => listItem(e, e.start.slice(0, 10), "event")), ...reg.map((r) => listItem(r, today, "regular"))], "/kagura/", {});
@@ -1135,12 +1166,12 @@ for (const k of kaguras) {
   const scheduleHtml = `${hubHtml}${k === "庄内神楽" && !none ? upcomingSummary(list, { formatWhen: whenOf, level: "h3" }) : ""}${listHtml}${reg.length ? `${list.length ? `<p class="mhead">毎週・毎晩の定期公演</p>` : ""}${reg.map((r, j) => regCard(r, { withTag: false }) + kAt(kOrder.length + j)).join("")}` : ""}${none ? pendingBlock({ label: k, past, near: nearbyUpcoming([...new Set(past.map((e) => e.prefecture).concat(first.prefecture))]), pastId: "k-past", withKagura: false, h: "h3" }) : pastMore(past, { withKagura: false })}`;
   write(`dist/kagura/${k}.html`, layout({
     title: `${title} | ${cfg.siteName}`,
-    desc: fillDesc(seo.desc?.replace("{next}", fixedNextText(info, list)).replace("{upcoming}", upcomingText(list)).replace("{counts}", countsText(list, reg)).replace("{years}", yearsOf(list).replace(/年$/, "")) ?? (none && past.length ? `${k}の日程。現在の開催予定はありません。直近では${jpDate(past[0].start.slice(0, 10))}に${past[0].name}が開かれました。${info ? info.intro : ""}` : k === "庄内神楽" ? `${k}の日程。${upcomingSummaryDescription(list, { formatWhen: whenOf })}` : grouped ? `${k}${seo.title?.match(/^[^(（]+([(（][^)）]+[)）])/)?.[1] ?? ""}の日程。${townLead}会場・料金をまとめています。${info ? info.intro : ""}` : `${k}の公演日程・会場・料金をまとめています。${when ? when + (reg.length ? "、" : "。") : ""}${reg.length ? "定期公演" + reg.length + "件。" : ""}${info ? info.intro : ""}`), [placesOf([...list, ...reg], true) && `主な開催地は${placesOf([...list, ...reg], true)}です。`, "日時・会場・料金と、公式情報へのリンクを載せています。", info && `${k}の特徴や見どころも紹介しています。`]),
+    desc: fillDesc(seo.desc?.replace("{towns}", townNames).replace("{season}", season).replace("{townLead}", townLead).replace("{next}", fixedNextText(info, list)).replace("{upcoming}", upcomingText(list)).replace("{counts}", countsText(list, reg)).replace("{years}", yearsOf(list).replace(/年$/, "")) ?? (none && past.length ? `${k}の日程。現在の開催予定はありません。直近では${jpDate(past[0].start.slice(0, 10))}に${past[0].name}が開かれました。${info ? info.intro : ""}` : k === "庄内神楽" ? `${k}の日程。${upcomingSummaryDescription(list, { formatWhen: whenOf })}` : grouped ? `${k}${seo.title?.match(/^[^(（]+([(（][^)）]+[)）])/)?.[1] ?? ""}の日程。${townLead}会場・料金をまとめています。${info ? info.intro : ""}` : `${k}の公演日程・会場・料金をまとめています。${when ? when + (reg.length ? "、" : "。") : ""}${reg.length ? "定期公演" + reg.length + "件。" : ""}${info ? info.intro : ""}`), [placesOf([...list, ...reg], true) && `主な開催地は${placesOf([...list, ...reg], true)}です。`, "日時・会場・料金と、公式情報へのリンクを載せています。", info && `${k}の特徴や見どころも紹介しています。`]),
     path: kaguraHref(k), active: "/kagura/", noindex: !kaguraIndexed(k), alts: enPath ? [["en", enPath]] : [],
     ld: [crumbsLd([["ホーム", "/"], ["種類で探す", "/kagura/"], [k]]), itemListLd(`${k}の開催情報`, [...list.map((e) => ({ href: `/events/${e.id}.html`, name: e.name })), ...reg.map((r) => ({ href: `/regular/${r.id}.html`, name: r.name }))])].filter(Boolean),
     body: `${crumbNav([["ホーム", "/"], ["種類で探す", "/kagura/"], [k]])}${hero(esc(k), countLine(list.length, reg.length))}
 ${info?.tagline ? `<p class="lead kagura-lead">${cl(info.tagline)}</p>` : ""}${sponsorFor("kagura", { kagura: k, places: [...list, ...reg] })}
-${summaryHtml}
+${districtTableHtml(k, info, kAll, list)}${summaryHtml}
 ${kFurusatoTop ? kFurusato : ""}${affiliateBlock({ prefecture: homePref, city: "", kagura: k }, { overnight: events.filter((x) => x.kagura === k) })}${expBlock(homePref)}${adSlot(cfg.adsense.slotList)}
 ${kaguraFolds(k, info, scheduleHtml)}${prStripFor("/kagura/")}
 ${learnBlock(moreOffers, { kagura: k }, today, "kagura_learn")}

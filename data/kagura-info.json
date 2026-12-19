@@ -713,11 +713,47 @@
       }
     ],
     "seo": {
-      "title": "花祭(花祭り)の日程{years}｜{towns}の開催一覧",
+      "title": "{towns}の花祭り 日程{season}｜地区ごとの開催一覧",
       "towns": [
         "東栄町",
         "豊根村"
-      ]
+      ],
+      "desc": "{towns}の花祭り 日程{season}。これからの開催は、{townLead}今季すでに済んだ地区の日程も、地区ごとの表に載せています。",
+      "districtTable": {
+        "lead": "花祭は、地区ごとに日と会場が決まっています。表は、今季(令和8年度)の日程を、東栄町と豊根村の公式の案内で確かめたものです。豊根村の時刻は、舞のおおよその始まりと終わりです。",
+        "paused": [
+          {
+            "town": "東栄町",
+            "district": "布川",
+            "url": "https://www.town.toei.aichi.jp/5414.htm"
+          },
+          {
+            "town": "豊根村",
+            "district": "三沢(山内)",
+            "url": "https://www.vill.toyone.aichi.jp/soshiki/kyoiku/173.html"
+          },
+          {
+            "town": "豊根村",
+            "district": "間黒",
+            "url": "https://www.vill.toyone.aichi.jp/soshiki/kyoiku/173.html"
+          }
+        ],
+        "sources": [
+          {
+            "name": "東栄町「花祭」",
+            "url": "https://www.town.toei.aichi.jp/1584.htm"
+          },
+          {
+            "name": "東栄町観光まちづくり協会「令和8年度 東栄町花祭開催情報」",
+            "url": "https://www.toeinavi.jp/column/detail/72/"
+          },
+          {
+            "name": "豊根村「花祭」",
+            "url": "https://www.vill.toyone.aichi.jp/soshiki/kyoiku/173.html"
+          }
+        ],
+        "checked": "2026-12-19"
+      }
     }
   },
   "保呂羽山の霜月神楽": {

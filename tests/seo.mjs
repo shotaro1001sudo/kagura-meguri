@@ -191,9 +191,15 @@ export function seoTests({ ok, section, OUT, build }) {
   const kdescs = walk("dist-test-seo/kagura").map((f) => cheerio.load(read(f))('meta[name="description"]').attr("content") ?? "");
   ok(kdescs.every((d) => !/(\d{4}年\d{1,2}月)〜\1の/.test(d)), "開催が同じ月だけなら、「2026年12月〜2026年12月」と重ねず「2026年12月」と書く", kdescs.find((d) => /(\d{4}年\d{1,2}月)〜\1の/.test(d)));
   { const $ = kpage("花祭"), towns = $(".town-group h3").map((_, e) => $(e).text().replace(/の花祭$/, "")).get();
-    ok($("title").text().startsWith("花祭(花祭り)の日程20") && towns.length >= 1 && $("title").text().includes(`｜${towns.join("・")}の開催一覧`), "花祭: 「花祭り」と、開催のある町の名前をタイトルに(開催のない町の名前は出さない)", $("title").text());
+    // SEO-20261208-1(2026-12-19): 題と説明文の先頭を「東栄町・豊根村の花祭り 日程2026〜2027」の語に合わせる
+    ok(towns.length >= 1 && new RegExp(`^${towns.join("・")}の花祭り 日程20\\d\\d〜20\\d\\d｜地区ごとの開催一覧`).test($("title").text()), "花祭: 開催のある町の名前と「花祭り 日程(今季の年)」をタイトルの先頭に(開催のない町の名前は出さない)", $("title").text());
     ok($(".town-group .card h4").length > 0 && `開催予定 ${$(".town-group .card").length}件` === $(".hero p").text().split(" ・ ")[0], "花祭: 開催予定を町ごとの見出しに分ける");
-    ok(new RegExp(`^花祭\\(花祭り\\)の日程。${towns[0]}: \\d{1,2}/\\d{1,2} `).test($('meta[name="description"]').attr("content")), "花祭: 説明文の先頭に、町ごとの地区と日付", $('meta[name="description"]').attr("content")); }
+    ok(new RegExp(`^${towns.join("・")}の花祭り 日程20\\d\\d〜20\\d\\d。これからの開催は、${towns[0]}: \\d{1,2}/\\d{1,2} `).test($('meta[name="description"]').attr("content")), "花祭: 説明文の先頭に、題と同じ語と、町ごとの地区と日付", $('meta[name="description"]').attr("content"));
+    // 地区ごとの日程の表: 「花祭とは」より上。今季の開催を町ごとに(済んだ地区は「済み」、これからは開催ページへ)。休止は公式に書かれた地区だけ
+    const dt = $(".district-schedule"), html = read("dist-test-seo/kagura/花祭.html");
+    ok(dt.length === 1 && html.indexOf('id="k-districts"') < html.indexOf('id="k-about"') && /^花祭の日程 20\d\d〜20\d\d\(地区ごと\)$/.test(dt.find("h2").text()), "花祭: 地区ごとの日程の表を、ページの上(「花祭とは」より前)に置く", dt.find("h2").text());
+    ok(dt.find('tbody th[scope="rowgroup"]').length >= 1 && dt.find("td a[href^='/events/']").length === $(".town-group .card").filter((_, c) => towns.some((t) => $(c).closest(".town-group").find("h3").text().startsWith(t))).length && dt.find("td a").toArray().every((a) => $(a).text() === "これから"), "花祭: 表のこれからの地区は、開催ページへのリンク(町ごとの見出しの件数と同じ)");
+    ok(dt.find("tr.dt-done").toArray().every((r) => /済み|—/.test($(r).find("td").last().text())) && dt.find("td[colspan]").toArray().every((c) => $(c).text() === "今季は休止") && /出典: .*確認\)/.test(dt.find(".meta").text()), "花祭: 済んだ地区・休止の地区を分けて書き、出典と確認日を添える"); }
   ok(kpage("遠山の霜月祭")("title").text().startsWith("遠山の霜月祭(霜月祭り)20") && kpage("遠山の霜月祭")("title").text().includes("の日程｜12月の各神社の開催一覧"), "遠山の霜月祭: 「霜月祭り」と年をタイトルに");
   { const $i = kpage("石見神楽"), heads = $i("main h2").filter((_, h) => !$i(h).closest("aside").length).map((_, h) => $i(h).text()).get();
     ok(!$i(".schedule-hub").length && heads.slice(0, 6).join() === "石見神楽とは,歴史,特徴,主な演目,観賞のコツ,開催予定", "スケジュールの入口のない神楽ページも、冒頭に要約(〇〇とは)、その下に歴史〜開催予定の折り畳み(2026-11-15 運営者の依頼で、開催予定は最後)");
