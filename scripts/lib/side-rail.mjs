@@ -75,7 +75,7 @@ export const railBannersFor = (path, s) => (RAIL_ORDER[path]
 export function sideRailHtml({ on, attrs, esc, wide = false, car = "", path = "" }) {
   const side = (s) => {
     const banners = railBannersFor(path, s).filter((b) => on[b.partner] && !(car && b.id === "rentacar")).map((b) => b.vc
-      ? vcTag({ kind: b.vc, className: "rail-banner", meta: { "data-goatcounter-click": `rail-${b.partner}/${b.id}`, "data-banner-partner": b.partner, "data-vc-media": railMedia(wide) } })
+      ? vcTag({ kind: b.vc, className: "rail-banner", meta: { "data-goatcounter-click": `rail-${b.partner}/${b.id}`, "data-banner-partner": b.partner, "data-vc-media": railMedia(wide, path) } })
       : `<a class="rail-banner" href="${esc(b.url)}" ${attrs(true, `rail-${b.partner}/${b.id}`)} data-banner-partner="${b.partner}"><img src="${esc(b.imageUrl)}" alt="${esc(b.alt)}" width="${b.size}" height="${b.size}" loading="lazy" decoding="async"></a>`);
     // 自分たちのバナー(左 = 協賛のご案内、右 = 公演の掲載のご案内)を、上から3つ目に(SELF_RAIL)。
     // 公演ページ(開催・定期公演)には出さない(同日、運営者の依頼「協賛ページ・主催者ページへの案内は、各公演ページには不要」)。
@@ -106,7 +106,7 @@ export const SELF_RAIL_SKIP = /^\/(events|regular)\/|^\/(weekend|this-month)\.ht
 export const selfBannerHtml = (key, cls, name, esc, land = false) => { const s = SELF_BANNERS[key]; return `<a class="${cls}" href="${s.href}" data-self-pr="${key}" data-goatcounter-click="${esc(name)}" data-goatcounter-title="${esc(name)}"><img src="${land ? s.img.replace(".svg", "-wide.svg") : s.img}" alt="${esc(s.alt)}" width="${land ? 720 : 600}" height="${land ? 300 : 600}" loading="lazy" decoding="async"></a>`; };
 
 // 両サイドの PR 枠が出る画面の条件(style.css の @media と同じ)。バリューコマースの広告は、この条件に合う画面でだけ読み込む(スマホでは読み込まない)
-export const railMedia = (wide) => `(min-width:${wide ? 1400 : 1280}px) and (min-height:520px)`;
+export const railMedia = (wide, path) => `(min-width:${path === "/" ? 1580 : wide ? 1400 : 1280}px) and (min-height:520px)`;
 
 /**
  * スマホなど、両サイドの PR 枠が出ない画面向けの PR「旅の手配」(2026-11-15 運営者の依頼)。

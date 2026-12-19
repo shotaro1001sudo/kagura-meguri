@@ -68,7 +68,6 @@ html{scroll-padding-top:84px}
   .navjs .top nav .ni{display:block}
   .navjs .top nav a span{word-break:auto-phrase;text-wrap:balance}
 }
-.subnav{display:none}
 .top nav .ni{display:none;flex:none;width:28px;height:28px;fill:none;stroke:var(--ac);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 /* タブレット: 開いたメニューは、ボタンの下に右寄せの箱で出す(画面いっぱいの帯にしない) */
 @media(min-width:641px) and (max-width:1023px){.navjs .top nav{left:auto;right:24px;width:340px;margin-top:4px;border-top:1px solid var(--line);border-radius:var(--radius-s)}}
@@ -80,23 +79,14 @@ html{scroll-padding-top:84px}
   .top nav a{padding:0 12px;min-height:38px;border:0;border-radius:var(--pill);color:var(--fg);letter-spacing:.02em;transition:background var(--t-s) var(--ease),color var(--t-s) var(--ease)}
   .top nav a:hover{background:color-mix(in srgb,var(--ac) 10%,transparent);color:var(--fg)}
   .top nav a.on{background:var(--ac);color:var(--onac);font-weight:500}
-  /* 2段のヘッダー: 下の段の左にロゴ、右の上の細い段に主催者・広告主向け、右の下の段に読者向けの帯(絵と短い名前) */
-  .top .wrap{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"logo sub" "logo nav";align-items:center;row-gap:2px;padding-top:6px}
-  /* ロゴは大きくし、2段の高さの真ん中に置く(2026-11-16 運営者の依頼「アイコンとタイトルを大きくして枠の中央に」) */
+  .top .wrap{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"logo nav";align-items:center;row-gap:2px;padding-top:6px}
   .top .logo{grid-area:logo;align-self:center;gap:.55em;font-size:var(--fs-logo)}
   .top .logo img{width:46px;height:46px}
   html{scroll-padding-top:108px}
   .top #gnav{grid-area:nav;justify-self:end}
-  .top nav .nav-sub{display:none}
   .top nav a{gap:6px}
   .top nav .ni{display:block;width:17px;height:17px;stroke-width:1.7}
   .top nav a.on .ni{stroke:currentColor}
-  .top nav a[data-s] span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-  .top nav a[data-s]:after{content:attr(data-s);content:attr(data-s)/""}
-  .subnav{grid-area:sub;justify-self:end;display:flex;gap:18px;margin:0;padding:0 14px 0 0;font-size:var(--fs-2xs);letter-spacing:.08em}
-  .subnav a{display:inline-flex;align-items:center;min-height:26px;color:var(--mut);text-decoration:none;border-bottom:1px solid transparent}
-  .subnav a:hover{color:var(--ac)}
-  .subnav a.on{color:var(--fg);border-color:var(--ac)}
   .top nav a.on:hover{background:var(--ac);color:var(--onac)}
   .top nav a:focus-visible{outline-offset:1px}
 }
@@ -137,8 +127,6 @@ html{scroll-padding-top:84px}
      絵を右の端にそろえて置き(はみ出す分は、何も描いていない左の和紙の側で切る)、右手のまわりだけ楕円で溶かさずに残す(--mh を、左右・上下のぼかしに足す) */
   html:not([lang=en]) .hero-art img{object-position:right bottom;--mh:radial-gradient(ellipse 13% 13% at 89% 64%,#000 55%,transparent 100%);
     -webkit-mask-image:var(--mh),var(--mx),var(--my);mask-image:var(--mh),var(--mx),var(--my);-webkit-mask-composite:source-over,source-in;mask-composite:add,intersect}
-  /* 絵と見出しを、札のすぐ下へ寄せる(2026-11-16 運営者の依頼「絵と見出しを上に」)。札の下の余白と見出しの上の余白を詰め、絵の上の溶かす幅を短くして、絵が高い位置から見えるようにする */
-  main .home-discovery{padding-bottom:0}
   main .home-hero{padding-top:6px}
   /* 見出しを少し下げ、絵を少し左へ寄せる(2026-11-16 運営者の依頼)。絵は幅の8%ぶん左へ出し、左の溶かす位置も同じだけずらして、画面の端に絵の境目が出ないようにする */
   html:not([lang=en]) .home-hero .copy{margin-top:44px}
@@ -182,7 +170,7 @@ html{scroll-padding-top:84px}
 
 /* 面(パネル): 一覧のカード・要点の枠・宿や旅の案内・入口のタイルなど、ひとまとまりの情報を載せる箱。
    枠・角の丸み・影・地色は、この1か所で決める(部品ごとに書かない)。中の余白だけを、部品の側で決める */
-:where(.card,.keyinfo,.stay,.aff,.rail-car,.pr-strip,.side-box,.more-picks,.planning-card,.quick a,.planning-links>a,.planning-links>.planning-nearby,.d-side .planning-section,
+:where(.card,.keyinfo,.stay,.aff,.rail-car,.pr-strip,.side-box,.more-picks,.planning-card,.planning-links>a,.planning-links>.planning-nearby,.d-side .planning-section,
   .finder,.form fieldset,.gcard,.fig,.checklist,.era,.hnav a,.schedule-hub,.ended-note,.experience-region,.quiz-type,.opoints>li,.ocards>li,.oways>*,.ofix,.faq details,.toc:not(.gnav)){border:1px solid var(--edge);border-radius:var(--radius);background:var(--card);box-shadow:var(--shadow)}
 
 /* 一覧のカード: 左に日付、右に題 → 時刻と場所 → 会場・料金・予約 → 種類。カード全体が詳細へのリンク */
@@ -213,47 +201,7 @@ html{scroll-padding-top:84px}
 strong{font-weight:500}
 main p strong:not(:has(+br)){background:linear-gradient(transparent 60%,var(--mark) 60%);padding:0 1px}
 main p strong:has(+br){font-family:var(--serif);letter-spacing:.08em}
-.home-discovery{padding:28px 0 16px}
 .discovery-title{margin:0 0 14px;font-family:var(--serif);font-size:var(--fs-l);color:var(--fg)}
-/* トップの入口は、縦書きの札(2026-11-16 運営者が案Aを選んだ。すぐ下の縦書きの見出しとつなげる)。
-   上の縁に朱の線、右に札の名前、左に小さな添え書き(朱)。4枚を横に並べる(320px でも4枚) */
-.home-discovery .quick{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:520px}
-.home-discovery .quick a{flex-direction:row-reverse;justify-content:center;align-items:flex-start;gap:8px;min-height:0;padding:18px 4px 16px;border-top:3px solid var(--ac);border-radius:4px}
-/* 書き出しは、どの札も上の縁から同じ高さ(2行の札の短い行が、真ん中に下がらないように。2026-11-16 運営者の依頼) */
-.home-discovery .quick :is(b,small){text-align:start}
-.home-discovery .quick b{writing-mode:vertical-rl;font-size:var(--fs-l);letter-spacing:.24em;white-space:nowrap}
-.home-discovery .quick b::after{content:none}
-.home-discovery .quick small{display:block;writing-mode:vertical-rl;font-family:var(--serif);font-size:var(--fs-2xs);letter-spacing:.14em;white-space:nowrap;color:var(--ac)}
-.home-discovery .quick .tcy{text-combine-upright:all}
-/* PC・タブレットは「種類で探す」を足した5枚。題と札の列を、下の縦書きの見出しの左の端(.copy の margin-left と同じ)から絵の右の端までに広げる(2026-11-16 運営者の依頼)。
-   スマホは4枚のまま(種類の札は出さない) */
-@media(min-width:641px){
-  html:not([lang=en]) .home-discovery{padding-left:clamp(24px,6vw,88px)}
-  .home-discovery .quick{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;max-width:none}
-}
-@media(max-width:640px){.home-discovery .quick a.pc-only{display:none}}
-/* 札を、注連縄に下げた形にする(2026-11-16 運営者が案Bを選び「よりリアルな絵に」)。
-   運営者が送った写真(社の前の、細い藁の縄に大きな紙垂を下げたもの)に寄せる。
-   札の列の上に、細い藁の縄(shimenawa.svg を横に繰り返す)を渡し、両端は結び目と、ほどけた藁の房(shimenawa-end(-r).svg)。
-   札は縄の手前に下げ、上の端を縄の中ほどに合わせる。札と札の間に大きな紙垂(shide.svg)を下げる。紙垂は縄に掛けた形で、
-   上の小さな耳と本体の間から縄が見える(絵の高さの約1割の所。縄の中心に合わせる)。紙垂は2枚目からの札の ::before なので、札と一緒に揺れる。
-   札の間は、紙垂の幅に合わせて広げる。札の上の朱の線はやめ、縄と紙垂で札らしさを出す */
-.home-discovery .quick{--rope:8px;--shide:30px;position:relative;isolation:isolate;padding-top:calc(var(--rope)*1.5 + 2px)}
-main .home-discovery .quick{gap:calc(var(--shide) + 6px)}
-/* 縄は、古びた藁(2026-11-16 運営者が見本Cを選んだ): 色あせた縄の目に、しみ(shimenawa-stain.svg)と、縁から飛び出す藁の毛(shimenawa-fuzz.svg)を重ねる。
-   毛が縄の外へ出るので、縄の枠は縄の太さの2倍にし、縄の目としみは真ん中の半分に描く */
-.home-discovery .quick::before{content:"";position:absolute;z-index:-1;top:calc(var(--rope)*.5 + 2px);left:calc(var(--rope)*-.4);right:calc(var(--rope)*-.4);height:calc(var(--rope)*2);pointer-events:none;
-  background:url(/shimenawa-fuzz.svg) 0 50%/auto 100% repeat-x,url(/shimenawa-stain.svg) 0 50%/auto 50% repeat-x,url(/shimenawa.svg) 0 50%/auto 50% repeat-x;filter:drop-shadow(0 2px 2px rgb(50 32 8/.3))}
-.home-discovery .quick::after{content:"";position:absolute;z-index:-1;top:2px;left:calc(var(--rope)*-2.6);right:calc(var(--rope)*-2.6);height:calc(var(--rope)*3);pointer-events:none;
-  background:url(/shimenawa-end.svg) left center/auto 100% no-repeat,url(/shimenawa-end-r.svg) right center/auto 100% no-repeat;filter:drop-shadow(0 2px 2px rgb(50 32 8/.25))}
-.home-discovery .quick a{position:relative;border-top:1px solid var(--edge)}
-main .home-discovery .quick a{padding-top:18px}
-.home-discovery .quick a+a::before{content:"";position:absolute;top:calc(var(--shide)*-.275 - 1px);left:calc((var(--shide) + 6px)/-2 - var(--shide)/2 - 1px);width:var(--shide);aspect-ratio:40/100;pointer-events:none;
-  background:url(/shide.svg) center/contain no-repeat;filter:drop-shadow(0 3px 2px rgb(40 30 10/.22))}
-@media(min-width:641px){.home-discovery .quick{--rope:10px;--shide:40px}}
-@media(max-width:560px){.home-discovery .quick{--rope:7px;--shide:22px}}
-@media(max-width:360px){.home-discovery .quick{--shide:18px}}
-@media(prefers-color-scheme:dark){.home-discovery .quick::before,.home-discovery .quick::after{filter:brightness(.8) saturate(.9)}.home-discovery .quick a+a::before{filter:brightness(.86) drop-shadow(0 3px 2px rgb(0 0 0/.5))}}
 /* 札(.tag): 種類・県・「定期公演」などの小さな丸い印。カードの下と、見出しの下に置く(開催までの日数 .until と同じ大きさ) */
 .tag{display:inline-block;margin:6px 6px 0 0;padding:3px 12px;border:1px solid var(--line);border-radius:var(--pill);font-size:var(--fs-xs);color:var(--ac2);text-decoration:none;position:relative;z-index:1;transition:color var(--t-s) var(--ease),border-color var(--t-s) var(--ease)}
 a.tag:hover{color:var(--ac);border-color:var(--ac)}
@@ -380,12 +328,6 @@ a.tag:hover{color:var(--ac);border-color:var(--ac)}
   .nearby-actions{align-items:stretch}.nearby-actions>.vc-ad:not([hidden]){display:block}.nearby-actions>.nearby-more{align-self:flex-start}
   #nearby-experiences .planning-card{padding:16px 18px}.experience-region>summary{padding:12px 16px}.experience-region>.experience-areas{padding:2px 14px 16px}}
 /* 好み診断と、小さな離脱意向の案内。ページや戻る操作をロックしない。 */
-.quiz-offer[hidden]{display:none}
-body.quiz-offer-visible{padding-bottom:var(--quiz-offer-space,0px)}
-.quiz-offer{box-sizing:border-box;position:fixed;inset:auto 20px 20px auto;margin:0;z-index:100;width:min(340px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:12px 16px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 8px 24px #0003}
-.quiz-offer #quiz-offer-title{font-family:var(--serif);font-size:var(--fs-m);margin:4px 0}
-.quiz-offer #quiz-offer-desc{font-size:var(--fs-s);margin:4px 0 8px}
-.quiz-close{display:block;margin-left:auto;min-height:44px}
 #quiz{max-width:40em;margin:28px 0}
 #quiz fieldset{border:0;padding:0;margin:0;min-width:0}
 #quiz legend{font-family:var(--serif);font-size:var(--fs-l);margin-bottom:16px}
@@ -414,7 +356,6 @@ body.quiz-offer-visible{padding-bottom:var(--quiz-offer-space,0px)}
 .quiz-event>a{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;color:var(--fg);text-decoration:none}
 .quiz-event>a b{font-family:var(--serif);font-weight:500;color:var(--ac)}.quiz-event>a:hover span{color:var(--ac);text-decoration:underline}
 .quiz-event p{margin:2px 0 0}
-@media(max-width:560px){.quiz-offer{right:16px;bottom:16px}}
 /* 好み診断の結果(2026-11-09 改訂) */
 .quiz-unknown{border-style:dashed;color:var(--mut)}
 .quiz-type .meta{margin:8px 0 0}
@@ -439,14 +380,6 @@ body.quiz-offer-visible{padding-bottom:var(--quiz-offer-space,0px)}
 .quiz-about h3{font-size:var(--fs-l);margin:24px 0 8px}
 @media(max-width:560px){.quiz-program.quiz-best{padding:4px 14px 12px}.quiz-best h4{font-size:var(--fs-xl)}}
 
-/* 今週末・今月への入口(トップ) */
-.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:4px 0 8px}
-.quick a{display:flex;flex-direction:column;gap:2px;padding:14px 18px;min-height:56px;text-decoration:none;color:var(--fg);transition:border-color var(--t-s) var(--ease)}
-.quick a:hover{border-color:var(--ac)}
-.quick b{font-family:var(--serif);font-weight:500;font-size:var(--fs-m)}.quick b::after{content:" ›";color:var(--ac)}
-.quick small{color:var(--mut);font-size:var(--fs-s)}
-@media(max-width:560px){.quick{grid-template-columns:repeat(2,1fr)}.quick a{padding:12px 4px;min-height:52px;justify-content:center;align-items:center;text-align:center}.quick b{font-size:var(--fs-xs);letter-spacing:0;white-space:nowrap}.quick small{display:none}}
-@media(max-width:560px){.home-discovery .quick{gap:8px}.home-discovery .quick a{padding:16px 2px 14px;gap:6px}.home-discovery .quick b{font-size:var(--fs-m);letter-spacing:.2em}}
 .adph{min-height:80px;display:grid;place-items:center;margin:28px 0;font-size:var(--fs-2xs);color:var(--mut);letter-spacing:.15em;border-top:1px dotted var(--line);border-bottom:1px dotted var(--line)}
 .adwrap{margin:28px 0;min-height:0}
 /* 広告であることを明示する(ステルスマーケティング規制への対応)。広告の枠の上に「広告」と出す */
@@ -575,8 +508,6 @@ body.quiz-offer-visible{padding-bottom:var(--quiz-offer-space,0px)}
 .self-pair-b img{display:block;width:100%;height:auto}
 @media(hover:hover){.self-pair-b:hover{box-shadow:0 0 0 2px var(--ac2)}}
 .self-pair-b:focus-visible{outline:2px solid var(--ac2);outline-offset:2px}
-/* トップの一覧の途中の帯(同日の依頼。今週末・今月と同じ横長)。置き場所はブラウザが決める(home.js) */
-.home-pr .pr-strip.inlist{margin:0 0 12px}
 /* 日付・会場・キーワードから探す: 結果は1件ずつカード(日付・公演名・会場。2026-11-15 運営者の依頼)。帯はカードのあいだにはさむ */
 .fcards{list-style:none;margin:0;padding:4px 0 16px;display:grid;gap:12px}
 .fcards>.pr-li{display:block}.fcards>.pr-li .pr-strip{margin:0}
@@ -852,7 +783,7 @@ footer p{margin:0}footer .flinks{display:flex;flex-wrap:wrap;justify-content:cen
 .toc{margin:20px 0 8px;padding:8px 18px}
 .toc ol{margin:0;padding-left:1.3em}.toc li,.prose .toc li{margin:0}.toc a{display:inline-flex;align-items:center;min-height:var(--tap)}
 .prose li strong{font-weight:500}.prose ul.sources{font-size:var(--fs-s)}
-/* トップの「これからの神楽」: 地方のボタン、月の見出し、この先の月 */
+/* 検索の期間ボタンと一覧の月見出し */
 [hidden]{display:none!important}
 .regions{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 10px}
 .regions button[aria-pressed=true],.regions button[aria-pressed=true]:hover{background:var(--fg);border-color:var(--fg);color:var(--bg)}
@@ -860,8 +791,6 @@ footer p{margin:0}footer .flinks{display:flex;flex-wrap:wrap;justify-content:cen
 .mhead:after{content:"";flex:1;border-top:1px solid var(--line)}
 h2+.mhead{margin-top:4px}
 .more{margin:24px 0 0}
-.regions.prefs{margin-top:0}.regions.prefs button{padding:6px 14px;font-size:var(--fs-xs)}
-.later .tag span{color:var(--mut);font-size:var(--fs-xs);margin-left:2px}
 /* ガイド: 章(番号つき)と、項目ごとのカード(広い画面では2列)。出典は文末の小さな番号で、最後にまとめる */
 .gsec{display:flex;align-items:baseline;gap:12px;margin:56px 0 14px!important;padding-top:20px;border-top:1px solid var(--line);font-family:var(--serif);font-weight:500;font-size:var(--fs-l)!important;scroll-margin-top:16px}
 .gsec .no{color:var(--ac);font-family:var(--sans);font-size:var(--fs-xs);letter-spacing:.18em}
@@ -967,7 +896,7 @@ ol.sources .back{text-decoration:none;color:var(--mut);margin-left:4px}
 /* 改行の位置: 行頭に「ゃ」「ー」などを置かない(strict)。最後の行に1〜2字だけ残さない(pretty)。
    見出し・公演の名前・ボタン・短いラベルは、Chrome・Edge では文節の境目で折り返す(auto-phrase) */
 body{line-break:strict;text-wrap:pretty}
-:is(h1,h2,h3,h4,button,label,summary,th,dt,.btn,.tag,.chip,.tagline,.hero p,.quick b,.planning-links b,.info .vn,.info .when,.info .sched-main,.monthlist a,.venuelist b,.vjump,.vitems a,.crumbs,.pr-strip-h){word-break:auto-phrase}
+:is(h1,h2,h3,h4,button,label,summary,th,dt,.btn,.tag,.chip,.tagline,.hero p,.planning-links b,.info .vn,.info .when,.info .sched-main,.monthlist a,.venuelist b,.vjump,.vitems a,.crumbs,.pr-strip-h){word-break:auto-phrase}
 :is(h1,h2,h3,h4,summary,.tagline,.hero p,.pr-strip-h){text-wrap:balance}
 /* 出典の名前(「〇〇観光協会」など)は、語の途中で切らず、ひとかたまりで次の行へ送る */
 /* 和文と数字・英字の間に、少しだけ空きを入れる(「2026年10月」「JR線」など)。幅の決まった日付の欄では入れない。
@@ -1206,7 +1135,6 @@ main>p:not([class]){margin:20px 0;max-width:42em}
 .pick.has-img a span{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
 .pick.has-img a:hover span{color:var(--ac);text-decoration-color:var(--ac)}
 .pick.has-img small{margin-left:82px}
-.quiz-offer.quiz-offer-inline{position:static;inset:auto;grid-column:1/-1;width:min(340px,100%);margin:16px 0;box-shadow:none}
 /* 診断の任意条件。ネイティブ入力と明示的な「次へ」でキーボード・タッチを共通化。 */
 #quiz-region,.quiz-date-label input{display:block;width:100%;max-width:32rem;min-height:48px;box-sizing:border-box;font:inherit;padding:10px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:var(--radius-s)}
 .quiz-date-label:not([hidden]),.quiz-select-label{display:block;margin:12px 0}

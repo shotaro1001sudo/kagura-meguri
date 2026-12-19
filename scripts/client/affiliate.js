@@ -3,6 +3,8 @@
 // 宿の枠の置き場所(MEAS-20261117-2、2026-11-20): 開催ページの宿の枠(aside.stay)は event_stay、種類・県・定期公演のページの宿の枠(aside.aff)は travel_block。
 // 枠に付けた data-aff-box で決め、表示とクリックを同じ名前で数える(なければ、これまでどおり stay_banner・side_rail)
 window.kaguraAffBox = (el) => { const b = el?.closest?.("[data-aff-box]")?.getAttribute("data-aff-box"); return b === "event_stay" || b === "travel_block" ? b : ""; };
+// 表示・クリックを同じ単位で区別する。地名や検索語・検索日は送らない。
+window.kaguraTripFormat = (link) => link?.closest?.(".trip-option") ? { affiliate_format: "area_search" } : {};
 document.addEventListener("click", (event) => {
   const target = event.target;
   let link = target instanceof Element ? target.closest("a[data-goatcounter-click]") : null;
@@ -32,6 +34,7 @@ document.addEventListener("click", (event) => {
   if (!match || typeof window.gtag !== "function") return;
 
   window.gtag("event", "affiliate_click", {
+    ...window.kaguraTripFormat(link),
     affiliate_partner: match[2] === "hotel" ? "rakuten" : match[2],
     affiliate_placement: (match[1] !== "rail" && window.kaguraAffBox(link)) || (match[1] === "stay" ? "event_stay" : match[1] === "banner" ? "stay_banner" : match[1] === "rail" ? "side_rail" : "travel_block"),
     affiliate_content_id: match[3],
@@ -43,7 +46,7 @@ document.addEventListener("click", (event) => {
 // 未表示・同意前の広告を表示数に混ぜない。古いブラウザで推測の表示数を送らない。
 (() => {
   if(typeof IntersectionObserver!=='function'||typeof document.querySelectorAll!=='function')return;
-  const sent=new Set();
+  const sent=new WeakSet();
   const observer=new IntersectionObserver(entries=>{
     if(window.kaguraCheckAnalyticsConsent && !window.kaguraCheckAnalyticsConsent())return;
     if(window.kaguraGa4Allowed!==true||typeof window.gtag!=='function'||document.visibilityState!=='visible')return;
@@ -60,7 +63,7 @@ document.addEventListener("click", (event) => {
       // 宿の枠の中の、バナー以外の広告リンク(会場近くの宿の写真カード stay-hotel/、本・グッズ aff-amazon/)。クリックと同じ置き場所で、表示も数える(MEAS-20261117-2)
       const sm=/^(stay|aff)-(rakuten|jalan|amazon|hotel)\/(.+)$/.exec(link.getAttribute('data-goatcounter-click')||''),box=window.kaguraAffBox(link);
       if(sm&&box) {
-        window.gtag('event','affiliate_view',{affiliate_partner:sm[2]==='hotel'?'rakuten':sm[2],affiliate_placement:box,affiliate_content_id:sm[3],affiliate_page_path:window.location.pathname});
+        window.gtag('event','affiliate_view',{...window.kaguraTripFormat(link),affiliate_partner:sm[2]==='hotel'?'rakuten':sm[2],affiliate_placement:box,affiliate_content_id:sm[3],affiliate_page_path:window.location.pathname});
         sent.add(link);observer.unobserve(link);continue;
       }
       const category=link.getAttribute('data-affiliate-category'),partner=link.getAttribute('data-affiliate-partner'),placement=link.getAttribute('data-affiliate-placement'),id=link.getAttribute('data-affiliate-id');
@@ -69,7 +72,8 @@ document.addEventListener("click", (event) => {
       sent.add(link);observer.unobserve(link);
     }
   },{threshold:0.5});
-  function observe(){for(const link of document.querySelectorAll('a[data-affiliate-category],a[data-banner-partner],[data-vc-ad][data-affiliate-category],[data-vc-ad][data-banner-partner],[data-aff-box] a[data-goatcounter-click][rel~="sponsored"]'))if(!sent.has(link)){observer.unobserve(link);observer.observe(link);}}
+  function observe(){for(const link of document.querySelectorAll('a[data-affiliate-category],a[data-banner-partner],[data-vc-ad][data-affiliate-category],[data-vc-ad][data-banner-partner],[data-aff-box] [data-vc-ad="stay"],[data-aff-box] a[data-goatcounter-click][rel~="sponsored"]'))if(!sent.has(link)){observer.unobserve(link);observer.observe(link);}}
+  window.addEventListener('kagura:results-ready',observe);
   window.addEventListener('kagura:analytics-ready',observe);
   window.addEventListener('kagura:ads-ready',observe);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')observe();});

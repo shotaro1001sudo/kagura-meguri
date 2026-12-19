@@ -96,7 +96,7 @@ export function visitorPlanningTests({ok,section,OUT,build}) {
     ok(av.length===0&&nearbyCard.find('[data-affiliate-partner="vc-asoview"]').length===0&&nearbyCard.find('.pr-foot').length===1,'周辺体験のカード: アソビュー!のバナーは出さない(じゃらんと楽天の2つ。「PR」は枠に1つ)');
     ok(!planningLinks(context,today,{sid:'3784232',pid:'892732911',allowed:false}).includes('data-vc-ad'),'周辺体験のカード: バリューコマースを出せない構成では、じゃらん・アソビューのバナーも出さない'); }
   const home=cheerio.load(readFileSync(join(OUT,'index.html'),'utf8')),guide=cheerio.load(readFileSync(join(OUT,'guide.html'),'utf8'));
-  ok(home('.planning-links a').length===3&&home('.home-discovery').next().hasClass('home-hero'),'公演探しを保持し、3つの観覧準備入口を用意');
+  ok(home('.planning-links a').length===3&&home('.home-hero').next().hasClass('cover-search'),'公演探しを保持し、3つの観覧準備入口を用意');
   const fullEvent=cheerio.load(readFileSync(join(OUT,'events/t-full.html'),'utf8')),weekly=cheerio.load(readFileSync(join(OUT,'regular/r-weekly.html'),'utf8'));
   ok([fullEvent,weekly].every(p=>p('.planning-links.solo>a').length===0&&p('.planning-links.solo').children().length===1)&&home('.planning-links.solo').length===0,'開催・定期公演のページは持ち物・行き帰りのカードを置かず周辺体験だけ。トップは3つのまま(2026-10-30 運営者の判断)');
   ok([fullEvent,weekly].every(p=>p('.d-side .planning-links>#nearby-experiences').length===1&&p('.d-rest .planning-links').length===0&&p('#nearby-experiences').length===1&&p('.planning-links>a[href="#nearby-experiences"]').length===0&&!p.html().includes('公演の前後も楽しむ')),'開催・定期公演のページでは、周辺体験の欄をカードに集約し、別の欄を作らない');
@@ -158,10 +158,13 @@ export function visitorPlanningTests({ok,section,OUT,build}) {
         const strip=event('.d-side > aside.pr-strip'),first=strip.find('.pr-strip-one').children().first();
         ok(strip.length===1&&strip.is(':last-child')&&strip.children('h2').text()==='旅の手配'&&first.is('a.strip-banner[data-affiliate-category=rental][data-affiliate-placement=event_rental]')&&first.attr('href')===rental.url&&first.is('.strip-text')&&first.find('img').length===0&&first.text().includes('レンタカーを探す')&&(first.attr('rel')||'').split(' ').includes('sponsored')&&first.attr('target')==='_blank'&&strip.find('.pr-strip-one').children().length===1&&strip.find('.pr').length===1&&strip.children().last().is('.pr.pr-foot')&&past('.pr-strip').length===0,'「旅の手配」は、宿・体験の下に1つ。中のPRは1個だけで、レンタカーの広告(画像のない広告は文字の箱)。「PR」は1つ。終了した開催には出さない');
         // 本番の設定: レンタカー・カーシェアは、発行した href と画像のまま、画像のバナーで帯に入る
+        const rentalCards=cheerio.load(rentalStripItems(supplied,context,rentalDay,'event_rental',{card:true}).join(''));
+        const cards=rentalCards('a.strip-card').toArray().map(x=>rentalCards(x));
+        ok(cards.length===2&&cards.every(a=>a.text().trim()&&a.attr('aria-label')===a.text()+'(広告)'&&a.find('img').attr('alt')===''),'旅の手配は表示名の重複を避け、広告を明示して同じ言葉で読み上げる');
         const prod=cheerio.load(`<div>${rentalStripItems(supplied,context,rentalDay,'event_rental').join('')}</div>`),items=prod('a.strip-banner').toArray().map(x=>prod(x));
         ok(items.length===2&&items[0].attr('href')===RENTAL_BANNER.url&&items[0].find('img').attr('src')===RENTAL_BANNER.imageUrl&&items[1].attr('href')===CARSHARE_BANNER.url&&items[1].find('img').attr('src')===CARSHARE_BANNER.imageUrl&&items.every(x=>!x.is('.strip-text')&&(x.attr('rel')||'').split(' ').includes('sponsored')&&x.attr('target')==='_blank'&&!!x.find('img').attr('alt')&&x.find('img').attr('loading')==='lazy'&&x.find('img').attr('width')==='300'&&x.find('img').attr('height')===(x.attr('data-affiliate-partner')==='rakuten-rental'?'300':'250')&&x.attr('data-affiliate-category')==='rental'&&x.attr('data-affiliate-placement')==='event_rental'),'帯の先頭に入るレンタカー・カーシェアは、発行済みのバナー(href と画像はそのまま。計測は今までどおり event_rental)'); }
       ok(past('.planning-ads,.planning-links,#nearby-experiences').length===0&&other(':is(a[data-affiliate-category=supplies],a[data-affiliate-category=experiences]:not(.nearby-banner),a[data-affiliate-category=rental])').length===0,'終了済み・地域不一致の公演に広告を出さない(本・ふるさと納税の紹介は別の仕組み)');
-      ok(event('.d-side .stay .stay-banner').length===2&&event('[data-official-link]').length===1,'宿のバナー2件と公式情報ボタンを維持');
+      ok(event('.d-side .stay .trip-option').length===2&&event('[data-official-link]').length===1,'宿の検索先2件と公式情報ボタンを維持');
       ok(event('main').html().indexOf('data-official-link')<event('main').html().indexOf('planning-ads'),'公式予約情報を広告より先に表示');
     }
     const issuedOutput=join(temp,'issued');

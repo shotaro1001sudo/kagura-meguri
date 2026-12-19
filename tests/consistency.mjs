@@ -2,7 +2,7 @@
 //  - 日付のある開催の一覧の見出しは「開催予定」
 //  - 開催ページ・定期公演ページの並び: 地図・経路 → 出典 → 宿の案内 → あわせて観たい神楽 → 広告
 //  - 件数の要約(「開催予定 3件 ・ 定期公演 1件」。0件は出さない)
-//  - 見出しの階層(トップの月の見出しの下の開催名は h4)
+//  - 見出しの階層(トップと月別の開催名は h3)
 //  - 押しやすさ・折り返し(フッター・同意のチェックボックス)、使われなくなった CSS がない
 //  - 面・チップ・角の丸みの基準、文の折り返し、パンくず、くり返さない注意書き、月の区切り(2026-11-12 の全体の整理)
 import { readFileSync } from "node:fs";
@@ -40,7 +40,7 @@ export function consistencyTests({ ok, section, OUT, build }) {
   ok(r.map != null && r.map < r.source && (r.stay == null || (r.map < r.stay && r.stay < r.source)) && r.related != null && r.source < r.related, "定期公演ページも、要点のあとに宿の案内、「あわせて観たい神楽」が最後にある", JSON.stringify(r));
 
   section("そろい方: 見出しの階層・押しやすさ・古い CSS");
-  ok(home(".mgroup .card h4").length > 0 && home(".mgroup .card h3").length === 0 && page("month/2026-11.html")(".card h3").length > 0, "トップの月の見出し(h3)の下の開催名は h4。ほかのページの一覧は h3 のまま");
+  ok(home("#list .card h3").length > 0 && !home("#list h4,.mgroup").length && page("month/2026-11.html")(".card h3").length > 0, "トップと月別は同じ階層で公演名を出す");
   const css = home("style").first().html();
   ok(/footer a\{[^}]*white-space:nowrap/.test(css) && /footer a\{[^}]*display:inline-block/.test(css), "フッターのリンクは、語の途中で折り返さない");
   ok(/\.consent input\{[^}]*width:20px;height:20px/.test(css), "同意のチェックボックスは、押しやすい大きさ(20px)");
@@ -55,7 +55,7 @@ export function consistencyTests({ ok, section, OUT, build }) {
   const tokens = (src.match(/:root\{(--radius:[^}]*)\}/) ?? [])[1] ?? "";
   ok(["--radius:14px", "--radius-s:10px", "--pill:999px", "--edge:", "--shadow:", "--tap:44px"].every((t) => tokens.includes(t)) && (src.match(/--radius:/g) ?? []).length === 1, "形の基準(角の丸み・面の枠と影・押せる高さ)は、style.css の先頭の1か所で決める", tokens);
   const panel = (src.match(/:where\(([^{]*)\)\{border:1px solid var\(--edge\);border-radius:var\(--radius\);background:var\(--card\);box-shadow:var\(--shadow\)\}/) ?? [])[1] ?? "";
-  ok([".card", ".keyinfo", ".stay", ".aff", ".quick a", ".finder", ".form fieldset", ".gcard", ".fig", ".era", ".faq details"].every((s) => list(panel).includes(s)), "面(カード・要点の枠・宿の案内・検索の枠・フォーム・ガイドのカードなど)の枠・角・影・地色は、1つの決まりにまとめる", panel);
+  ok([".card", ".keyinfo", ".stay", ".aff", ".finder", ".form fieldset", ".gcard", ".fig", ".era", ".faq details"].every((s) => list(panel).includes(s)), "面(カード・要点の枠・宿の案内・検索の枠・フォーム・ガイドのカードなど)の枠・角・影・地色は、1つの決まりにまとめる", panel);
   const radii = [...src.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/(?<![-\w])border-radius:([^;}]+)/g)].map((m) => m[1].trim());
   const odd = [...new Set(radii.filter((v) => !/^(var\(--(radius|radius-s|radius-img|pill)\)|50%|0|2px|4px)$/.test(v)))];
   ok(odd.length === 0, "角の丸みは基準の値(面・小さな角・丸・広告や商品の画像)を使う(小さな印の 2px・4px だけ別)", odd.join(" / "));
@@ -98,7 +98,7 @@ export function consistencyTests({ ok, section, OUT, build }) {
     const ah2 = a("main h2").map((_, h) => a(h).text()).get();
     ok(ah2.join("|") === "このサイトについて|掲載情報について|収益について" && (a("main").text().match(/出典の名前と確認した日/g) ?? []).length === 1, "運営者情報: 出典・更新・訂正の説明は「掲載情報について」の1か所にまとめる", ah2.join("|"));
     ok(a("table.info a.textlink[href='/contact.html']").length === 1 && /\.toc:not\(\.gnav\)/.test(src) && /\.toc a\{[^}]*min-height:var\(--tap\)/.test(src), "連絡先のリンクと、英語ガイドの目次のリンクも、押せる範囲を 44px に(目次はほかの面と同じ枠)");
-    ok(read("scripts/build.mjs").replace(/\r\n/g, "\n").includes('${glossHtml(e, { esc })}</div>\n${noteBlock(e)}\n') && !/<div class="d-rest">\n\$\{noteBlock\(e\)\}/.test(read("scripts/build.mjs").replace(/\r\n/g, "\n")), "開催ページ: 「この開催のポイント」は、要点の枠のすぐあと(スマホで、宿や旅の案内の列より先)に出す");
+    ok(read("scripts/build.mjs").replace(/\r\n/g, "\n").includes('${performanceInfo(x, status)}\n${regular ? bookingFlowHtml(x) : noteBlock(x)}\n') && !/<div class="d-rest">\n\$\{noteBlock\(x\)\}/.test(read("scripts/build.mjs").replace(/\r\n/g, "\n")), "開催ページ: 「この開催のポイント」は、公演情報のすぐあと(スマホで、宿や旅の案内の列より先)に出す");
     const o = page("organizers.html");
     const sendLead = o("main h2").filter((_, h) => o(h).text() === "送り方").next("p").text();
     ok(sendLead.length > 0 && !sendLead.includes("SNS") && o(".oway").first().find("details.tech li").length === 4 && o(".oway").first().text().includes("SNSの自動巡回は行っていません"), "主催者の方へ: 「送り方」は3つの方法を先に見せ、SNS の投稿の決まりは1件ずつの送り方の中にまとめる", sendLead);

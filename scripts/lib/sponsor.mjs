@@ -26,12 +26,13 @@ import { approx } from "./media-stats.mjs";
 export const SPONSOR_CSS = `<style>
 .prose.sp-page{max-width:none}
 .sp-page>p,.sp-page>ul.rules{max-width:40em}
-.prose .sp-open{margin:4px 0 0;max-width:none;font-family:var(--serif);font-size:clamp(1.3rem,3.6vw,1.75rem);line-height:1.75;letter-spacing:.06em;text-wrap:balance;word-break:auto-phrase}
+.prose .sp-open{margin:4px 0 0;max-width:none;font-family:var(--serif);font-size:clamp(1.04rem,4.6vw,1.65rem);line-height:1.75;letter-spacing:.06em;text-wrap:balance;word-break:auto-phrase}
 .prose .sp-open+p{margin-top:18px;line-height:2.05}
 .prose .sp-cta{margin:22px 0 0;max-width:none}
 .prose.sp-page h2{margin:64px 0 6px;font-size:var(--fs-xl)}
 .prose .sp-sub{margin:0 0 18px;color:var(--mut)}
 .sp-menu-box{padding:6px 26px 20px;border:1px solid var(--edge);border-radius:var(--radius);background:var(--card);box-shadow:var(--shadow)}
+.prose .sp-menu .plan-link{display:inline-flex;align-items:center;gap:16px;min-height:44px;color:var(--ac);font-size:.94rem;margin-top:6px}
 .prose .sp-menu{list-style:none;margin:0;padding:0}
 .prose .sp-menu>li{margin:0;padding:20px 0 18px;border-bottom:1px solid var(--line)}
 .sp-row{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:flex-end;gap:2px 12px}
@@ -104,6 +105,8 @@ export const SAMPLE_SPONSOR = {
 
 /** お問い合わせフォームの「ご用件」の選択肢の名前(tests/sponsor.mjs が、実物のフォームと照らす) */
 export const SPONSOR_TOPIC = "広告・取材などのご相談";
+export const SPONSOR_PLANS = Object.freeze({ monthly: "協賛枠", article: "記事広告", annual: "年間協賛" });
+const contactLink = (plan = "ask") => `/contact.html?plan=${plan}#contact-form`;
 
 const jpMonth = (d) => d.replace(/^(\d{4})-0?(\d+)-\d+$/, "$1年$2月");
 
@@ -122,30 +125,31 @@ export function sponsorHtml({ esc, siteName, pref, kagura, ev, reg, prices = {},
   // 数字で見る: アクセスは「1か月間」と「総アクセス数」だけ(2026-11-14 運営者の依頼。検索の表示回数・検索からの訪問と、出典の注記は出さない)
   const a = stats?.analytics, t = stats?.total;
   const tile = (label, value, unit, note = "") => `<li><span class="k">${label}</span><span class="v">${value}<small>${unit}</small></span>${note ? `<span class="n">${note}</span>` : ""}</li>`;
-  const line = (name, priceHtml, desc, who, extra = "") => `<li>
-<div class="sp-row"><h3>${name}</h3><span class="sp-dots" aria-hidden="true"></span><p class="price">${priceHtml}</p></div>
+  const line = (plan, priceHtml, desc, who, extra = "") => `<li>
+<div class="sp-row"><h3>${SPONSOR_PLANS[plan]}</h3><span class="sp-dots" aria-hidden="true"></span><p class="price">${priceHtml}</p></div>
 <p class="sp-desc">${desc}</p>${extra}
 <p class="sp-for">${who}</p>
+<a class="plan-link" href="${contactLink(plan)}">${SPONSOR_PLANS[plan]}について相談する <span aria-hidden="true">→</span></a>
 </li>`;
   const egs = [pref, kagura, ev, reg].filter(Boolean);
   // 神楽団・保存会・主催者の方の料金(同じメニューを、決めた割合で。3つとも料金が決まっているときだけ出す)
   const rate = prices.organizerRate, org = (n) => yen(Math.round(n * rate));
   const orgOff = ok(rate) && rate < 1 && ok(prices.monthly) && ok(prices.article) && ok(prices.annual);
   const orgLabel = rate === 0.5 ? "半額" : `${Math.round((1 - rate) * 10)}割引き`;
-  const cta = (ghost = "") => `<p class="sp-cta octa"><a class="btn" href="/contact.html">協賛・広告について相談する</a>${ghost}</p>`;
+  const cta = (ghost = "") => `<p class="sp-cta octa"><a class="btn" href="${contactLink()}">協賛・広告について相談する</a>${ghost}</p>`;
 
   return `
-<p class="sp-open">載せ方に、決まった型はありません。</p>
-<p>${esc(siteName)}は、全国の神楽の開催日・会場・定期公演をまとめた、<strong>神楽に特化したサイト</strong>です。神楽を観に出かける方へ、会場の近くの宿やお店、地域の見どころを届けませんか。下のメニューは目安です。<strong>内容も、期間も、ご予算も、ご相談しながら決められます。</strong></p>
+<p class="sp-open">公演の前に、立ち寄れる店。<br>夜神楽のあとに、泊まれる宿。</p>
+<p>神楽に特化した公演案内サイト「${esc(siteName)}」で、観に行く方に会場近くのお店や宿、地域の見どころを紹介できます。下のメニューは目安です。掲載する地域や期間、ご予算はご相談しながら決められます。</p>
 ${cta(`<a class="btn ghost" href="#menu">メニューと料金の目安を見る</a>`)}
 
 <h2 id="menu">メニューと料金の目安</h2>
 <p class="sp-sub">組み合わせも、時期を区切ることもできます。</p>
 <div class="sp-menu-box">
 <ul class="sp-menu">
-${line("協賛枠", price(prices.monthly, "月額"), "選んだ地域の神楽のページに、見出しとひとこと、リンクを載せます。ひと月から。秋祭りの時期だけでも載せられます。", "宿・お店・道の駅・施設の方に", prices.trial && ok(prices.monthly) ? `<p class="sp-try">はじめての方は、ひと月、無料でお試しいただけます。</p>` : "")}
-${line("記事広告", price(prices.article, "1本"), `神楽と合わせて楽しめる過ごし方として、編集部がお話をうかがい、取材して書きます。写真や地図も載せられます(<a href="/pr/sample.html">記事の見本</a>)。`, "じっくり伝えたい方に")}
-${line("年間協賛", price(prices.annual, "年額"), "一年を通した協賛枠に、記事広告を二本。季節に合わせた内容の差し替えや、催しのお知らせも、その都度ご相談いただけます。ご請求は、年に一度です。", "観光協会・自治体・温泉地の方に")}
+${line("monthly", price(prices.monthly, "月額"), "選んだ地域の神楽のページに、見出しとひとこと、リンクを載せます。ひと月から。秋祭りの時期だけでも載せられます。", "宿・お店・道の駅・施設の方に", prices.trial && ok(prices.monthly) ? `<p class="sp-try">はじめての方は、ひと月、無料でお試しいただけます。</p>` : "")}
+${line("article", price(prices.article, "1本"), `神楽と合わせて楽しめる過ごし方として、編集部がお話をうかがい、取材して書きます。写真や地図も載せられます(<a href="/pr/sample.html">記事の見本</a>)。`, "じっくり伝えたい方に")}
+${line("annual", price(prices.annual, "年額"), "一年を通した協賛枠に、記事広告を二本。季節に合わせた内容の差し替えや、催しのお知らせも、その都度ご相談いただけます。ご請求は、年に一度です。", "観光協会・自治体・温泉地の方に")}
 </ul>
 <p class="sp-any">ここにない形も、どうぞご相談ください。</p>
 <p class="sp-terms">金額・期間・内容は、ご事情に合わせて調整します。お見積書・ご請求書・領収書をお出しします。お支払いは後払いです。掲載を始めたあとにご請求書をお送りしますので、翌月の末までに、銀行振込でお願いします。時期や分け方も、ご相談ください。</p>
@@ -193,7 +197,7 @@ ${a || t ? "</ul>" : ""}
 
 <h2>掲載までの流れ</h2>
 <ol class="steps sp-steps">
-<li><b>ご相談</b><span><a href="/contact.html">お問い合わせ</a>の「ご用件」で「${SPONSOR_TOPIC}」を選び、ご希望をお聞かせください。ひとことだけでも、かまいません。</span></li>
+<li><b>ご相談</b><span><a href="${contactLink()}">お問い合わせ</a>の「ご用件」で「${SPONSOR_TOPIC}」を選び、ご希望をお聞かせください。ひとことだけでも、かまいません。</span></li>
 <li><b>ご提案</b><span>載せ方・期間・お見積もりをお送りします。ここまでは無料です。合わなければ、遠慮なくお断りください。</span></li>
 <li><b>掲載</b><span>載せる内容をご確認いただいてから、公開します。お支払いは、掲載を始めたあとです。</span></li>
 </ol>
@@ -235,6 +239,6 @@ ${A.sections.map(([h, t]) => `<h2>${esc(h)}</h2><p>${esc(t)}</p>`).join("\n")}
 <li>記事には「PR記事」と表示し、提供者の名前を載せます。外へのリンクには、検索エンジンに広告であると伝える印(sponsored)を付けます。</li>
 <li>協賛の有無で、開催情報の掲載や並び順は変わりません。</li>
 </ul>
-<p class="cta-end"><a class="btn" href="/contact.html">記事広告について問い合わせる</a><a class="btn ghost" href="/sponsor.html">広告・協賛のご案内へ戻る</a></p>
+<p class="cta-end"><a class="btn" href="${contactLink("article")}">記事広告について問い合わせる</a><a class="btn ghost" href="/sponsor.html">広告・協賛のご案内へ戻る</a></p>
 </section>`;
 }

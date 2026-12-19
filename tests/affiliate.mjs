@@ -26,10 +26,10 @@ export function affiliateTests({ ok, section, OUT, build }) {
     ok(html.includes("affiliate_click"), "全ページ共通レイアウトにトラッカーが出る");
     ok($('script[src*="gtag/js"]').length === 0, "明示的な同意前にGA4外部タグを読み込まない");
     ok($('script[data-ga4-id="G-TEST123456"][data-require-statistics-consent]').length === 1, "同意ゲートを持つGA4初期化スクリプトを出力");
-    ok($('.d-side .stay a.stay-banner[rel*="sponsored"]').length === 1 && $(".d-side .staylinks").length === 0, "開催ページの宿は、公式バナー(画像)で案内する(文字だけのボタンは出さない)");
-    ok($('.d-side .stay .stay-banner[data-goatcounter-click^="banner-"]').length === $(".d-side .stay .stay-banner").length, "GoatCounter属性を維持(バナーの配置として数える)");
+    ok($('.d-side .stay .trip-option > a[rel*="sponsored"]').length === 1 && $(".d-side .staylinks, .d-side .stay-banner").length === 0, "各社1件。地域別の検索があるときに一般のバナーを重ねない");
+    ok($('.d-side .stay .trip-option [data-goatcounter-click^="stay-"]').length === 2, "開催ページの宿の検索は予約先ごとに計測する");
     const regular = cheerio.load(readFileSync("dist-test-ga4-affiliate/regular/r-nightly.html", "utf8"));
-    ok(regular('.d-side .aff a.stay-banner[data-goatcounter-click="banner-rakuten/r-nightly"]').length === 1 && regular('.d-side .staylinks').length === 0, "定期公演の宿も、公式バナー(画像)で案内する");
+    ok(regular('.d-side .aff .trip-option > a[data-goatcounter-click="aff-rakuten/r-nightly"]').length === 1 && regular('.d-side .staylinks,.d-side .stay-banner').length === 0, "定期公演では日付のない地域検索を優先");
     ok($('meta[http-equiv="Content-Security-Policy"]').attr("content")?.includes("sha256-"), "追加スクリプトがCSPのハッシュに含まれる");
     // MEAS-20261117-2: 宿の枠に、表示・クリックの置き場所の名前(開催ページ event_stay、種類・県・定期公演のページ travel_block)。今週末・今月の宿の帯と、体験の枠には付けない
     { const kf = cheerio.load(readFileSync(join("dist-test-ga4-affiliate", "kagura", readdirSync("dist-test-ga4-affiliate/kagura").find((f) => f !== "index.html")), "utf8"));
@@ -42,6 +42,32 @@ export function affiliateTests({ ok, section, OUT, build }) {
     const dir = "dist-test-ga4-affiliate", listChecks = []; // listChecks: 都道府県のページの一覧の帯を確かめる(下の、開催の多いテスト用のビルドでも使う)
     // 2026-11-15 運営者の依頼: 今週末・今月・日付と場所で探す・地図で探すページにも出す
     const railPages = ["events/t-full.html", "regular/r-nightly.html", ...readdirSync(join(dir, "pref")).slice(0, 1).map((f) => `pref/${f}`), ...readdirSync(join(dir, "kagura")).slice(0, 1).map((f) => `kagura/${f}`), "weekend.html", "this-month.html", "calendar.html", "map.html", "index.html"];
+    // 生成済みHTMLから、種類・都道府県・定期・単発を同じ条件で調べる。
+    for (const folder of ["events","regular","kagura","pref"]) {
+      for (const file of readdirSync(join(dir,folder)).filter(f=>f.endsWith(".html") && f!=="index.html")) {
+        const html = readFileSync(join(dir,folder,file), "utf8");
+        if (html.includes('http-equiv="refresh"') || html.includes("公式の中止案内を見る")) continue;
+        const page = cheerio.load(html);
+        const label = `${folder}/${file}`;
+        const head = page("main .guide-head"), main = page("main");
+        const detail = folder === "events" || folder === "regular";
+        ok(head.length===1 && head.find("h1").length===1 && head.find(".crumbs").length===1 && head.find(".index-links").length<=1, `${label}: 共通見出しは1つ`);
+        ok(head.find('a[href^="#"]').toArray().every(a=>main.find(page(a).attr("href")).length===1), `${label}: 案内先は各1件`);
+        if (detail) {
+          const labels = page("#performance-info tr th").map((_,n)=>page(n).text()).get();
+          ok(page("#performance-info").length===1 && ["会場","料金","予約要否"].every(t=>labels.filter(l=>l===t).length===1)
+            && page(".d-side .more-picks,.itinerary").length===0 && page("main [data-official-link]").length<=1, `${label}: 基本情報と公式リンクを重複表示しない`);
+        }
+        const panel = page("main [data-aff-box]");
+        if (!panel.length) continue;
+        ok(panel.length===1 && panel.find("#stay-h").length===1 && panel.find(".pr-foot").length===1, `${label}: 宿泊案内の見出し・PRは1つ`);
+        for (const partner of ["rakuten", "jalan"]) {
+          const targeted = panel.find(`.trip-option [data-goatcounter-click*="-${partner}/"]`);
+          const banners = panel.find(`[data-banner-partner="${partner}"]`);
+          ok(!(targeted.length && banners.length) && banners.length<=1 && (!detail || targeted.length<=1), `${label}: ${partner}の一般バナーと検索を重ねない`);
+        }
+      }
+    }
     const loaded = railPages.map((p) => [p, cheerio.load(readFileSync(join(dir, p), "utf8"))]);
     ok(loaded.every(([, $$]) => rails($$).length === 2 && rails($$).toArray().every((r) => $$(r).find(".pr-foot").length === 1 && $$(r).find(".rail-banner").length >= 1)), "開催・定期公演・県・種類のページに、左右のPR枠(枠ごとに「PR」1つ)", railPages.join(" "));
     // 2026-11-15 運営者の依頼: 自分たちのバナー(左 = 協賛のご案内、右 = 公演の掲載のご案内)を、上から3つ目に。サイトの中のリンク(広告の印・別タブにしない)
@@ -60,7 +86,7 @@ export function affiliateTests({ ok, section, OUT, build }) {
     // 2026-11-15 運営者の依頼「全公演ページで統一」: 公演ページ(開催・定期公演)は、どれも 右の列(.d-side)の上端 = 要点の枠(.keyinfo)の上端 にそろえる。
     // 宿の枠がない公演も、右の列がない終了した開催(要点の枠にそろえる)も、同じ決まりで、上から96px のままにしない
     // 2026-11-15 運営者の依頼: 各神楽のページは「歴史」の枠(くわしい情報の最初の枠 .kagura-folds)、トップは月の最初の公演のカード(#list .card)にそろえる
-    const RAIL_ANCHOR = "main .keyinfo, main .stay, main .kagura-folds, main aside.aff, main .finder, main .mapbox, main .kagura-region .cardgrid, main #list .card, main h2.sr + .card";
+    const RAIL_ANCHOR = "main .keyinfo, main .stay, main .kagura-folds, main #pref-dates, main .pref-month, main #pref-regular, main #hiroshima-regular, main aside.aff, main .filter-box, main .mapbox, main .kagura-region .cardgrid, main #list .card, main h2.sr + .card";
     const kindIndex = cheerio.load(readFileSync(join(dir, "kagura/index.html"), "utf8"));
     const railJs = readFileSync("scripts/client/side-rail.js", "utf8");
     ok(loaded.every(([p, $$]) => (/^(weekend\.html|this-month\.html)/.test(p) || $$("main .d-side").length >= 1 || $$(RAIL_ANCHOR).length >= 1) && $$("script").toArray().some((s) => $$(s).html().includes("--rail-top"))) && /top:var\(--rail-top,96px\)/.test(readFileSync("scripts/style.css", "utf8")) && railJs.includes(`document.querySelector("main .d-side") ||`) && railJs.includes(`"${RAIL_ANCHOR}"`), "PR枠の上端を本文の枠(公演ページは右の列と要点の枠、日付・場所で探すページは探す条件の枠、地図で探すページは地図)にそろえるスクリプトを読み込み、その枠がページにある(動かないときは上から96px)", railPages.join(" "));
@@ -104,8 +130,7 @@ export function affiliateTests({ ok, section, OUT, build }) {
       ok([[wkP, "weekend"], [tmP, "this-month"]].every(([$$, page]) => { const sp = $$(".d-side > .self-pair"), a = sp.children("a"); return $$(".d-side").length === 0 || (sp.length === 1 && sp.prev().is(".trip-band") && a.length === 2 && a.eq(0).attr("href") === "/sponsor.html" && a.eq(1).attr("href") === "/organizers.html" && a.toArray().every((x) => !$$(x).attr("rel") && !$$(x).attr("target") && /^pr-self\/(weekend|this-month)-(sponsor|organizers)$/.test($$(x).attr("data-goatcounter-click")) && $$(x).find("img").attr("width") === "600") && a.eq(0).attr("data-goatcounter-click") === `pr-self/${page}-sponsor`); }) && wkP(".d-side").length + tmP(".d-side").length >= 1 &&css.includes(".self-pair{display:none}") && css.includes("@media(min-width:960px){.d-side .self-pair{display:grid;grid-template-columns:1fr 1fr;"), "今週末・今月: 協賛のご案内と公演の掲載のご案内を、右の列の宿の枠の下に2つ横並び(右の列がある画面だけ。PR枠には出さない)");
       // 同日の依頼「各神楽のページの両サイドのPRは『◯◯とは』の高さに」→ さらに「『歴史』タブの高さに」: くわしい情報の枠(最初が「歴史」)が、そろえる相手の中でいちばん先に出てくる
       { const kp = readdirSync(join(dir, "kagura")).filter((f) => f !== "index.html").map((f) => readFileSync(join(dir, "kagura", f), "utf8")).filter((h) => !h.includes('http-equiv="refresh"')).map((h) => cheerio.load(h)); // やめた種類の、案内だけのページは除く
-        // 同日「各神楽のページも県のページと同じ並びに」→「宿の高さにして」: 県のページと同じく、「◯◯県の宿」の枠の上端にそろえる(PCの最初の画面にPR枠が出る)
-        ok(kp.length > 0 && kp.every(($$) => rails($$).length === 2 && $$(RAIL_ANCHOR).first().is("aside.aff:not(.aff-exp)") && /の宿$/.test($$(RAIL_ANCHOR).first().children("h2").text())) && !railJs.includes(`document.querySelector("main .kagura-folds") ||`), "各神楽のページのPR枠は、県のページと同じく「◯◯県の宿」の枠の上端にそろえる", kp.map(($$) => $$(RAIL_ANCHOR).first().attr("class")).join(" / ")); }
+        ok(kp.length > 0 && kp.every(($$) => rails($$).length === 2 && $$(RAIL_ANCHOR).first().is(".kagura-folds") && $$("#k-schedule").length===1), "種類のページは日程と解説の位置に両側のPRをそろえる"); }
       // 同日の依頼「各◯◯県の神楽のページで、◯◯県の宿の下に、同じ枠の大きさで『◯◯県の体験』を。じゃらんやアソビューなど、宿と同じバナー画像の大きさと配置で」
       // 「スマホ版の各公演一覧へのPRは、ほかのページに合わせて」(今週末・今月と同じ、5件ごとの横長の帯)
       { const prefs = readdirSync(join(dir, "pref")).filter((f) => f.endsWith(".html")).map((f) => [f.replace(/\.html$/, ""), cheerio.load(readFileSync(join(dir, "pref", f), "utf8"))]);
@@ -138,9 +163,9 @@ export function affiliateTests({ ok, section, OUT, build }) {
         ok(badList.length === 0 && readFileSync("scripts/build.mjs", "utf8").includes('stripAfter([...list.map((e) => listItem(e, e.start.slice(0, 10), "event")), ...reg.map((r) => listItem(r, today, "regular"))], "/pref/", {})'), "都道府県のページ(スマホ): 開催予定と定期公演を通して5件ごとに、今週末・今月と同じ横長の帯(何本目かで中身を分ける。両サイドのPR枠が出る画面では出さない)", badList.join(" ")); }
       // 同日の依頼「トップの両サイドにもPR。月の公演カードの最初の枠に合わせる。スマホは今週末・今月の一覧と同じ」
       { const ids = ($$, s) => $$(`.side-rail-${s} .rail-banner:not(.rail-self)`).toArray().map((x) => $$(x).attr("data-goatcounter-click").replace(/^rail-[a-z]+\//, ""));
-        const home = page("index.html"), rows = home("#list [data-r]"), shown = rows.filter(":not(.ov)").length, placed = home("#list .home-pr"), pool = home("#home-pr-pool"), all = home(".home-pr");
+        const home = page("index.html");
         ok(rails(home).length === 2 && home(RAIL_ANCHOR).first().is("#list .card") && ids(home, "r")[0] === "jr-hotel" && home(".side-rail-l a.rail-self").attr("href") === "/sponsor.html" && home(".side-rail-r a.rail-self").attr("href") === "/organizers.html", "トップ: 両サイドのPR枠を出し、上端は月の最初の公演のカードにそろえる(自分たちのバナーも3つ目に)");
-        ok(all.length === inlistCount(rows.length, STRIP_EVERY) && placed.length === inlistCount(shown, STRIP_EVERY) && placed.toArray().every((x, k) => home(x).attr("data-k") === String(k) && rows.index(home(x).prev("[data-r]")[0]) % STRIP_EVERY === STRIP_EVERY - 1) && (all.length === placed.length || (pool.attr("hidden") !== undefined && +pool.attr("data-every") === STRIP_EVERY)) && all.toArray().every((x) => { const s = home(x).find("aside.pr-strip.inlist"), o = s.find(".pr-strip-one > *"); return s.length === 1 && !s.is(".w") && s.find("p.pr-strip-h").text() === inlistTheme("/", +home(x).attr("data-k")).h && (o.is(".strip-land") || o.is(".strip-card")) && !o.is(".sq"); }) && readFileSync("scripts/client/home.js", "utf8").includes("placeStrips()"), "トップ(スマホ): 見えている開催の5件ごとに、今週末・今月と同じ横長の帯(何本目かで中身を分ける)。絞り込むと、ブラウザが置き直す", `${rows.length}件 → ${all.length}本(最初に置くのは ${placed.length}本)`); }
+        ok(home("#list .card").length <= 5 && !home("#home-pr-pool,.home-pr,#list .pr-strip").length, "トップの直近5件の間には広告を入れない"); }
       // 2026-11-15 運営者の依頼: 一覧の途中に、5件ごとにはさむ(今月・今週末・日付と場所で探す)。中身は1個だけ。4本目からは、はさむたびに候補をずらす
       { const on = { rakuten: true, jalan: true, jtb: true, nta: true }, esc = (x) => String(x).replace(/&/g, "&amp;").replace(/"/g, "&quot;"), attrs = (_, name) => 'rel="sponsored noopener" target="_blank" data-goatcounter-click="' + name + '"';
         const mk = (k, o = {}) => cheerio.load(prStripHtml({ on, attrs, esc, wide: false, ids: stripIdsFor("/calendar.html"), inlist: true, rotate: k, ...o })), idOne = ($) => ($(".pr-strip-one > *").attr("data-goatcounter-click") || "").replace("rail-rakuten/strip-", "");
@@ -215,7 +240,7 @@ export function affiliateTests({ ok, section, OUT, build }) {
     // 2026-11-15 の監査: 本文に「◯◯県の体験」や周辺体験の欄があるページ(県・開催・定期公演)では、PR枠に同じ体験のバナーを重ねない
     ok(loaded.filter(([p]) => /^(pref|events|regular)\//.test(p)).every(([, $$]) => $$('.side-rail [data-goatcounter-click$="/experiences"]').length === 0) && loaded.filter(([p]) => /^(calendar|map)\.html$/.test(p)).some(([, $$]) => $$('.side-rail [data-goatcounter-click$="/experiences"]').length === 1), "PR枠の体験のバナーは、本文に体験の枠がある県・開催・定期公演のページには出さない(探すページには出す)");
     { const home = cheerio.load(readFileSync(join(dir, "index.html"), "utf8")), s = home("main aside.pr-strip:not(.inlist)");
-      ok(s.length === 1 && s.find(".pr-strip-one > *").length === 1 && s.nextAll("h2").first().text().includes("都道府県"), "トップ: 一覧の下(都道府県で探すの前)に「旅の手配」を1つ(ほかの一覧のページと同じ)"); }
+      ok(s.length === 1 && s.find(".pr-strip-one > *").length === 1 && s.prevAll(".browse-more").length===2, "トップの旅の手配は公演と地域の案内の後に1枠"); }
     // 冒頭の説明(県・種類)は、ことばの切れ目で改行する(.bw)。ほかの本文と同じ
     { const pf = cheerio.load(readFileSync(join(dir, "pref", readdirSync(join(dir, "pref"))[0]), "utf8")), kf = cheerio.load(readFileSync(join(dir, "kagura", readdirSync(join(dir, "kagura")).find((f) => f !== "index.html")), "utf8"));
       ok(pf("main p.lead").first().find(".bw").length >= 1 && (kf("main p.kagura-lead").length === 0 || kf("main p.kagura-lead .bw").length >= 1), "県・種類のページの冒頭の説明は、ことばの切れ目で改行する(.bw)"); }

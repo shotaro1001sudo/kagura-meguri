@@ -8,6 +8,7 @@
 // 読むだけの dist-test(OUT)には書き込まないこと。
 import { goatcounterPauseTests } from "./goatcounter-pause.mjs";
 import { adsensePauseTests } from "./adsense-pause.mjs";
+import { discoveryTests } from "./discovery.mjs";
 import { rakutenStayIssuedTests } from "./rakuten-stay-issued.mjs";
 import { stayPlanningTests } from './stay-planning.mjs';
 import { adFallbackTests } from './ad-fallback.mjs';
@@ -389,6 +390,7 @@ const TESTS = [
   ["editorial", async () => { editorialTests({ ok, section, OUT, build }); }],
   ["ux", async () => { await uxTests({ ok, section, OUT }); }],
   ["affiliate+stayPlanning", async () => { affiliateTests({ ok, section, OUT, build }); stayPlanningTests({ ok, section }); }],
+  ["discovery", async () => { discoveryTests({ok,section}); }],
   ["rakutenStayIssued", async () => { rakutenStayIssuedTests({ok,section}); }],
   ["monetizationUx", async () => { monetizationUxTests({ ok, section, OUT, build }); }],
   ["reservation", async () => { reservationTests({ ok, section }); }],
