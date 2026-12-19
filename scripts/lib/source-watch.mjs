@@ -21,7 +21,7 @@ export function fingerprint(html, url) {
       // static files, and drop a digits-only query anywhere, so an unchanged page is not "pending" every week.
       if (/\.(?:css|js|mjs|png|jpe?g|gif|svg|webp|ico|woff2?|ttf|otf|pdf)$/i.test(u.pathname) || /^\?\d+$/.test(u.search)) u.search='';
       // Ignore trackers/navigation. Retain linked schedules/media URLs (not their contents).
-      return /^https?:$/.test(u.protocol) && !/facebook|twitter|google|doubleclick|cdn-cgi|login|share|mailto/i.test(u.href) ? [u.href] : [];
+      return /^https?:$/.test(u.protocol) && !/facebook|twitter|google|doubleclick|cdn-cgi|_Incapsula_Resource|login|share|mailto/i.test(u.href) ? [u.href] : [];
     } catch { return []; }
   });
   const unique = [...new Set(links)].sort();

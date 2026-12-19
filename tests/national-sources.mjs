@@ -52,6 +52,7 @@ assert.notEqual(fingerprint(h+'<a href="/old.pdf">日程</a>',ham.url).digest,fi
 assert.equal(fingerprint(h+'<script>random1</script>',ham.url).digest,fingerprint(h+'<script>random2</script>',ham.url).digest);
 // 取得のたびに変わるキャッシュよけの数字(style.css?1797643910 など)では変化にしない。ファイルの名前が変われば変化(2026-12-19。toei-hanamatsuri が毎週確認待ちになっていた)
 assert.equal(fingerprint(h+'<link href="/css/style.css?1797643910"><script src="/a.js?ver=1"></script><img src="/hana.png?20261015">',ham.url).digest,fingerprint(h+'<link href="/css/style.css?1797643999"><script src="/a.js?ver=2"></script><img src="/hana.png?20261219">',ham.url).digest);
+assert.equal(fingerprint(h+'<script src="/_Incapsula_Resource?SWJIYLWA=7&ns=1&cb=143555755"></script>',ham.url).digest,fingerprint(h+'<script src="/_Incapsula_Resource?SWJIYLWA=7&ns=1&cb=738315020"></script>',ham.url).digest); // 北広島町: ボット対策の読み込みの番号が毎回変わる
 assert.equal(fingerprint(h+'<a href="/event/?123">x</a>',ham.url).digest,fingerprint(h+'<a href="/event/?456">x</a>',ham.url).digest);
 assert.notEqual(fingerprint(h+'<img src="/kaisai2026.png?1">',ham.url).digest,fingerprint(h+'<img src="/kaisai2027.png?1">',ham.url).digest);
 assert.notEqual(fingerprint(h+'<a href="/event/?id=1">x</a>',ham.url).digest,fingerprint(h+'<a href="/event/?id=2">x</a>',ham.url).digest);
