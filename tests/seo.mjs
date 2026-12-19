@@ -255,7 +255,7 @@ export function seoTests({ ok, section, OUT, build }) {
       const targets = links.map((h) => join("dist-test-seo", h));
       const dates = $('aside[data-aff-box="travel_block"] .stay-events .md').map((_, s) => $(s).text()).get();
       ok(links.length >= 1 && links.length <= 3 && links.every((h) => /^\/events\/[A-Za-z0-9_-]+\.html$/.test(h)) && targets.every((t) => existsSync(t)), `${f}: 3件まで、開催のページへ(リンク先がある)`, links.join(" "));
-      ok(targets.every((t) => cheerio.load(read(t))('aside.stay h2').text().startsWith("泊まりで観る")), `${f}: リンク先は、泊まりがけの案内のある開催のページ`);
+      ok(targets.every((t) => cheerio.load(read(t))('aside.stay h3').text().startsWith("泊まりで観る")), `${f}: リンク先は、泊まりがけの案内のある開催のページ`);
       ok(dates.length === links.length && $('aside[data-aff-box="travel_block"] .stay-events-note').length === 1, `${f}: 日付と、開催のページで宿を探せる案内`);
     } }
   rmSync("dist-test-seo", { recursive: true, force: true });

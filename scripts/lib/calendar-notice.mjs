@@ -1,6 +1,6 @@
 // Calendar input conventions are not additional event facts.
 // text: カレンダーの予定(Google カレンダー・ICS)の説明欄に入れる全文。予定だけを後から見ても、仮の時刻だと分かるように。
-// short: 開催ページの「日時」の欄に出す短い形。すぐ上のリンクが「仮登録(終了未確認)」と書いているので、要点だけにする(要点の枠で注意書きが長くならないように)
+// short: 短い形(要点の枠で注意書きが長くならないように)。開催ページのリンクの文字は「Googleカレンダーに追加」だけにし、仮の時刻であることは予定の題(suffix)と説明(text)で伝える
 export function calendarNotice(event) {
   if (event.timeUnknown) {
     const text = '開始・終了時刻は未確認です。日付のみの予定であり、終日開催や終日の観覧を意味しません。';

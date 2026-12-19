@@ -16,7 +16,8 @@ export function editorialTests({ ok, section, OUT, build }) {
 
   section("編集: 言葉の統一");
   const home = page("index.html");
-  ok(home(".browse-more summary").text().includes("定期公演") && home(".browse-more summary").text().includes("都道府県から探す") && home('.top a[href="/kagura/"]').length===1 && !home("main").text().includes("いつでも観られる"), "定期公演と都道府県は開閉式、種類はメニューに置く");
+  // 2026-12-20 運営者の依頼: 都道府県のリンクは、上の検索欄(地域)と重なるので、開閉式の枠をやめてページ下の「ほかの探し方」にまとめる
+  ok(home(".browse-more summary").text().includes("定期公演") && !home(".browse-more summary").text().includes("都道府県") && home(".home-links .home-prefs a").length > 0 && home('.top a[href="/kagura/"]').length===1 && !home("main").text().includes("いつでも観られる"), "定期公演は開閉式、都道府県はページ下の「ほかの探し方」、種類はメニューに置く");
   ok(!/カレンダーで探せます/.test(home('meta[name="description"]').attr("content")) && /日付・会場・キーワードや地図で探せます/.test(home('meta[name="description"]').attr("content")), "トップの説明文に、なくなった「カレンダー」を書かない");
   ok(home(".copy .sub").length === 0 && home(".copy p").length === 0 && home(".copy h1").length === 1, "トップの絵の上の文字は、縦書きの見出しだけ(副題・説明の1行は外した)");
   const flinks = home("footer a").map((_, a) => home(a).attr("href")).get();
@@ -64,7 +65,7 @@ export function editorialTests({ ok, section, OUT, build }) {
 
   section("編集: 並び・一覧");
   const PREF_ORDER = REGIONS.flatMap(([, ps]) => ps);
-  const homePrefs = home(".browse-more summary").filter((_, h) => home(h).text() === "都道府県から探す").next(".taglist").find("a").map((_, a) => home(a).text()).get();
+  const homePrefs = home(".home-links .home-prefs a").map((_, a) => home(a).text()).get();
   ok(homePrefs.length > 1 && homePrefs.every((p, i) => i === 0 || PREF_ORDER.indexOf(homePrefs[i - 1]) < PREF_ORDER.indexOf(p)), "都道府県は北から南の順", homePrefs.join(","));
   const kq = page("kagura/index.html"), kTag = kq(".card .tagline").map((_, p) => kq(p).text()).get();
   ok(kTag.length > 0 && kTag.length === kq(".card").length && kTag.every((t) => /^[^・]+ ・ .+$/.test(t)) && !kq(".card p.meta").length, "種類の一覧: 地域と特徴を1行で(長い紹介文の切れ端は出さない)", kTag.join(" | "));
@@ -127,7 +128,7 @@ export function editorialTests({ ok, section, OUT, build }) {
   ok(stayBuild.status === 0, "宿泊広告有効で昼/夜/不明/日またぎ/実庄内をビルド", stayBuild.stderr);
   if (stayBuild.status === 0) for (const e of stayCases) {
     const $ = page(`events/${e.id}.html`, D), stay = $(".stay");
-    ok(stay.length === 1 && stay.find("h2").text() === "会場周辺の宿" && !/夜の公演|夜の観覧後|終演後の帰り道/.test(stay.text() + $(".page-notes").text()), `${e.id}: 宿泊枠に時間帯の断定をしない`);
+    ok(stay.length === 1 && stay.find("h3").text() === "会場周辺の宿" && !/夜の公演|夜の観覧後|終演後の帰り道/.test(stay.text() + $(".page-notes").text()), `${e.id}: 宿泊枠に時間帯の断定をしない`);
     ok(stay.find(".stay-cond").length === 0 && !/大人2名/.test(stay.text()) && !$(".page-notes").text().includes("泊・大人2名で検索します"), `${e.id}: 宿の枠は見出しと宿のボタンだけ(宿泊日・人数の検索条件は出さない。2026-10-30 運営者の判断)`);
     const rk = stay.find('a.stay-banner[data-banner-partner="rakuten"], .trip-option > a'), jl = stay.find('[data-vc-ad="stay"], [data-banner-partner="jalan"]');
     ok(rk.length === 1 && rk.attr("rel").includes("sponsored") && rk.attr("target") === "_blank" && jl.length === 1 && jl.find("a[rel~=sponsored]").length===1 && stay.find(".staylinks,.stay-btn").length === 0, `${e.id}: 宿の入口は各社1か所。広告リンクの属性を維持`);
@@ -152,13 +153,13 @@ export function editorialTests({ ok, section, OUT, build }) {
   if (nightBuild.status === 0) {
     for (const [e, lead] of nightCases) {
       const $ = page(`events/${e.id}.html`, D), stay = $(".stay"), p = stay.find(".stay-lead");
-      if (lead) ok(p.length === 1 && p.text().startsWith(lead) && p.text().includes("泊まる") && stay.find("h2").text() === "泊まりで観る・会場周辺の宿" && p.nextAll(".trip-option, .stay-banners").length > 0 && stay.find(".trip-option,.stay-banner").length === 2, `${e.id}: 泊まりが前提の一文を、宿の入口の上に出す`);
-      else ok(p.length === 0 && stay.find("h2").text() === "会場周辺の宿" && stay.find(".hotel-card").length === 0, `${e.id}: 時刻だけ・明示の取り消しでは、一文も宿のカードも出さない`);
+      if (lead) ok(p.length === 1 && p.text().startsWith(lead) && p.text().includes("泊まる") && stay.find("h3").text() === "泊まりで観る・会場周辺の宿" && p.nextAll(".trip-option, .stay-banners").length > 0 && stay.find(".trip-option,.stay-banner").length === 2, `${e.id}: 泊まりが前提の一文を、宿の入口の上に出す`);
+      else ok(p.length === 0 && stay.find("h3").text() === "会場周辺の宿" && stay.find(".hotel-card").length === 0, `${e.id}: 時刻だけ・明示の取り消しでは、一文も宿のカードも出さない`);
     }
     const $ = page("events/yk-name.html", D), cards = $(".stay .hotel-card"), html = read(join(D, "events/yk-name.html"));
     ok(cards.length === 3 && cards.toArray().every((a) => $(a).attr("href").startsWith("https://hb.afl.rakuten.co.jp/") && $(a).attr("rel").includes("sponsored") && $(a).attr("target") === "_blank" && $(a).attr("data-goatcounter-click") === "stay-hotel/yk-name"), "宿のカード: 楽天アフィリエイトのリンクだけ・最大3件・PR の属性", cards.length);
     ok(cards.first().find("img").attr("src").startsWith("https://img.travel.rakuten.co.jp/") && cards.first().text().includes("8,800円〜") && cards.first().text().includes("評価 4.3") && $(".stay .hotels").text().includes("10月8日時点") && $(".stay .hotels a[href='https://webservice.rakuten.co.jp/']").text() === "Supported by Rakuten Developers", "宿のカード: 写真・料金(取得日つき)・評価・クレジット");
-    ok($(".stay .hotels").nextAll(".trip-option, .stay-banners").length > 0 && $(".stay .pr").length === 1, "宿のカードは検索の上、PR 表示はそのまま");
+    ok($(".stay .hotels").nextAll(".trip-option, .stay-banners").length > 0 && $(".stay .pr").length === 0 && $(".trip-pack > .pr.pr-foot").length === 1, "宿のカードは検索の上。PR 表示は「旅の準備」の枠の下に1つ");
     ok(/img-src[^;]*https:\/\/img\.travel\.rakuten\.co\.jp/.test(html) && !/img-src[^;]*img\.travel\.rakuten/.test(read(join(D, "events/yk-desc.html"))), "CSP: 宿の写真があるページだけ、楽天トラベルの画像を許可");
     ok(page("privacy.html", D)("main").text().includes("img.travel.rakuten.co.jp"), "プライバシーポリシー: 宿の写真の配信先を書く");
   }

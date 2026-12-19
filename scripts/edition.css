@@ -18,11 +18,15 @@
 }
 html[lang=ja] {
   --serif:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP","Noto Serif JP",serif;
-  /* 共通部品が参照する本文用の変数も明朝にそろえる。英語版の組版は維持。 */
-  --sans:var(--serif);
+  /* 見出しと本文は明朝体、ボタン・入力欄・会場や料金などの補足情報は端末のゴシック体(2026-12-20 運営者の依頼。
+     小さな灰色の明朝体は、スマホで読みにくいため)。ゴシック体は端末のものを使い、Web フォントは足さない。英語版の組版は維持。 */
+  --sans:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans JP","Noto Sans CJK JP",sans-serif;
   --brush:"Kagura Heading",var(--serif);
   --lh-reading:2;
 }
+html[lang=ja] body { font-family:var(--serif) }
+/* 操作と補足情報(詳細度 0 の :where で、個別に書体を決めた部品の指定は上書きしない) */
+html[lang=ja] :where(button,input,select,textarea,label,.btn,.tag,.chip,.meta,small,.crumbs,.info,.unknown-note,.trip-option,.trip-condition,.trip-hint,.stay-note,.pr,.page-notes,.share,footer,.periods,.home-prefs,.almanac,.cover-search,.finder,.taglist,.pick,.strip-card,.event-facts,.nearby-more,.cookie-settings) { font-family:var(--sans) }
 html[lang=ja] .top .logo,
 html[lang=ja] .front .home-hero h1 {
   font-family:var(--brush); font-weight:400; font-synthesis:none;
@@ -125,15 +129,6 @@ html[lang=ja] .front .home-hero .copy {
 html[lang=ja] .front .home-hero .copy::before { content:none }
 .front .home-hero h1 { font-size:clamp(2.3rem,3.64vw,3.55rem); letter-spacing:.055em; line-height:1.51 }
 .front .home-hero h1 .ch { font:inherit }
-html[lang=ja] .front .scroll-cue {
-  position:absolute; inset:auto auto 21% 0; display:inline-flex; flex-direction:row; justify-content:center; align-items:center; gap:24px;
-  min-height:46px; padding:0 22px; border:1px solid #852c1d; border-radius:2px; color:#852c1d; background:none; text-decoration:none;
-  letter-spacing:.1em; font:500 .92rem var(--sans); opacity:1; visibility:visible;
-}
-.front .scroll-cue span { writing-mode:horizontal-tb }
-.front .scroll-cue i { width:8px; height:8px; border:solid currentColor; border-width:0 1px 1px 0; transform:translateY(-2px) rotate(45deg); background:none }
-.front .scroll-cue i:after { content:none }
-html[lang=ja] .front .scroll-cue:hover { background:#852c1d; color:white }
 .cover-search:not([hidden]) {
   grid-row:2; grid-column:1; align-self:start; position:relative; margin-top:-46px; display:grid;
   grid-template-columns:1fr 1fr 1.4fr minmax(164px,.85fr); align-items:stretch;
@@ -157,7 +152,6 @@ html[lang=ja] .front .scroll-cue:hover { background:#852c1d; color:white }
   .front .home-hero h1 { font-size:clamp(1.5rem,3.7vw,2.14rem) }
   html[lang=ja] .front .hero-art img { object-position:64% center }
   html[lang=ja] .front .home-hero .copy { top:29% }
-  html[lang=ja] .front .scroll-cue { bottom:26% }
 }
 @media (min-width:800px) and (max-width:1023px) {
   .cover-search:not([hidden]) { grid-template-columns:1fr 1fr 1.25fr auto; padding:12px }
@@ -172,7 +166,6 @@ html[lang=ja] .front .scroll-cue:hover { background:#852c1d; color:white }
   .front .discovery-title::before { width:19px }
   html[lang=ja] .front .home-hero .copy { top:16%; left:1%; writing-mode:vertical-rl; text-shadow:0 0 9px #f5ead9 }
   .front .home-hero h1 { font-size:clamp(1.22rem,5.65vw,1.76rem); letter-spacing:.075em; line-height:1.64 }
-  html[lang=ja] .front .scroll-cue { display:none }
 }
 /* 「すべての日程」と入力例が収まる幅までは、検索欄だけを段組みにする。 */
 @media (max-width:799px) {
@@ -412,10 +405,17 @@ html[lang=ja] #cc-main .cm :is(.cm__btn,.cm__footer) { border-radius:2px }
   .opoints>li p { margin:4px 0 0 }
 }
 
-.periods { display:flex; gap:22px; margin-top:12px }
+/* トップの下の「ほかの探し方」(今週末・今月・都道府県の文字のリンク) */
+.home-links { margin:40px 0 0; padding-top:18px; border-top:1px solid var(--line) }
+.home-links h2 { margin:0 0 6px; font:600 1rem/1.6 var(--serif); letter-spacing:.06em }
+.home-links h2::after { display:none }
+.periods { display:flex; flex-wrap:wrap; gap:4px 22px; margin:0 }
 .periods a { font-size:.93rem; padding:10px 0; text-underline-offset:5px }
+.home-prefs { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 16px; margin:4px 0 0 }
+.home-prefs .meta { flex-basis:100%; font-size:.82rem }
+.home-prefs a { display:inline-block; padding:8px 0; font-size:.93rem; text-underline-offset:5px }
 .browse-more { border-top:1px solid var(--line) }
-.browse-more + .browse-more { border-bottom:1px solid var(--line) }
+.browse-more { border-bottom:1px solid var(--line) }
 .browse-more summary,.filter-box summary { display:flex; gap:1em; align-items:center; justify-content:space-between; padding:16px 4px; color:var(--fg); font-weight:500; cursor:pointer }
 .browse-more summary { font:600 1.1rem/1.6 var(--serif); letter-spacing:.065em }
 .browse-more summary::-webkit-details-marker,.filter-box summary::-webkit-details-marker { display:none }
@@ -452,3 +452,26 @@ main .kagura-summary { margin-top:24px }
 @media (min-width:960px) {
   .guide-head + .dpage .d-side { margin-top:0 }
 }
+
+/* 公演ページの「旅の準備」: 宿・周辺体験・行き帰りを1つの枠にまとめ、PR は枠の下に1つ(2026-12-20) */
+.d-side .trip-pack { margin:0 0 var(--sp-1); padding:20px 20px 14px; background:var(--card); border:1px solid var(--line); border-top:2px solid var(--ac2); border-radius:3px }
+.d-side .trip-pack > h2 { margin:0; font:600 1.15rem/1.6 var(--serif); letter-spacing:.05em; color:var(--fg) }
+.d-side .trip-pack > h2::after { display:none }
+.d-side .trip-pack > :is(.stay,.aff,.planning-links,.pr-strip) { margin:16px 0 0; padding:16px 0 0; border:0; border-top:1px solid var(--line); border-radius:0; background:none; box-shadow:none }
+.d-side .trip-pack > h2 + :is(.stay,.aff,.planning-links,.pr-strip) { margin-top:6px; padding-top:6px; border-top:0 }
+.d-side .trip-pack :is(h3,.pr-strip h3) { margin:0 0 8px; font:600 1rem/1.6 var(--serif); letter-spacing:.05em; color:var(--fg) }
+.d-side .trip-pack h3::after { display:none }
+.d-side .trip-pack .planning-links > .planning-nearby { padding:0; border:0; background:none; box-shadow:none }
+.d-side .trip-pack .planning-nearby > .meta { font:600 1rem/1.6 var(--serif); letter-spacing:.05em; color:var(--fg) }
+.d-side .trip-pack .planning-nearby > b { font:400 .91rem/1.7 var(--sans); color:var(--mut) }
+.d-side .trip-pack > .pr-foot { display:block; width:fit-content; margin:12px 0 0 auto; font-size:.76rem; color:var(--mut); border-color:var(--field) }
+@media (max-width:959px) {
+  .d-side .trip-pack { margin-top:28px }
+}
+@media (max-width:640px) {
+  .d-side .trip-pack { padding:16px 15px 12px }
+}
+
+/* 種類のページ: 「〇〇とは」の見出しの罫と開閉の欄の罫を、下の「歴史」などの欄と同じ幅にそろえる。文は読みやすい幅のまま(2026-12-20) */
+main .about.kagura-summary { max-width:none }
+main .kagura-summary > :is(p,.en-link) { max-width:680px }

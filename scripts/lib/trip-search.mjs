@@ -56,9 +56,11 @@ export function createTripSearch({ rows, rakutenOn, jalanOn, esc }) {
     const dated = day && lookup(place, day);
     const href = dated || lookup(place, "");
     const destination = jalanOn && jalanDestination(place, day);
+    // 日付を決めて探すときだけ、その条件を添える。日付のない検索には何も添えない(「宿泊日・人数はリンク先で選択」は、
+    // 押せば分かることなので書かない。2026-12-20 運営者の依頼)
     const condition = date => date
       ? `${date.slice(0,4) !== today.slice(0,4) ? date.slice(0,4) + "年" : ""}${Number(date.slice(5,7))}月${Number(date.slice(8))}日から1泊（大人2人・1室）`
-      : "宿泊日・人数はリンク先で選択";
+      : "";
     const options = [];
     if (href) options.push({
       partner: "rakuten", condition: condition(dated && day),
@@ -81,7 +83,7 @@ export function renderTripOptions(options, { cities = false } = {}) {
   if (!options.length) return "";
   const shared = !cities && options.length > 1 && options.every(x => x.condition === options[0].condition);
   const rows = options.map(({link, condition}) =>
-    `<div class="trip-option">${link}${shared ? "" : `<small>${condition}</small>`}</div>`).join("");
+    `<div class="trip-option">${link}${shared || !condition ? "" : `<small>${condition}</small>`}</div>`).join("");
   if (cities) return `<div class="trip-cities">${rows}</div>`;
-  return shared ? `<p class="trip-condition">${options[0].condition}</p>${rows}` : rows;
+  return shared && options[0].condition ? `<p class="trip-condition">${options[0].condition}</p>${rows}` : rows;
 }

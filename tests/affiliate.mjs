@@ -55,12 +55,14 @@ export function affiliateTests({ ok, section, OUT, build }) {
         ok(head.find('a[href^="#"]').toArray().every(a=>main.find(page(a).attr("href")).length===1), `${label}: 案内先は各1件`);
         if (detail) {
           const labels = page("#performance-info tr th").map((_,n)=>page(n).text()).get();
-          ok(page("#performance-info").length===1 && ["会場","料金","予約要否"].every(t=>labels.filter(l=>l===t).length===1)
+          ok(page("#performance-info").length===1 && ["会場","料金",folder === "regular" ? "予約・受付方法" : "予約要否"].every(t=>labels.filter(l=>l===t).length===1)
             && page(".d-side .more-picks,.itinerary").length===0 && page("main [data-official-link]").length<=1, `${label}: 基本情報と公式リンクを重複表示しない`);
         }
         const panel = page("main [data-aff-box]");
         if (!panel.length) continue;
-        ok(panel.length===1 && panel.find("#stay-h").length===1 && panel.find(".pr-foot").length===1, `${label}: 宿泊案内の見出し・PRは1つ`);
+        // 開催・定期公演のページの宿は「旅の準備」の枠の中(PR はその枠の下に1つ)。種類・県のページの宿の枠は、枠の下に PR が1つ
+        const prOf = detail ? panel.closest(".trip-pack").children(".pr-foot") : panel.find(".pr-foot");
+        ok(panel.length===1 && panel.find("#stay-h").length===1 && prOf.length===1 && (!detail || panel.find(".pr-foot").length===0), `${label}: 宿泊案内の見出し・PRは1つ`);
         for (const partner of ["rakuten", "jalan"]) {
           const targeted = panel.find(`.trip-option [data-goatcounter-click*="-${partner}/"]`);
           const banners = panel.find(`[data-banner-partner="${partner}"]`);
@@ -108,10 +110,11 @@ export function affiliateTests({ ok, section, OUT, build }) {
     { // 2026-11-15 運営者の依頼: スマホなど、両サイドのPR枠が出ない画面では、公演ページの宿・体験の下に「旅の手配」を1つ。同日「帯ではなく、PRを1個だけ・枠と同じ横幅で」に変えた
       const css = readFileSync("scripts/style.css", "utf8"), RAIL_Q = "(min-width:1400px) and (min-height:520px)";
       const eventPages = [["events/t-full.html", $], ["regular/r-nightly.html", regular]];
-      const strips = eventPages.map(([p, $$]) => [p, $$, $$(".d-side > aside.pr-strip")]);
+      const strips = eventPages.map(([p, $$]) => [p, $$, $$(".d-side > .trip-pack > aside.pr-strip")]);
       const oneOf = (s) => s.find(".pr-strip-one").children(), nameOf = (s) => oneOf(s).attr("data-goatcounter-click") || "";
       const firstRk = (ids) => ids.find((id) => !RAIL_BANNERS.find((x) => x.id === id).vc);
-      ok(strips.every(([, $$, s]) => s.length === 1 && s.is(".w") && s.is(":last-child") && s.prevAll(".stay, .aff").length === 1 && s.children("h2").text() === "旅の手配" && oneOf(s).length === 1 && s.find(".pr-strip-row").length === 0 && s.find(".pr").length === 1 && s.children().last().is(".pr.pr-foot")), "公演ページの右の列の最後(宿・体験の下)に「旅の手配」を1つ。中のPRは1個だけ(横に送る帯にしない)。「PR」は1つ");
+      // 2026-12-20 運営者の依頼: 宿・周辺体験・行き帰りを「旅の準備」の1枠にまとめ、「PR」は枠の下に1つだけ
+      ok(strips.every(([, $$, s]) => s.length === 1 && s.is(".w") && s.next().is(".pr.pr-foot:last-child") && s.prevAll(".stay, .aff").length === 1 && s.children("h3").text() === "行き帰り" && oneOf(s).length === 1 && s.find(".pr-strip-row").length === 0 && s.find(".pr").length === 0 && s.parent().children("h2").text() === "旅の準備" && s.parent().find(".pr").length === 1), "公演ページの「旅の準備」の最後(宿・体験の下)に「行き帰り」を1つ。中のPRは1個だけ(横に送る帯にしない)。「PR」は枠の下に1つ");
       ok(strips.every(([, $$, s]) => (/^planning-rental\//.test(nameOf(s)) || nameOf(s) === "rail-rakuten/strip-" + firstRk(STRIP_ORDER)) && s.find("[data-vc-ad]").length === 0) && firstRk(STRIP_ORDER) === "bus", "公演ページのPRは、レンタカー・カーシェア(あれば)→ なければ高速バス(楽天)。同意の要る広告は選ばない(同意がないと、1個だけの枠が空になるため)", strips.map(([p, , s]) => p + ": " + nameOf(s)).join(" / "));
       // 2026-11-15 運営者の依頼「旅の手配も、一覧と同じ横長バナー画像に」: 左に絵・右に文字の横長のカード(文字が名前になるので、絵の代替テキストは空)
       ok(strips.every(([, $$, s]) => oneOf(s).filter("a.strip-banner:not(.strip-text)").toArray().every((a) => !/^https:\/\/hb\.afl\.rakuten\.co\.jp\/hsc\//.test($$(a).attr("href")) || (($$(a).attr("rel") || "").includes("sponsored") && $$(a).attr("target") === "_blank" && /^https:\/\/hbb\.afl\.rakuten\.co\.jp\/hsb\//.test($$(a).find("img").attr("src")) && $$(a).is(".strip-card") && $$(a).find("img").attr("alt") === "" && $$(a).find("b").text().length > 0 && $$(a).find("img").attr("loading") === "lazy" && $$(a).find("img").attr("width") && $$(a).find("img").attr("height")))), "楽天のバナーは、発行リンクと画像のまま(sponsored・別タブ・遅延読み込み・大きさの指定)。旅の手配も、一覧と同じ横長のカード(左に絵・右に文字)");
@@ -165,7 +168,7 @@ export function affiliateTests({ ok, section, OUT, build }) {
       { const ids = ($$, s) => $$(`.side-rail-${s} .rail-banner:not(.rail-self)`).toArray().map((x) => $$(x).attr("data-goatcounter-click").replace(/^rail-[a-z]+\//, ""));
         const home = page("index.html");
         ok(rails(home).length === 2 && home(RAIL_ANCHOR).first().is("#list .card") && ids(home, "r")[0] === "jr-hotel" && home(".side-rail-l a.rail-self").attr("href") === "/sponsor.html" && home(".side-rail-r a.rail-self").attr("href") === "/organizers.html", "トップ: 両サイドのPR枠を出し、上端は月の最初の公演のカードにそろえる(自分たちのバナーも3つ目に)");
-        ok(home("#list .card").length <= 5 && !home("#home-pr-pool,.home-pr,#list .pr-strip").length, "トップの直近5件の間には広告を入れない"); }
+        ok(home("#list .card").length <= 10 && !home("#home-pr-pool,.home-pr,#list .pr-strip").length, "トップの開催予定(1週間分)の間には広告を入れない"); }
       // 2026-11-15 運営者の依頼: 一覧の途中に、5件ごとにはさむ(今月・今週末・日付と場所で探す)。中身は1個だけ。4本目からは、はさむたびに候補をずらす
       { const on = { rakuten: true, jalan: true, jtb: true, nta: true }, esc = (x) => String(x).replace(/&/g, "&amp;").replace(/"/g, "&quot;"), attrs = (_, name) => 'rel="sponsored noopener" target="_blank" data-goatcounter-click="' + name + '"';
         const mk = (k, o = {}) => cheerio.load(prStripHtml({ on, attrs, esc, wide: false, ids: stripIdsFor("/calendar.html"), inlist: true, rotate: k, ...o })), idOne = ($) => ($(".pr-strip-one > *").attr("data-goatcounter-click") || "").replace("rail-rakuten/strip-", "");
@@ -240,7 +243,7 @@ export function affiliateTests({ ok, section, OUT, build }) {
     // 2026-11-15 の監査: 本文に「◯◯県の体験」や周辺体験の欄があるページ(県・開催・定期公演)では、PR枠に同じ体験のバナーを重ねない
     ok(loaded.filter(([p]) => /^(pref|events|regular)\//.test(p)).every(([, $$]) => $$('.side-rail [data-goatcounter-click$="/experiences"]').length === 0) && loaded.filter(([p]) => /^(calendar|map)\.html$/.test(p)).some(([, $$]) => $$('.side-rail [data-goatcounter-click$="/experiences"]').length === 1), "PR枠の体験のバナーは、本文に体験の枠がある県・開催・定期公演のページには出さない(探すページには出す)");
     { const home = cheerio.load(readFileSync(join(dir, "index.html"), "utf8")), s = home("main aside.pr-strip:not(.inlist)");
-      ok(s.length === 1 && s.find(".pr-strip-one > *").length === 1 && s.prevAll(".browse-more").length===2, "トップの旅の手配は公演と地域の案内の後に1枠"); }
+      ok(s.length === 1 && s.find(".pr-strip-one > *").length === 1 && s.prevAll(".browse-more").length===1 && s.nextAll(".home-links").length===1, "トップの旅の手配は公演と定期公演の案内の後に1枠(その後に、ほかの探し方)"); }
     // 冒頭の説明(県・種類)は、ことばの切れ目で改行する(.bw)。ほかの本文と同じ
     { const pf = cheerio.load(readFileSync(join(dir, "pref", readdirSync(join(dir, "pref"))[0]), "utf8")), kf = cheerio.load(readFileSync(join(dir, "kagura", readdirSync(join(dir, "kagura")).find((f) => f !== "index.html")), "utf8"));
       ok(pf("main p.lead").first().find(".bw").length >= 1 && (kf("main p.kagura-lead").length === 0 || kf("main p.kagura-lead .bw").length >= 1), "県・種類のページの冒頭の説明は、ことばの切れ目で改行する(.bw)"); }

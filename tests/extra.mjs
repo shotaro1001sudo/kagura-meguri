@@ -28,7 +28,7 @@ export async function extraTests({ ok, section, read, htmls, rel, OUT, build, ha
   ok(cheerio.load(rd("kagura/高千穂神楽.html"))("body").text().includes("毎晩の神楽"), "神楽の種類ページに定期公演が出る");
   const rn = cheerio.load(rd("regular/r-nightly.html"));
   const th = rn("table.info th").map((_, e) => rn(e).text()).get();
-  ok(["公演日時", "休演日", "会場", "料金", "予約要否", "予約・受付方法"].every((x) => th.includes(x)) && !th.includes("所在地") && rn("table.info .addr").text().length > 0, "定期公演の詳細に 公演日時・休演日・会場(所在地を含む)・料金・予約要否・予約受付方法 が出る", th.join(","));
+  ok(["公演日時", "休演日", "会場", "料金", "予約・受付方法"].every((x) => th.includes(x)) && !th.includes("予約要否") && !th.includes("所在地") && rn("table.info .addr").text().length > 0, "定期公演の詳細に 公演日時・休演日・会場(所在地を含む)・料金・予約受付方法 が出る(予約要否は受付方法の欄にまとめ、未確認と受付方法の文が食い違わない)", th.join(","));
   ok(rn(".keyinfo a.tomap[href*='google.com/maps']").length === 1 && rn("#map").length === 0, "定期公演の詳細も、会場の欄から Google マップで地図・経路を見る");
   ok(rn("body").text().includes("出典: テスト協会(2026年10月9日確認)"), "出典と確認日が出る");
   const rx = rd("regular/r-xss.html");

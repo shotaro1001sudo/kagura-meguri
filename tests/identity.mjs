@@ -30,9 +30,10 @@ export function identityTests({ ok, section, OUT, build }) {
     ok(read(join(OUT, "yuji-syuku-OFL.txt")) === read("assets/vendor/yuji-syuku/OFL.txt"), "題字の著作権表示と利用許諾を同梱する");
     const en = cheerio.load(read(join(OUT, "en/index.html")));
     const jaFonts = new URL(home("#gf").attr("href")).searchParams.getAll("family");
-    ok(jaFonts.length === 1 && jaFonts[0] === "Zen Old Mincho:wght@500;600", "日本語の本文と操作には同じ明朝体だけを取得する");
+    ok(jaFonts.length === 1 && jaFonts[0] === "Zen Old Mincho:wght@500;600", "日本語のページで取得する Web フォントは明朝体だけ(ゴシック体は端末のもの)");
     const edition = read(join(OUT, style));
-    ok(/html\[lang=ja\]\s*\{[^}]*--serif:\s*"Zen Old Mincho"[^}]*--sans:\s*var\(--serif\)/.test(edition), "共通部品も日本語の本文・見出しと同じ書体を使う");
+    // 2026-12-20 運営者の依頼: 見出し・本文は明朝体、操作と補足情報(会場・料金・注記など)は端末のゴシック体
+    ok(/html\[lang=ja\]\s*\{[^}]*--serif:\s*"Zen Old Mincho"[^}]*--sans:\s*"Hiragino Sans"/.test(edition) && /html\[lang=ja\] body \{ font-family:var\(--serif\) \}/.test(edition) && /html\[lang=ja\] :where\([^)]*button[^)]*\.meta[^)]*\.info[^)]*\) \{ font-family:var\(--sans\) \}/.test(edition), "日本語の見出し・本文は明朝体、操作と補足情報はゴシック体(Web フォントは明朝体だけ)");
     ok(!en('link[as="font"]').length && !en("#gf").attr("href").includes("Zen+Old+Mincho"), "日本語のページだけに題字の先読みと和文の明朝を指定する");
   }
   { const css = readFileSync("scripts/style.css", "utf8");

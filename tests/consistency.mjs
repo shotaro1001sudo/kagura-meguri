@@ -35,9 +35,10 @@ export function consistencyTests({ ok, section, OUT, build }) {
   };
   const ev = JSON.parse(read("tests/fixtures/events.test.json")).find((e) => e.status === "published" && e.lat != null && e.start >= "2026-10-10");
   const o = orderOf(`events/${ev.id}.html`);
-  ok(o.map != null && o.map < o.source && (o.stay == null || (o.map < o.stay && o.stay < o.source)) && (o.related == null || o.source < o.related), "開催ページ: 要点(会場の欄の地図・経路) → 宿の案内(右のカード) → 出典・ガイドの案内 → あわせて観たい神楽 の順", JSON.stringify(o));
+  // 2026-12-20 運営者の依頼: 「あわせて観たい神楽」は要点のまとまりの最後(スマホで、旅の準備の枠より先に見える)
+  ok(o.map != null && o.map < o.source && (o.stay == null || (o.map < o.stay && o.stay < o.source)) && (o.related == null || (o.map < o.related && o.related < o.source && (o.stay == null || o.related < o.stay))), "開催ページ: 要点(会場の欄の地図・経路) → あわせて観たい神楽 → 旅の準備(宿の案内) → 出典・ガイドの案内 の順", JSON.stringify(o));
   const r = orderOf("regular/r-weekly.html");
-  ok(r.map != null && r.map < r.source && (r.stay == null || (r.map < r.stay && r.stay < r.source)) && r.related != null && r.source < r.related, "定期公演ページも、要点のあとに宿の案内、「あわせて観たい神楽」が最後にある", JSON.stringify(r));
+  ok(r.map != null && r.map < r.source && (r.stay == null || (r.map < r.stay && r.stay < r.source)) && r.related != null && r.map < r.related && r.related < r.source && (r.stay == null || r.related < r.stay), "定期公演ページも、要点のあとに「あわせて観たい神楽」、そのあとに旅の準備(宿の案内)", JSON.stringify(r));
 
   section("そろい方: 見出しの階層・押しやすさ・古い CSS");
   ok(home("#list .card h3").length > 0 && !home("#list h4,.mgroup").length && page("month/2026-11.html")(".card h3").length > 0, "トップと月別は同じ階層で公演名を出す");
