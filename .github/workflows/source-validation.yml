@@ -21,5 +21,8 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version: 24
+          cache: npm
+      # 岩手県のアダプタ(iwate-kagura-table)が cheerio を使うため、依存を入れてから実ページを検証する
+      - run: npm ci
       - run: node tests/national-sources.mjs
       - run: node scripts/check-national-sources.mjs
