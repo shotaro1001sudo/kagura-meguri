@@ -4989,5 +4989,25 @@
     "geoPrecision": "city",
     "end": "2026-12-20T16:00",
     "checked": "2026-12-15"
+  },
+  {
+    "id": "niyodogawa-ikegawa-mainosame-2026-12-31",
+    "name": "池川神楽 舞納め・舞初め",
+    "kagura": "土佐の神楽",
+    "prefecture": "高知県",
+    "city": "吾川郡仁淀川町",
+    "venue": "池川神社",
+    "address": "土居甲907-1",
+    "start": "2026-12-31T23:30",
+    "fee": "",
+    "reservationStatus": "unknown",
+    "url": "https://www.niyodogawa.tv/schedule/schedule-23214/",
+    "description": "大みそかの夜から元日にかけて池川神社で行われる、池川神楽の舞納め・舞初めです。地域への感謝と、翌年も神楽を無事に行えるよう祈る行事で、宮祓いや天磐土開舞、四天の舞などが舞われます。23:30ごろから1時間ほどの予定で、時間や天候によって内容が変わることがあります(駐車場は池川中学校)。",
+    "source": "仁淀川町観光協会「池川神楽 舞納め・舞初め」",
+    "checked": "2026-12-19",
+    "status": "published",
+    "lat": 33.60625,
+    "lng": 133.16565,
+    "geoPrecision": "area"
   }
 ]
