@@ -29,7 +29,11 @@ export function identityTests({ ok, section, OUT, build }) {
     ok(bytes.toString("ascii", 0, 4) === "wOF2" && bytes.length <= 12 * 1024, "題字は軽量な WOFF2 ファイルで配信する");
     ok(read(join(OUT, "yuji-syuku-OFL.txt")) === read("assets/vendor/yuji-syuku/OFL.txt"), "題字の著作権表示と利用許諾を同梱する");
     const en = cheerio.load(read(join(OUT, "en/index.html")));
-    ok(home("#gf").attr("href").includes("Zen+Old+Mincho") && !en('link[as="font"]').length && !en("#gf").attr("href").includes("Zen+Old+Mincho"), "日本語のページだけに題字の先読みと和文の明朝を指定する");
+    const jaFonts = new URL(home("#gf").attr("href")).searchParams.getAll("family");
+    ok(jaFonts.length === 1 && jaFonts[0] === "Zen Old Mincho:wght@500;600", "日本語の本文と操作には同じ明朝体だけを取得する");
+    const edition = read(join(OUT, style));
+    ok(/html\[lang=ja\]\s*\{[^}]*--serif:\s*"Zen Old Mincho"[^}]*--sans:\s*var\(--serif\)/.test(edition), "共通部品も日本語の本文・見出しと同じ書体を使う");
+    ok(!en('link[as="font"]').length && !en("#gf").attr("href").includes("Zen+Old+Mincho"), "日本語のページだけに題字の先読みと和文の明朝を指定する");
   }
   { const css = readFileSync("scripts/style.css", "utf8");
     ok(css.includes('grid-template-areas:"logo nav"') && /\.top \.logo\{grid-area:logo;align-self:center;[^}]*font-size:var\(--fs-logo\)\}/.test(css) && /\.top \.logo img\{width:46px;height:46px\}/.test(css) && /@media\(min-width:1024px\) and \(max-width:1199px\)\{\.top \.logo\{font-size:var\(--fs-xl\)[;}]/.test(css), "PCのヘッダー: ロゴ(シンボルとサイト名)は大きくし、メニューと一列にそろえる(1024〜1199px は帯が折れないよう少し小さく。2026-11-16 運営者の依頼)"); }

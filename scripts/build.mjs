@@ -514,11 +514,11 @@ const navLink = ([h, t, group, place], active, en = false) => {
 };
 // スマホの三本線メニュー: JS が動くときだけ、ボタンを出して、メニューを畳む(JS がなければ、メニューは常に見える)
 const NAV_SCRIPT = `(function(){var h=document.documentElement,w=window,q=false;function sc(){q=false;h.classList.toggle('scrolled',(w.pageYOffset||0)>8)}w.addEventListener('scroll',function(){if(!q){q=true;w.requestAnimationFrame(sc)}},{passive:true});sc();var b=document.getElementById('menubtn'),n=document.getElementById('gnav');if(!b||!n)return;document.documentElement.classList.add('navjs');b.hidden=false;function set(o){b.setAttribute('aria-expanded',String(o));n.classList.toggle('open',o)}b.addEventListener('click',function(){set(b.getAttribute('aria-expanded')!=='true')});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&b.getAttribute('aria-expanded')==='true'){set(false);b.focus()}})})()`;
-// 題字は日本語の固定文言のみ。見出しと説明には明朝、操作・日時・料金にはゴシックを使う。
+// 筆文字はサイト名と表紙の固定文言のみ。日本語の本文・操作・数字は同じ明朝体を使う。
 const TITLE_FONT = "kagura-heading-v1.woff2";
 const fontUrl = en => en
   ? "https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&family=Zen+Kaku+Gothic+New:wght@400;500&display=swap"
-  : "https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500&family=Zen+Old+Mincho:wght@500;600&display=swap";
+  : "https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@500;600&display=swap";
 const FONT_SCRIPT = `(function(){var l=document.getElementById('gf');if(l)l.addEventListener('load',function(){l.media='all'})})()`;
 
 // 共有用の画像(1200x630)。トップの絵とサイト名から、scripts/make-og.mjs で作って assets/ に置いている
@@ -1322,7 +1322,7 @@ function performanceInfo(x, { regular = false, ended = false } = {}) {
   const unknown = (!regular && x.timeUnknown) || !x.venue || !x.fee || booking === "要確認";
   const row = (label, html) => html ? `<tr><th>${label}</th><td>${html}</td></tr>` : "";
   const textRow = (label, text) => row(label, text && cellLines(text));
-  const calendar = regular || ended ? "" : `<a class="tocal" href="${esc(gcalEvent(x))}" target="_blank" rel="noopener">Googleカレンダーに${!x.timeUnknown && !x.end ? "仮登録(終了未確認)" : "追加"}</a>`;
+  const calendar = regular || ended ? "" : `<a class="tocal" href="${esc(gcalEvent(x))}" target="_blank" rel="noopener">Googleカレンダーに${!x.timeUnknown && !x.end ? "<span>仮登録(終了未確認)</span>" : "追加"}</a>`;
   const dates = regular
     ? row("公演日時", x.schedule && scheduleCell(x.schedule)) + textRow("期間", x.season) +
       textRow("休演日", x.closed || x.closedDates?.map(d => `${+d.slice(0, 2)}月${+d.slice(3)}日`).join("、"))
