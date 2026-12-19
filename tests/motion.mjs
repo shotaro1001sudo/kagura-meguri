@@ -39,11 +39,8 @@ export async function motionTests({ ok, section, OUT }) {
   const sp = $(".sparks");
   ok(sp.length === 1 && sp.attr("aria-hidden") === "true" && sp.find("i").length === 12 && sp.find("a,button,input").length === 0, "火の粉: 装飾(aria-hidden)・12個・操作できる要素を含まない");
   ok((css.match(/\.sparks i:nth-child\(\d+\)\{/g) ?? []).length === 12, "火の粉の位置・速さの設定が、12個ぶんある");
-  const spl = $(".splash");
-  ok(spl.length === 1 && spl.attr("aria-hidden") === "true" && spl.parents("main").length === 0 && spl.find("a,button,input").length === 0 && spl.text().trim() === "神楽めぐり", "オープニング: トップに1つ・装飾(aria-hidden)・main の外(fixed の基準を画面にする)・操作できる要素を含まない");
-  ok(/\.splash\{display:none\}/.test(css) && /\.intro \.splash\{display:flex/.test(css) && /\.intro\.unsplash \.splash\{/.test(css), "オープニング: intro のときだけ出し、押すとすぐ消える(普段・2回目・動きを減らす設定では出さない)");
-  ok(!/class="splash"/.test(read(join(OUT, "calendar.html"))), "オープニング: トップ以外のページには置かない");
-  ok(/\.intro\{--sd:2\.3s\}/.test(css) && /\.intro \.splash\{[^}]*animation:splashout \.8s 2\.3s/.test(css), "オープニング: ロゴの演出は約2.3秒(運営者の指定)。見出しはそのあと間をおいて1文字ずつ");
+  ok(!$(".splash").length && !/class="splash"/.test(read(join(OUT, "calendar.html"))), "表紙と検索を覆うオープニングを出さない");
+  ok(/\.intro \.top \.logo img\{animation:emblem 2\.3s/.test(css) && !/\.intro \.top \.wrap\{animation:/.test(css), "初回の2.3秒の演出はヘッダーロゴのみに限定する");
   ok(read(join(OUT, "index.html")) === home && !/class="js/.test(home.slice(0, 200)), "HTMLの時点では、js / intro クラスが付いていない(スクリプトが付ける)");
 
   section("動き: JS(視差・導入・動かさないページ)を jsdom で動かす");
@@ -70,12 +67,8 @@ export async function motionTests({ ok, section, OUT }) {
     const t = await run("index.html");
     ok(t.h.classList.contains("js") && t.h.classList.contains("intro"), "ふつうの環境: トップの最初の訪問で、js と intro が付く");
     ok(t.errs.length === 0, "スクリプトのエラーがない", t.errs.join(";"));
-    const spEl = t.d.querySelector(".splash");
-    spEl.dispatchEvent(new t.w.Event("animationstart"));
-    ok(spEl.style.pointerEvents === "none" && !t.h.classList.contains("unsplash"), "オープニング: 画面が消えはじめたら、押しても受け止めない(下のメニューを、すぐ押せる)");
-    spEl.style.pointerEvents = "";
-    spEl.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true }));
-    ok(t.h.classList.contains("unsplash") && spEl.style.pointerEvents === "none", "オープニング: 押すと、すぐ消す(unsplash が付き、以後は押しても受け止めない)");
+    ok(!t.d.querySelector(".splash") && !t.d.querySelector(".cover-search").hidden, "最初の訪問でも検索できる");
+    ok(t.d.querySelector(".cover-search").method === "get" && t.d.querySelector(".cover-search").action.endsWith("/calendar.html"), "検索の入口は日程一覧の共通URL");
     const heroIO = t.ios.find((io) => io.els.length === 1);
     ok(t.ios.length === 1 && !t.d.querySelector(".in"), "スクロールで一部だけを出す観察はしない(視差の観察だけ)", String(t.ios.length));
     // 視差

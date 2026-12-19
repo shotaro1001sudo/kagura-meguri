@@ -1,3 +1,5 @@
+import { almanac, detailNav, icon, indexNav, searchBar } from "./lib/discovery.mjs";
+import { createTripSearch, travelArea } from "./lib/trip-search.mjs";
 import { socialEvidenceErrors, isSocialEvent, socialDuplicate, SOCIAL_LABELS, socialPlatform } from './lib/social-evidence.mjs';
 import { sameEvent } from './lib/collect-core.mjs';
 import { cookieControls } from './lib/cookie-controls.mjs';
@@ -291,9 +293,11 @@ const hasAffiliate = rakutenOn || jalanOn || amazonOn || !!(experienceAff.sid &&
 const rakuten = (url) => (rakutenOn ? `https://hb.afl.rakuten.co.jp/hgc/${a.rakutenAffiliateId}/?pc=${encodeURIComponent(url)}&m=${encodeURIComponent(url)}` : url);
 const amazon = (kw) => `https://www.amazon.co.jp/s?k=${encodeURIComponent(kw)}${amazonOn ? `&tag=${a.amazonTag}` : ""}`;
 // 宿の案内に出す地名(会場の市区町村)。
-// 市町村名で探すと遠い宿ばかり出る地域は、近くの宿が出ることを確かめた呼び名で探す(2026-11-11 確認。東栄町 → 奥三河の宿が出る)
-const STAY_AREA = { "東栄町": "奥三河" };
-const stayPlace = (x) => { const c = x.city ? x.city.replace(/^.*郡/, "") : x.prefecture; return STAY_AREA[c] ?? c; };
+const tripSearch = createTripSearch({
+  rows: rakutenOn ? readJson("data/rakuten-stay-issued.json") : [],
+  rakutenOn, jalanOn, esc,
+});
+const showTravel = (e) => (rakutenOn || jalanOn) && e.stayLinks !== false;
 // 外部リンク(アフィリエイト)の属性。報酬の出るリンクは sponsored。クリック数は、アクセス解析(GoatCounter)で数える
 // スマホなど、両サイドのPR枠が出ない画面向けの帯「旅の手配」(公演ページの、宿・体験の枠のすぐ下。2026-11-15 運営者の依頼)
 const prStrip = (x, placement) => prStripHtml({ on: { rakuten: rakutenOn, jalan: jalanOn, jtb: vcRailOn, nta: vcRailOn }, attrs: affAttrs, esc, lead: rentalStripItems(visitorPlanning, x, today, placement, { card: true }), land: true });
@@ -333,34 +337,48 @@ const HOTELS_FILE = process.env.NEARBY_HOTELS_FILE ?? "data/nearby-hotels.json";
 const nearbyHotels = rakutenOn && existsSync(HOTELS_FILE) ? loadHotels(readFileSync(HOTELS_FILE, "utf8"), nowJst) : null;
 /** 開催ページの「会場近くの宿」: 開催日の1泊で、会場の市区町村の宿を探す(これからの開催だけ) */
 function stayBlock(e) {
-  if (e.stayLinks === false || (!rakutenOn && !jalanOn)) return "";
-  const day = e.start.slice(0, 10), place = stayPlace(e);
-  const on = rakutenOn || jalanOn;
-  // 時刻や日またぎだけでは夜公演と断定できないため、宿の案内は時間帯に依存しない。
-  // 枠の中は見出しと宿のボタンだけにする(公演・会場・検索の条件の説明は置かない。2026-10-30 運営者の判断)
-  // 例外(MON-6、2026-11-08 運営者の依頼): 公式の名称・説明に「夜神楽」「夜通し」などがある公演だけ、泊まりが前提になることを一文で伝える
-  // 2026-11-14 運営者の依頼: 文字のボタン(開催日・市町村つきの検索)をやめ、楽天トラベル・じゃらんの公式バナー(画像)にする
+  if (!showTravel(e)) return "";
+  const day = e.start.slice(0, 10), place = travelArea(e);
+  // バナーは総合入口。条件付き検索と区別し、価格・空室を約束しない。
   const links = stayBanners(e.id), night = overnightKagura(e);
   // data-aff-box: 表示・クリックの置き場所の名前(GA4 の affiliate_placement。MEAS-20261117-2)
   return `<aside class="stay" data-aff-box="event_stay" aria-labelledby="stay-h"><h2 id="stay-h">${night ? "泊まりで観る・会場周辺の宿" : "会場周辺の宿"}</h2>
-${night ? `<p class="stay-lead">${cl(`${night === "yokagura" ? "夜神楽" : "この神楽"}は、終わりが深夜や翌朝になることがあります。会場の近くに泊まる予定にしておくと安心です。`)}</p>\n` : ""}${night && nearbyHotels ? hotelCardsHtml(nearbyHotels.byEvent[e.id], { eventId: e.id, fetchedAt: nearbyHotels.fetchedAt, esc, attrs: (n) => affAttrs(true, n) }) : ""}${links}
-<details class="stay-note"><summary>ご注意</summary><p class="meta annotation">宿は、リンク先で宿泊日(${esc(jpDate(day))})と人数を選び、${esc(place)}周辺で探してください。</p></details>
-${prNote(on)}</aside>`;
+${night ? `<p class="stay-lead">${cl(`${night === "yokagura" ? "夜神楽" : "この神楽"}は、終わりが深夜や翌朝になることがあります。泊まる場合は、終演後にチェックインできるか宿にご確認ください。`)}</p>\n` : ""}${night && nearbyHotels ? hotelCardsHtml(nearbyHotels.byEvent[e.id], { eventId: e.id, fetchedAt: nearbyHotels.fetchedAt, esc, attrs: (n) => affAttrs(true, n) }) : ""}
+<p class="trip-area">${esc(place)}周辺 <span>${day === today ? "本日" : day < today ? "開始日を過ぎています" : esc(mdw(day)) + " 開催"}</span></p>
+${tripSearch(e, { today })}
+<p class="trip-hint">バナーから探す場合は、宿泊日と地域をリンク先で選んでください。</p>${links}
+<details class="stay-note"><summary>ご注意</summary><p class="meta annotation">${esc(place)}周辺で宿を探す際は、宿泊日・人数・会場までの距離を予約前にご確認ください。同じ地名の宿が出ることがあります。</p></details>
+${prNote(true)}</aside>`;
 }
 
 /** 種類・都道府県・定期公演のページの宿の案内(日付なし)。見出しは、会場が決まっていれば「会場周辺の宿」(開催ページと同じ言葉。2026-11-15 の監査で「会場近くの宿」からそろえた)、県・種類のページは「◯◯県の宿」 */
-function affiliateBlock(e, { overnight = [] } = {}) {
-  if (!rakutenOn && !jalanOn && !amazonOn) return "";
-  // 宿は、楽天トラベル・じゃらんの公式バナー(画像)。定期公演のページも同じ(2026-11-14 運営者の依頼で、文字のボタンから置き換え)
-  const bn = stayBanners(e.id ?? e.prefecture);
+function affiliateBlock(e, { overnight = [], recurring = [] } = {}) {
+  if (!showTravel(e) && !amazonOn) return "";
+  // 地域の入口では、実際に日程を載せている開催地から2カ所まで案内。県外・休演・掲載終了は除外。
+  const bn = showTravel(e) ? stayBanners(e.id ?? e.prefecture) : "";
+  let targeted = "";
+  if (bn && e.id && !regPause(e)) targeted = tripSearch(e, { today, regular: true });
+  if (bn && !e.id) {
+    const byArea = new Map();
+    const places = [...overnight.filter(isUpcoming), ...recurring.filter(r => !regPause(r))];
+    for (const x of places) {
+      if (x.prefecture !== e.prefecture || !x.city || x.stayLinks === false) continue;
+      const place = travelArea(x);
+      if (byArea.has(place)) continue;
+      const link = tripSearch(x, { today, regular: true, single: true });
+      if (link) byArea.set(place, link);
+      if (byArea.size === 2) break;
+    }
+    if (byArea.size) targeted = `<div class="trip-cities">${[...byArea.values()].join("")}</div>`;
+  }
   const goods = amazonOn ? `<div class="afflist"><a href="${esc(amazon(e.kagura || "神楽"))}" ${affAttrs(true, `aff-amazon/${e.prefecture}`)}><b>神楽の本・グッズ</b><small>Amazon</small></a></div>` : "";
-  return `<aside class="aff" data-aff-box="travel_block"><h2>${e.venue ? "会場周辺の宿" :`${esc(e.prefecture)}の宿`}</h2>${overnightPicks(overnight)}${goods}${bn}${prNote(!!bn || amazonOn)}</aside>`;
+  return `<aside class="aff" data-aff-box="travel_block"><h2 id="stay-h">${e.venue ? "会場周辺の宿" :`${esc(e.prefecture)}の宿`}</h2>${overnightPicks(overnight)}${goods}${targeted}${bn}${prNote(!!bn || amazonOn)}</aside>`;
 }
 // 県・種類のページの宿の枠に、泊まりがけになる開催(夜神楽・夜通し。overnightKagura)を近い順に3つまで(ADV-20261124-1)。
 // GA4(2026-10-27〜11-23): 宿のバナーは、開催ページの宿の枠(日付の決まった泊まり)ではよく押され、日付のない県・種類のページの枠ではほぼ押されない。
 // 押されたのは夜神楽・花祭など泊まりが前提の開催のページ。県・種類のページから、その開催のページ(その日の会場周辺の宿)へ渡す
 const overnightPicks = (list) => {
-  const picks = list.filter((x) => isUpcoming(x) && x.stayLinks !== false && overnightKagura(x)).sort((a, b) => a.start.localeCompare(b.start)).slice(0, 3);
+  const picks = list.filter((x) => showTravel(x) && isUpcoming(x) && x.stayLinks !== false && overnightKagura(x)).sort((a, b) => a.start.localeCompare(b.start)).slice(0, 3);
   return picks.length ? `<p class="stay-cond"><span>泊まりがけになる開催</span></p><ul class="stay-events">${picks.map((x) => `<li><a href="/events/${x.id}.html"><span class="md">${esc(mdw(x.start.slice(0, 10)))}</span>${esc(x.name)}</a></li>`).join("")}</ul><p class="meta stay-events-note">開催のページで、その日の会場周辺の宿を探せます。</p>` : "";
 };
 /** 都道府県のページの「◯◯県の体験」。宿の枠のすぐ下に、宿の枠と同じ形で(2026-11-15 運営者の依頼) */
@@ -426,14 +444,16 @@ const HEAD_MOTION = `(function(d){var h=d.documentElement,w=window;try{if(!w.Int
 
 // ---------- デザイン ----------
 const css = lf(readFileSync("scripts/style.css", "utf8")) + "\n" + motionCss;
+const edition = lf(readFileSync("scripts/edition.css", "utf8"));
+const editionPath = `/edition-${createHash("sha256").update(edition).digest("hex").slice(0, 12)}.css`;
 // メインメニュー: 「探し方」で並べる。[行き先, 表示, このメニューが「今いる場所」になるページ(active の値), PC での置き場所, PC の帯での短い表示]
 // PC(1024px〜)は2段: 下の段の帯に読者向けの7つ(絵と短い名前)、上の細い段に主催者・広告主向けの2つ("sub")。
 // スマホ・タブレットの開くメニューは、9つ全部を絵と文字のカードで並べる
 const NAV = [
   ["/", "開催予定", ["/"]],
-  ["/calendar.html", "日付・会場・キーワードから探す", ["/calendar.html", "/weekend.html", "/this-month.html", "/month/"], "", "日付・会場・キーワード"],
-  ["/map.html", "地図で探す", ["/map.html"], "", "地図"],
-  ["/kagura/", "種類で探す", ["/kagura/"], "", "種類"],
+  ["/calendar.html", "日付・会場・キーワードから探す", ["/calendar.html", "/weekend.html", "/this-month.html", "/month/"], "", "公演検索"],
+  ["/map.html", "地図で探す", ["/map.html"], "", "地図で探す"],
+  ["/kagura/", "種類で探す", ["/kagura/"], "", "神楽の種類"],
   ["/quiz.html", "神楽の好み診断", ["/quiz.html"], "", "好み診断"],
   ["/guide.html", "神楽を初めて観る方へ", ["/guide.html"], "", "初めての方へ"],
   ["/history/", "神楽の歴史", ["/history/"], "", "歴史"],
@@ -501,6 +521,13 @@ const NOTE_RE = /<p class="meta annotation"(?![^>]*\bid=)[^>]*>([\s\S]*?)<\/p>/g
 const VC_NOTE = "じゃらんの広告表示時には外部への通信が発生します。";
 // 公演の説明: 話題が変わるところで行を分ける(日時・料金・行き方などの話と、公演の中身の話を、同じ行に続けない)。
 // 同じ話題が4文以上続くときは、スマホで1つの塊にならないよう、2文ずつの行に分ける。文は変えない(分け方は phrases.mjs の topicGroups)
+// 長い説明は最初の一文と開閉可能な全文に分ける。途中では切らない。
+const programIntro = (text) => {
+  if (!text) return "";
+  const parts = sentencesOf(text);
+  if (/中止|延期|変更|締切|締め切|先着|満席|受付終了|完売|危険|注意|禁止|要予約|要申込|事前予約|通行止/.test(text) || text.length < 155 || parts.length < 2 || parts[0].length > text.length - 36) return descParas(text);
+  return descParas(parts[0]) + `<details class="program-more"><summary>公演内容・注意事項を読む</summary>${descParas(parts.slice(1).join(""))}</details>`;
+};
 const descParas = (s = "") => (String(s).trim() ? `<p>${topicLines(String(s).trim())}</p>` : "");
 // ページ下の注記: ほかの場所(宿の枠の条件、各広告の枠の「PR」、免責事項のページ)で伝わっている注意はくり返さない。
 // 広告の注記は、ページごとに1行へまとめる(各広告の枠の「PR」はそのまま残る)
@@ -528,7 +555,7 @@ const collectNotes = (body) => {
   const shown = tidyNotes(notes, body.includes("data-vc-ad="));
   return shown.length ? `${out}<section class="page-notes" aria-label="出典・注記・広告について"><h2>出典・注記</h2>${shown.map((n) => `<p>${n}</p>`).join("")}</section>` : out;
 };
-const layout = ({ title, desc, path, body, ld, head = "", splash = "", active = "", noindex = false, withForm = false, ogType = "website", lang = "ja", alts = [], wide = false, railCar = "" }) => {
+const layout = ({ title, desc, path, body, ld, head = "", active = "", noindex = false, withForm = false, ogType = "website", lang = "ja", alts = [], wide = false, railCar = "" }) => {
   const en = lang === "en";
   const quizOffer = !en && !noindex && !withForm && (path === '/' || /^\/(calendar|map|weekend|this-month)\.html$/.test(path) || /^\/(events|regular|pref|month|kagura)\//.test(path));
   // Local CMP loads after parsing; analytics/ads remain closed until an explicit choice.
@@ -549,15 +576,15 @@ const layout = ({ title, desc, path, body, ld, head = "", splash = "", active = 
 <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48"><link rel="icon" href="/symbol-96.png" type="image/png" sizes="96x96"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link id="gf" rel="stylesheet" href="${FONT_URL}" media="print"><script>${FONT_SCRIPT}</script><noscript><link rel="stylesheet" href="${FONT_URL}"></noscript>
-${ga4Bootstrap}<style>${css}</style>${head}
+${ga4Bootstrap}<style>${css}</style><link rel="stylesheet" href="${editionPath}">${head}
 ${GOATCOUNTER}
 ${ld ? `<script type="application/ld+json">${ldJson(ld)}</script>` : ""}</head><body>
-${splash}<a class="skip" href="#main">${en ? "Skip to content" : "本文へ移動"}</a>
-<header class="top"><div class="wrap"><a class="logo" href="${en ? "/en/" : "/"}"><img src="/symbol-96.png" alt="" width="32" height="32">${en ? "Kagura Meguri" : esc(cfg.siteName)}</a><button class="menubtn" id="menubtn" type="button" aria-expanded="false" aria-controls="gnav" hidden><span class="bars" aria-hidden="true"></span>${en ? "Menu" : "メニュー"}</button><nav id="gnav" aria-label="${en ? "Main menu" : "メインメニュー"}">${(en ? EN_NAV.map((x) => (x[1] === "日本語" ? [alts.find(([l]) => l === "ja")?.[1] ?? "/", x[1], x[2]] : x)) : NAV).map((x) => navLink(x, active, en)).join("")}</nav>${en ? "" : subNav(active)}</div></header><script>${NAV_SCRIPT}</script>
-${rail}<div class="wrap${wide ? " wide" : ""}"><main id="main">${en ? body : collectNotes(body)}</main>
+<a class="skip" href="#main">${en ? "Skip to content" : "本文へ移動"}</a>
+<header class="top"><div class="wrap"><a class="logo" href="${en ? "/en/" : "/"}"><img src="/symbol-96.png" alt="" width="32" height="32">${en ? "Kagura Meguri" : esc(cfg.siteName)}</a>${en ? "" : `<a href="/calendar.html" class="mobile-find">${icon("search")}公演検索</a>`}<button class="menubtn" id="menubtn" type="button" aria-expanded="false" aria-controls="gnav" hidden><span class="bars" aria-hidden="true"></span>${en ? "Menu" : "メニュー"}</button><nav id="gnav" aria-label="${en ? "Main menu" : "メインメニュー"}">${(en ? EN_NAV.map((x) => (x[1] === "日本語" ? [alts.find(([l]) => l === "ja")?.[1] ?? "/", x[1], x[2]] : x)) : NAV).map((x) => navLink(x, active, en)).join("")}</nav>${en ? "" : subNav(active)}</div></header><script>${NAV_SCRIPT}</script>
+${rail}<div class="wrap${wide ? " wide" : ""}"${path === "/" ? " data-cover" : ""}><main id="main">${en ? body : collectNotes(body)}</main>
 ${en ? EN_FOOTER : `<footer><nav class="fnav" aria-label="サイトについて">${FOOT_LINKS}</nav><p class="copy">© ${esc(cfg.siteName)}</p></footer>`}${cookieControls(en)+clientJs("cookie-controls")}${rail ? clientJs("side-rail") : ""}</div>
 ${quizOffer ? `<aside id="quiz-offer" class="quiz-offer" role="region" aria-labelledby="quiz-offer-title" aria-describedby="quiz-offer-desc" hidden><button type="button" class="linkbtn quiz-close" aria-label="診断の案内を閉じる">閉じる</button><p id="quiz-offer-title">気になる神楽、まだ迷っていますか？</p><p id="quiz-offer-desc">${questions.length}問で、好きな舞の雰囲気を探せます。</p><a class="btn" href="/quiz.html">好みから探す</a></aside>${clientJs('quiz-offer')}` : ''}
-${body.includes('class="stay-banner') ? clientJs("ad-fallback") : ""}${body.includes('class="d-side"') ? clientJs("side-follow") : ""}${body.includes('class="experience-region"') || body.includes('class="kfold"') ? clientJs("details-target") : ""}${body.includes('class="read-layout"') ? clientJs("reader") : ""}${body.includes('class="octa-bar"') ? clientJs("organizers") : ""}${withForm ? `<script>${formScript(cfg)}</script>` : ""}${cfg.analyticsId ? clientJs("affiliate") + clientJs("analytics-events") : ""}<script>${MOTION_JS}</script></body></html>`;
+${/stay-banner|nearby-banner|pick has-img|strip-banner|rail-banner/.test(body + rail) ? clientJs("ad-fallback") : ""}${body.includes('class="d-side"') ? clientJs("side-follow") : ""}${body.includes('class="experience-region"') || body.includes('class="kfold"') ? clientJs("details-target") : ""}${body.includes('class="read-layout"') ? clientJs("reader") : ""}${body.includes('class="octa-bar"') ? clientJs("organizers") : ""}${withForm ? `<script>${formScript(cfg)}</script>` : ""}${cfg.analyticsId ? clientJs("affiliate") + clientJs("analytics-events") : ""}<script>${MOTION_JS}</script></body></html>`;
   // インラインのスクリプト/スタイルのハッシュを集めて、このページ専用の CSP(コンテンツの許可リスト)を <meta> に入れる
   return html.replace('<head><meta charset="utf-8">', `<head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${cspFor(html, cfg)}">`);
 };
@@ -720,7 +747,8 @@ const wkEvents = upcoming.filter((e) => wk.days.some((d) => onDay(e, d)));
 const wkRegs = regularDates(wk.days), wkDaily = dailyIn(wk.days);
 const wkCount = wkEvents.length + wkRegs.reduce((n, x) => n + x.dates.length, 0);
 const mk = today.slice(0, 7), tmLabel = monthLabel(mk);
-const monthEnd = addDays(`${addDays(`${mk}-28`, 4).slice(0, 7)}-01`, -1);
+const lastOfMonth = key => addDays(`${addDays(`${key}-28`, 4).slice(0, 7)}-01`, -1);
+const monthEnd = lastOfMonth(mk);
 const monthDays = daysBetween(today, monthEnd);
 const tmEvents = upcoming.filter((e) => e.start.slice(0, 7) <= mk);
 const tmRegs = regularDates(monthDays), tmDaily = dailyIn(monthDays);
@@ -742,6 +770,7 @@ const fudaLinks = [
 ].map(([href, label, note, cls]) => `<a href="${href}"${cls ? ` class="${cls}"` : ""}><b>${label}</b>${note ? `<small>${note}</small>` : ""}</a>`).join("");
 
 rmSync(OUT, { recursive: true, force: true });
+write(`dist${editionPath}`, edition);
 
 // クライアント用の軽量データ (地図・日付と場所の検索)
 const lite = events.map((e) => { const { id, name, kagura, prefecture, city, venue, description, start, end, sessions, lat, lng, fee, timeUnknown } = e; return { id, name, kagura, prefecture, city, venue, description, reservation: reservationLabel(e), start, end, sessions, lat, lng, fee, timeUnknown, up: isUpcoming(e) }; });
@@ -773,7 +802,7 @@ const regionCounts = (list) => JSON.stringify(Object.fromEntries([...regionsUsed
 const homeAll = homeMonths.flatMap((k) => monthMap.get(k));
 // 一覧の途中の帯(2026-11-15 運営者の依頼「スマホ版は今週末・今月の一覧と同じように」): 見えている開催の5件ごとに、何本目かで中身を分けた帯(横長)をはさむ。
 // 地方・県で絞ったり「すべて見る」を押したりすると見えている開催が変わるので、ブラウザ(home.js)が帯を置き直す。使わない帯は #home-pr-pool に隠しておく。
-// 両サイドのPR枠が出る画面(幅 1280px 以上)では出さない。協賛のマス(lead)は、絞り込みで前の5件が変わるので入れない
+// 両サイドのPR枠が出る画面(トップでは幅 1580px 以上)では出さない。協賛のマス(lead)は、絞り込みで前の5件が変わるので入れない
 const homeStrips = Array.from({ length: inlistCount(homeAll.length, STRIP_EVERY) }, (_, k) => inlistStrip("/", k, { land: true })).map((h, k) => (h ? `<div class="home-pr" data-k="${k}">${h}</div>` : ""));
 const homeShown = Math.min(HOME_CAP, homeAll.length);
 let homeIdx = 0;
@@ -788,7 +817,14 @@ const showAll = homeAll.length > HOME_CAP ? `<p class="more"><a class="btn ghost
 const prefButtons = regionsUsed.length ? `<div class="regions prefs" role="group" aria-label="都道府県で絞り込む" hidden><button type="button" data-p="" aria-pressed="true">すべての県</button>${prefsUsed.map((p) => `<button type="button" data-p="${esc(p)}" data-in="${regionOf(p)}" aria-pressed="false" hidden>${esc(p)}</button>`).join("")}</div>` : "";
 const laterLinks = laterMonths.length ? `<div class="laterwrap"><h3 class="mhead">この先の開催</h3><div class="taglist later">${laterMonths.map((k) => { const l = monthMap.get(k); return `<a class="tag" href="/month/${k}.html" data-n="${l.length}" data-c="${esc(regionCounts(l))}">${monthShort(k)} <span>${l.length}件</span></a>`; }).join("")}</div></div>` : "";
 const regionButtons = regionsUsed.length > 1 ? `<div class="regions" role="group" aria-label="地方で絞り込む" hidden><button type="button" data-r="" aria-pressed="true">全国</button>${regionsUsed.map((r) => `<button type="button" data-r="${r}" aria-pressed="false">${r}</button>`).join("")}</div>` : "";
-// 見出しは、1文字ずつ、読む順に(上から)現れる。--i が、何文字目か(motion.css の遅延になる)
+const nightGuide = (list) => {
+  const seen = new Set();
+  const picks = list.filter(e => {
+    if (e.stayLinks === false || !overnightKagura(e) || seen.has(e.city) || e.start.slice(0,10) <= today) return false;
+    seen.add(e.city); return true;
+  }).slice(0, 3);
+  return picks.length ? `<section class="night-guide"><h2>夜の神楽を訪ねて</h2><p>帰りの交通や宿も、日程と一緒に。</p>${picks.map(e => `<a href="/events/${esc(e.id)}.html"><small>${esc(mdw(e.start.slice(0,10)))}　${esc(e.prefecture)}</small>${esc(e.name)}</a>`).join("")}</section>` : "";
+};
 let heroCh = 0;
 const HERO_H1 = [["神話を受け継ぐ", "舞を、"], ["この目で。"]].map((line) => line.map((t) => `<span class="ph">${[...t].map((c) => `<span class="ch" style="--i:${heroCh++}">${c}</span>`).join("")}</span>`).join("")).join("<br>");
 write("dist/index.html", layout({
@@ -799,23 +835,26 @@ write("dist/index.html", layout({
   // サイト名: 検索結果に、ドメイン名ではなく「神楽めぐり」と出すための情報(トップページの WebSite)
   ld: [{ "@context": "https://schema.org", "@type": "WebSite", name: cfg.siteName, alternateName: ["かぐらめぐり", "Kagura Meguri"], url: `${cfg.baseUrl}/`, inLanguage: "ja", description: cfg.description, publisher: ORG_LD },
     itemListLd("開催予定の神楽", upcoming.map((e) => ({ href: `/events/${e.id}.html`, name: e.name })))].filter(Boolean),
-  // オープニング(最初の訪問だけ、ロゴが現れて消える)。main の外に置く(main は出現の動きで translate するため、fixed の基準が main になってしまう)
-  splash: `<div class="splash" aria-hidden="true"><img src="/symbol.png" width="96" height="96" alt=""><b>${esc(cfg.siteName)}</b></div>`,
-  body: `<section class="home-discovery" aria-label="神楽の公演を探す">
-<p class="discovery-title">全国の神楽、公演日程を探す</p>
+  body: `<div class="front"><section class="home-discovery" aria-label="神楽の公演を探す">
+<p class="discovery-title">全国の神楽公演案内</p>
 <nav class="quick fuda" aria-label="公演を探す">${fudaLinks}</nav>
 </section>
 <section class="hero home-hero">
 <picture class="hero-art"><source media="(max-width: 640px)" srcset="/hero-sp.webp" width="1122" height="1402"><img src="/hero-pc.webp" width="1774" height="887" alt="夜の神楽殿で、鬼の面をつけた舞い手が御幣を掲げて舞う水彩画" fetchpriority="high" decoding="async"></picture>${sparksHtml}
 <div class="copy"><h1>${HERO_H1}</h1></div>
 <div class="vert" aria-hidden="true">笛と太鼓、夜の社に舞う</div><a class="scroll-cue" href="#upcoming"><span>開催予定へ</span><i aria-hidden="true"></i></a></section>
-<h2 id="upcoming">開催予定</h2>
+${searchBar(prefsUsed, esc, today)}</div>
+<div class="home-columns"><div class="home-program">
+<div class="programme-heading"><h2 id="upcoming">開催予定</h2><a href="/calendar.html">すべての日程を見る <span aria-hidden="true">→</span></a></div>
 ${regionButtons}${prefButtons}
 ${adSlot(cfg.adsense.slotList)}
 <div id="list">${homeList || empty('いま掲載している開催情報はありません。掲載のご依頼は<a href="/organizers.html">主催者の方へ</a>から送れます。')}</div>${homeStrips.some(Boolean) ? `<div id="home-pr-pool" data-every="${STRIP_EVERY}" hidden>${homeStrips.filter((h, k) => h && (k + 1) * STRIP_EVERY >= homeShown).join("")}</div>` : ""}
 ${showAll}
 <p class="empty" id="none" hidden>この地域の${laterMonths.length ? "、近いうちの開催はありません。この先の開催は、下の月から探せます" : "開催予定は、いまのところありません"}。</p>
-${laterLinks}
+${laterLinks}</div>
+<div class="home-aside">${almanac({ today, months, list: upcoming, onDay })}
+${nightGuide(upcoming)}
+</div></div>
 <section class="planning-section" aria-labelledby="home-planning-h"><p class="planning-eyebrow">気になる公演が見つかったら</p><h2 id="home-planning-h">神楽へ出かける準備をしよう</h2>${planningLinks({},today)}</section>
 ${furusatoNational(upcoming, "home_furusato")}
 ${regular.length ? `<h2>毎週・毎晩の定期公演</h2><div class="reglist">${regular.map((r) => regCard(r)).join("")}</div>${regular.length > 3 ? `<p class="more" hidden><button type="button" class="btn ghost sm" id="regmore">定期公演をすべて見る(${regular.length}件)</button></p>` : ""}` : ""}
@@ -926,18 +965,17 @@ write("dist/calendar.html", layout({
   path: "/calendar.html", active: "/calendar.html", alts: [["en", "/en/calendar.html"]], ld: crumbsLd([["ホーム", "/"], ["日付・会場・キーワードから探す"]]),
   body: `${crumbNav([["ホーム", "/"], ["日付・会場・キーワードから探す"]])}${hero("日付・会場・キーワードから探す", "公演名や会場のキーワード、日付・地域を組み合わせて探せます。")}
 <form class="finder" id="finder" role="search" aria-label="開催を探す" hidden>
-<div class="ftabs" role="tablist" aria-label="探し方"><button type="button" role="tab" id="tab-dp" aria-controls="panel-dp" aria-selected="true">日付・地域で探す</button><button type="button" role="tab" id="tab-kw" aria-controls="panel-kw" aria-selected="false" tabindex="-1">キーワードで探す</button></div>
-<div class="fpanel" role="tabpanel" id="panel-dp" aria-labelledby="tab-dp">
+<div class="fpanel" id="panel-dp">
 <fieldset><legend>いつ</legend><div class="regions" role="group" aria-label="期間"><button type="button" data-w="all" aria-pressed="true">すべて</button><button type="button" data-w="weekend" aria-pressed="false">今週末</button><button type="button" data-w="month" aria-pressed="false">今月</button><button type="button" data-w="next" aria-pressed="false">来月</button><button type="button" data-w="range" aria-pressed="false">日付を指定</button></div>
 <div class="range" id="range" hidden><label><input type="date" id="from" aria-label="いつから"> から</label><label><input type="date" id="to" aria-label="いつまで"> まで</label></div></fieldset>
 <fieldset><legend>どこ</legend><div class="where"><label for="region" class="sr">地方</label><select id="region"><option value="">全国</option>${finderPrefs.map(([r, ps]) => `<option value="${r}"${ps.every(([, past]) => past) ? ' data-past="1"' : ""}>${r}</option>`).join("")}</select>
 <label for="pref" class="sr">都道府県</label><select id="pref"><option value="">すべての都道府県</option>${finderPrefs.map(([r, ps]) => ps.map(([p, past]) => `<option value="${p}" data-r="${r}"${past ? ' data-past="1"' : ""}>${p}</option>`).join("")).join("")}</select></div></fieldset>
 </div>
-<div class="fpanel keyword" role="tabpanel" id="panel-kw" aria-labelledby="tab-kw" hidden><label for="keyword">キーワード</label><input type="search" id="keyword" name="q" maxlength="100" placeholder="公演名・会場・市町村・神楽団名" aria-describedby="keyword-help"><p class="meta" id="keyword-help">スペースで区切ると、複数の言葉で絞り込めます。</p></div>
+<div class="fpanel keyword" id="panel-kw"><label for="keyword">キーワード</label><input type="search" id="keyword" enterkeyhint="search" name="q" maxlength="100" placeholder="公演名・会場・市町村・神楽団名" aria-describedby="keyword-help"><p class="meta" id="keyword-help">スペースで区切ると、複数の言葉で絞り込めます。</p></div>
 <p class="fpast"><label><input type="checkbox" id="past"> 終了した開催も含める</label></p>
 <p class="freset" hidden><button type="button" class="linkbtn" id="reset">条件をリセット</button></p>
 </form>
-<p class="count" id="count" aria-live="polite"></p>
+<p class="count" id="count" tabindex="-1" aria-live="polite"></p>
 <div class="results" id="results" aria-label="当てはまる開催"></div>
 <div id="weekend-empty" hidden><p><a class="btn" href="/weekend.html">今週末の定期公演の案内も見る</a></p><p class="meta">定期公演は、別の一覧にまとめています。公演日は、主催者の最新案内でご確認ください。</p></div>
 <p class="meta">毎晩・毎週の定期公演は、<a href="/weekend.html">今週末の神楽</a>・<a href="/this-month.html">今月の神楽</a>のページにまとめています。</p>
@@ -952,24 +990,20 @@ var f=document.getElementById('finder'),out=document.getElementById('results'),c
 var rg=document.getElementById('region'),pf=document.getElementById('pref'),fr=document.getElementById('from'),to=document.getElementById('to'),rangeBox=document.getElementById('range'),rs=document.getElementById('reset');
 var kw=document.getElementById('keyword'),pastBox=document.getElementById('past');
 function normalize(v){return String(v||'').normalize('NFKC').toLowerCase().trim()}
-var list=[],loaded=false,failed=false,when='all',tab='dp',regionOf={};
+var list=[],loaded=false,failed=false,when='all',regionOf=Object.create(null);
 var strips=${finderStrips},EVERY=${STRIP_EVERY};
 var THEMES=${INLIST_THEMES.length};
-var tabs=[].slice.call(f.querySelectorAll('[role=tab]'));
-function setTab(v,focus){tab=v;tabs.forEach(function(t){var on=t.id==='tab-'+v;t.setAttribute('aria-selected',String(on));t.tabIndex=on?0:-1;document.getElementById(t.getAttribute('aria-controls')).hidden=!on;if(on&&focus)t.focus()})}
 [].forEach.call(pf.options,function(o){if(o.value)regionOf[o.value]=o.dataset.r});
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
-var p2=function(n){return String(n).padStart(2,'0')};
-var ymd=function(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
 var WD=['日','月','火','水','木','金','土'];
 ${finderLead}
 f.hidden=false;
 // 期間: [はじめ, おわり](日付の文字列。空は「制限なし」)。今週末は、土曜と日曜(日曜に見たときは、その日だけ)
 function span(){
-  var t=new Date();t.setHours(0,0,0,0);var w=t.getDay();
-  if(when==='weekend'){if(w===0)return[ymd(t),ymd(t)];var s=new Date(t);s.setDate(t.getDate()+(6-w));var e=new Date(s);e.setDate(s.getDate()+1);return[ymd(w===6?t:s),ymd(e)]}
-  if(when==='month')return[ymd(t),ymd(new Date(t.getFullYear(),t.getMonth()+1,0))];
-  if(when==='next')return[ymd(new Date(t.getFullYear(),t.getMonth()+1,1)),ymd(new Date(t.getFullYear(),t.getMonth()+2,0))];
+  // 端末の時間帯に依存させず、一覧と同じ日本時間・祝日・連休の定義を用いる。
+  if(when==='weekend')return['${wk.start}','${wk.end}'];
+  if(when==='month')return['${today}','${monthEnd}'];
+  if(when==='next')return['${nextMk}-01','${lastOfMonth(nextMk)}'];
   if(when==='range')return[fr.value||'',to.value||''];
   return['',''];
 }
@@ -987,7 +1021,7 @@ function draw(){
   var all=list.filter(function(x){
     if(!x.up&&!withPast)return false;
     var s=x.start.slice(0,10),e=(x.end||x.start).slice(0,10);
-    if(tab==='kw'){var text=normalize([x.name,x.kagura,x.prefecture,x.city,x.venue,x.description].join(' '));return words.every(function(w){return text.indexOf(w)>=0})}
+    if(words.length){var text=normalize([x.name,x.kagura,x.prefecture,x.city,x.venue,x.description].join(' '));if(!words.every(function(w){return text.indexOf(w)>=0}))return false}
     if(a&&e<a)return false;if(b&&s>b)return false;
     if(pf.value)return x.prefecture===pf.value;
     if(rg.value)return regionOf[x.prefecture]===rg.value;
@@ -1000,36 +1034,37 @@ function draw(){
   var K=0,TOT=groups.reduce(function(n,m){return n+Math.max(0,Math.floor((byM[m].length-1)/EVERY))},0);
   out.innerHTML=groups.map(function(m,i){return '<details class="rgroup"'+(i?'':' open')+'><summary>'+(+m.slice(0,4))+'年'+(+m.slice(5,7))+'月 <span class="meta">'+byM[m].length+'件</span></summary><ol class="fcards">'+rows(byM[m])+'</ol></details>'}).join('')
     +(done.length?'<details class="rgroup rpast"'+(groups.length?'':' open')+'><summary>終了した開催 <span class="meta">'+done.length+'件</span></summary><ol class="fcards">'+done.map(row).join('')+'</ol></details>':'');
+  window.dispatchEvent(new Event("kagura:results-ready"));
   // 5件ごとに、帯をはさむ(その月に、まだ続きがあるときだけ)
   // 帯の先頭には、その帯の直前の5件に合わせた宿・協賛を入れる。帯の番号(list1・list2…)は、クリックの名前に入る
   function rows(xs){var o='',tot=TOT;xs.forEach(function(x,i){o+=row(x);if(strips.length&&(i+1)%EVERY===0&&i+1<xs.length){var k=K++,its=xs.slice(i+1-EVERY,i+1).map(function(y){return{prefecture:y.prefecture,city:y.city,day:y.start.slice(0,10),id:y.id}}),h=inlistLead(its,k,tot,LO)[0]||'',s=strips[k<THEMES?k:THEMES+(k-THEMES)%Math.max(1,strips.length-THEMES)],v=s?(h?s.l:s.b):'';if(v)o+='<li class="pr-li">'+v.replace(/@N@/g,String(k+1)).replace('@LEAD@',function(){return h})+'</li>'}});return o}
-  // 1件ずつカード(2026-11-15 運営者の依頼): 日付・公演名・会場だけ。日付の段は、ほかの一覧のカードと同じ形
+  // 時刻が未確認なら、内部の仮の開始時刻は出さない。
   function row(x){var d=new Date(+x.start.slice(0,4),+x.start.slice(5,7)-1,+x.start.slice(8,10));
-    return '<li class="card'+(x.up?'':' past')+'"><div class="date"><small>'+(d.getMonth()+1)+'月</small><b>'+d.getDate()+'</b><small>'+WD[d.getDay()]+'曜</small></div><div><h3><a href="/events/'+esc(x.id)+'.html">'+esc(x.name)+'</a></h3><div class="meta event-facts"><div><span class="k">会場:</span><span>'+(x.venue?esc(x.venue):'<span class="tbd">未確認</span>')+'</span></div></div>'+(x.up?'':'<p class="meta past-note">'+(+x.start.slice(0,4))+'年の開催(終了)</p>')+'</div></li>'}
+    return '<li class="card'+(x.up?'':' past')+'"><div class="date"><small>'+(d.getMonth()+1)+'月</small><b>'+d.getDate()+'</b><small>'+WD[d.getDay()]+'曜</small></div><div><h3><a href="/events/'+esc(x.id)+'.html">'+esc(x.name)+'</a></h3><p class="hit-when">'+esc([x.prefecture,x.city].filter(Boolean).join(' '))+'　'+esc(x.timeUnknown?'時刻未確認':(x.sessions||[]).length?x.sessions.join('・'):x.start.slice(11,16))+'</p><div class="meta event-facts"><div><span class="k">会場:</span><span>'+(x.venue?esc(x.venue):'<span class="tbd">未確認</span>')+'</span></div></div>'+(x.up?'':'<p class="meta past-note">'+(+x.start.slice(0,4))+'年の開催(終了)</p>')+'</div></li>'}
   cnt.textContent=failed?'開催情報を読み込めませんでした。時間をおいて再読み込みしてください。':!loaded?'読み込んでいます…':withPast&&all.length?'これからの開催 '+hit.length+'件・終了した開催 '+done.length+'件':hit.length?'当てはまる開催 '+hit.length+'件':'条件に合う日付付きの公演情報は、現在掲載されていません。キーワードを短くするか、期間・地域を広げて探してみてください。'+(withPast?'':'終わった開催は「終了した開催も含める」で探せます。');
-  document.getElementById('weekend-empty').hidden=!(loaded&&!failed&&!all.length&&tab==='dp'&&when==='weekend');
-  var q=new URLSearchParams();if(tab==='kw'){if(kw.value.trim())q.set('q',kw.value.trim())}else{if(when!=='all')q.set('when',when);if(when==='range'){if(fr.value)q.set('from',fr.value);if(to.value)q.set('to',to.value)}if(rg.value)q.set('region',rg.value);if(pf.value)q.set('pref',pf.value)}
+  document.getElementById('weekend-empty').hidden=!(loaded&&!failed&&!all.length&&!words.length&&when==='weekend');
+  var q=new URLSearchParams();if(kw.value.trim())q.set('q',kw.value.trim());if(when!=='all')q.set('when',when);if(when==='range'){if(fr.value)q.set('from',fr.value);if(to.value)q.set('to',to.value)}if(rg.value)q.set('region',rg.value);if(pf.value)q.set('pref',pf.value);
   if(withPast)q.set('past','1');
   var s=q.toString();try{history.replaceState(null,'',location.pathname+(s?'?'+s:''))}catch(e){}
   rs.parentNode.hidden=!s;
 }
 function setWhen(v){when=v;[].forEach.call(f.querySelectorAll('[data-w]'),function(b){b.setAttribute('aria-pressed',String(b.dataset.w===v))});rangeBox.hidden=v!=='range'}
-f.addEventListener('click',function(ev){var t=ev.target.closest('[role=tab]');if(t){setTab(t.id.slice(4));draw();if(tab==='kw')kw.focus();return}var b=ev.target.closest('[data-w]');if(!b)return;setWhen(b.dataset.w);draw();if(when==='range'&&!fr.value){fr.focus();try{fr.showPicker()}catch(e){}}});
-rs.addEventListener('click',function(){setWhen('all');rg.value='';pf.value='';fr.value='';to.value='';kw.value='';pastBox.checked=false;syncPrefs();draw();(tab==='kw'?kw:f.querySelector('[data-w=all]')).focus()});
-f.querySelector('[role=tablist]').addEventListener('keydown',function(ev){if(ev.key!=='ArrowLeft'&&ev.key!=='ArrowRight')return;ev.preventDefault();setTab(tab==='dp'?'kw':'dp',true);draw()});
+f.addEventListener('click',function(ev){var b=ev.target.closest('[data-w]');if(!b)return;setWhen(b.dataset.w);draw();if(when==='range'&&!fr.value){fr.focus();try{fr.showPicker()}catch(e){}}});
+rs.addEventListener('click',function(){setWhen('all');rg.value='';pf.value='';fr.value='';to.value='';kw.value='';pastBox.checked=false;syncPrefs();draw();f.querySelector('[data-w=all]').focus()});
 kw.addEventListener('input',function(ev){if(!ev.isComposing)draw()});
 kw.addEventListener('compositionend',draw);
 rg.addEventListener('change',function(){syncPrefs();draw()});
 pf.addEventListener('change',function(){if(pf.value)rg.value=regionOf[pf.value];syncPrefs();draw()});
 fr.addEventListener('change',function(){if(to.value&&fr.value&&to.value<fr.value)to.value=fr.value;draw()});
 to.addEventListener('change',function(){if(fr.value&&to.value&&fr.value>to.value)fr.value=to.value;draw()});
-f.addEventListener('submit',function(ev){ev.preventDefault();draw()});
+f.addEventListener('submit',function(ev){ev.preventDefault();draw();cnt.focus()});
 pastBox.addEventListener('change',function(){syncPrefs();draw()});
 // URL の条件を戻す(共有されたリンク・戻る)
 var u=new URLSearchParams(location.search),okDate=function(v){return /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(v||'')};
-kw.value=(u.get('q')||'').slice(0,100);if(kw.value)setTab('kw');
+kw.value=(u.get('q')||'').slice(0,100);
 if(['weekend','month','next','range'].indexOf(u.get('when'))>=0)setWhen(u.get('when'));
 if(okDate(u.get('from')))fr.value=u.get('from');if(okDate(u.get('to')))to.value=u.get('to');
+if(fr.value && to.value && fr.value>to.value){var temp=fr.value;fr.value=to.value;to.value=temp}
 if(u.get('region')&&[].some.call(rg.options,function(o){return o.value&&o.value===u.get('region')}))rg.value=u.get('region');
 if(regionOf[u.get('pref')]){pf.value=u.get('pref');rg.value=regionOf[pf.value]}
 if(u.get('past')==='1')pastBox.checked=true;
@@ -1170,9 +1205,10 @@ for (const k of kaguras) {
     path: kaguraHref(k), active: "/kagura/", noindex: !kaguraIndexed(k), alts: enPath ? [["en", enPath]] : [],
     ld: [crumbsLd([["ホーム", "/"], ["種類で探す", "/kagura/"], [k]]), itemListLd(`${k}の開催情報`, [...list.map((e) => ({ href: `/events/${e.id}.html`, name: e.name })), ...reg.map((r) => ({ href: `/regular/${r.id}.html`, name: r.name }))])].filter(Boolean),
     body: `${crumbNav([["ホーム", "/"], ["種類で探す", "/kagura/"], [k]])}${hero(esc(k), countLine(list.length, reg.length))}
+${indexNav({ schedule: none ? "" : "k-schedule", travel: showTravel({}), extra: '<a href="#k-about">解説を読む</a>' })}
 ${info?.tagline ? `<p class="lead kagura-lead">${cl(info.tagline)}</p>` : ""}${sponsorFor("kagura", { kagura: k, places: [...list, ...reg] })}
 ${districtTableHtml(k, info, kAll, list)}${summaryHtml}
-${kFurusatoTop ? kFurusato : ""}${affiliateBlock({ prefecture: homePref, city: "", kagura: k }, { overnight: events.filter((x) => x.kagura === k) })}${expBlock(homePref)}${adSlot(cfg.adsense.slotList)}
+${kFurusatoTop ? kFurusato : ""}${affiliateBlock({ prefecture: homePref, city: "", kagura: k }, { overnight: list, recurring: reg })}${expBlock(homePref)}${adSlot(cfg.adsense.slotList)}
 ${kaguraFolds(k, info, scheduleHtml)}${prStripFor("/kagura/")}
 ${learnBlock(moreOffers, { kagura: k }, today, "kagura_learn")}
 ${otherWays("", { lead: kindPrefs.map((p) => [prefHref(p), `${esc(p)}の神楽`]) })}`,
@@ -1218,10 +1254,10 @@ for (const p of prefPageSet) {
   const after = (i) => stripAt(i) + (i === furusatoAt ? furusato : "");
   const scheduleHtml = isHiroshima && list.length
     ? monthKeys.map((key) => `<section class="pref-month" aria-labelledby="hiroshima-${key}"><h2 id="hiroshima-${key}">${esc(monthLabel(key))}の開催予定</h2><p class="meta"><a class="textlink" href="/month/${key}.html">${esc(monthLabel(key))}の全国日程を見る</a></p>${list.filter((e) => e.start.startsWith(key)).map((e) => { const i = list.indexOf(e); return card(e, "h3", true) + stripAt(i); }).join("")}</section>${list[furusatoAt]?.start.startsWith(key) ? furusato : ""}`).join("")
-    : list.length ? `<h2>開催予定</h2>${cardsByMonth(list, true, after)}` : "";
+    : list.length ? `<h2 id="pref-dates">開催予定</h2>${cardsByMonth(list, true, after)}` : "";
   const stayHtml = isHiroshima
-    ? `<div id="hiroshima-stay" class="pref-stay">${affiliateBlock({ prefecture: p, city: "", kagura: "神楽" }, { overnight: list })}</div>${expBlock(p)}`
-    : affiliateBlock({ prefecture: p, city: "", kagura: "神楽" }, { overnight: list }) + expBlock(p);
+    ? `<div id="hiroshima-stay" class="pref-stay">${affiliateBlock({ prefecture: p, city: "", kagura: "神楽" }, { overnight: list, recurring: reg })}</div>${expBlock(p)}`
+    : affiliateBlock({ prefecture: p, city: "", kagura: "神楽" }, { overnight: list, recurring: reg }) + expBlock(p);
   // 広島県の説明文の先頭: 今月・来月の開催の件数と、無料の公演の件数(「広島 神楽 スケジュール」「神楽 広島 無料」で探す人に、最初に答える)。
   // 「広島神楽」は系統の名前ではないので、題は「広島県の神楽」と書く(2026-11-26。県や観光連盟の総称「ひろしま神楽」は、説明文にかっこで添える)
   const thisKey = nowJst.slice(0, 7), nextKey = new Date(Date.UTC(+thisKey.slice(0, 4), +thisKey.slice(5, 7), 1)).toISOString().slice(0, 7);
@@ -1233,8 +1269,9 @@ for (const p of prefPageSet) {
     path: prefHref(p), noindex: !prefIndexed(p),
     ld: [crumbsLd([["ホーム", "/"], [`${p}の神楽`]]), itemListLd(`${p}の神楽`, [...list.map((e) => ({ href: `/events/${e.id}.html`, name: e.name })), ...reg.map((r) => ({ href: `/regular/${r.id}.html`, name: r.name }))])].filter(Boolean),
     body: `${crumbNav([["ホーム", "/"], [`${p}の神楽`]])}${hero(`${esc(p)}の神楽`, countLine(list.length, reg.length))}
+${indexNav({ schedule: list.length ? (isHiroshima ? `hiroshima-${monthKeys[0]}` : "pref-dates") : reg.length ? (isHiroshima ? "hiroshima-regular" : "pref-regular") : "", travel: showTravel({}) })}
 ${prefLead(p, kinds)}${prefGroups(p) ? `<p class="meta"><a class="textlink" href="#pref-groups">${esc(prefInfo[p].groupsTitle)}を見る</a></p>` : ""}${sponsorFor("pref", { prefecture: p })}
-${upcomingIntro}${stayHtml}${adSlot(cfg.adsense.slotList)}${scheduleHtml}${reg.length ? `<h2${isHiroshima ? ' id="hiroshima-regular"' : ''}>毎週・毎晩の定期公演</h2>${reg.map((r, j) => regCard(r) + after(list.length + j)).join("")}` : ""}${none ? pendingBlock({ label: p, past, near: nearbyUpcoming([p]), pastId: "pref-past" }) : pastMore(past)}${prefGroups(p)}${prStripFor("/pref/", { skip: ["experiences"] })}
+${upcomingIntro}${stayHtml}${adSlot(cfg.adsense.slotList)}${scheduleHtml}${reg.length ? `<h2${isHiroshima ? ' id="hiroshima-regular"' : ' id="pref-regular"'}>毎週・毎晩の定期公演</h2>${reg.map((r, j) => regCard(r) + after(list.length + j)).join("")}` : ""}${none ? pendingBlock({ label: p, past, near: nearbyUpcoming([p]), pastId: "pref-past" }) : pastMore(past)}${prefGroups(p)}${prStripFor("/pref/", { skip: ["experiences"] })}
 ${otherWays()}`,
   }));
 }
@@ -1324,7 +1361,7 @@ for (const e of events) {
   // 説明と「公式情報を見る」: 要点(日時・会場・料金)の枠の上に出す(2026-11-14 運営者の依頼)。
   // PC では右の列より上の段(d-lead)に置き、要点の枠と右の列の宿の枠の上端をそろえる。終了した開催は右の列がないので、終了のお知らせのあとに置く
   const eFurusato = isUpcoming(e) ? furusatoBlock(moreOffers, { prefecture: e.prefecture, city: e.city ?? "", towns: [e.city] }, today, "event_furusato") : "";
-  const lead = `<div class="desc-lead">${descParas(shownDesc(e, e.timeUnknown || !e.venue || !e.fee || reservationLabel(e) === "要確認"))}</div>
+  const lead = `<div class="desc-lead">${(isUpcoming(e) ? programIntro : descParas)(shownDesc(e, e.timeUnknown || !e.venue || !e.fee || reservationLabel(e) === "要確認"))}</div>
 ${e.url ? `<p class="actions"><a class="btn" data-official-link href="${esc(e.url)}" rel="noopener" target="_blank">公式情報を見る</a></p>` : ""}
 `;
   write(`dist/events/${e.id}.html`, layout({
@@ -1336,6 +1373,7 @@ ${e.url ? `<p class="actions"><a class="btn" data-official-link href="${esc(e.ur
     desc: e.seoDesc ? clip(e.seoDesc, 150) : isKaguraKaikanMonthly(e) ? clip(kaguraKaikanDesc(e), 125) : padDesc(clip(`${fmt(e.start).replace(e.timeUnknown ? / \d\d:\d\d$/ : /$^/, "")}、${e.venue ? e.venue + "(" + e.prefecture + (e.city ?? "") + ")" : e.prefecture + (e.city ?? "")}で開催${isUpcoming(e) ? "される" : "された"}${e.kagura || "神楽"}。${e.fee ? "料金: " + e.fee + "。" : ""}${e.description ?? ""}`), [`${e.prefecture}で開かれるほかの神楽の日程も、あわせて探せます。`, "日時・会場・料金を、公式情報をもとにまとめています。"]),
     path: `/events/${e.id}.html`, noindex: !isUpcoming(e) && !pastOf.get(e.id)?.indexed, ogType: "article", wide: true, ld: [ld, crumbsLd([["ホーム", "/"], [e.prefecture, prefHref(e.prefecture)], [e.name]])],
     body: `${crumbNav([["ホーム", "/"], [e.prefecture, prefHref(e.prefecture)], [e.name]])}${hero(esc(e.name),`${kaguraTag(e.kagura, undefined, kindLabel(e))}<a class="tag" href="${prefHref(e.prefecture)}">${esc(e.prefecture)}</a>${isUpcoming(e) ? untilBadge(e) : '<span class="tag">終了しました</span>'}`)}
+${isUpcoming(e) ? detailNav(e, { when, travel: showTravel(e), esc }) : ""}
 <div class="dpage">${isUpcoming(e) ? `<div class="d-lead">${lead}</div>` : ""}<div class="d-top">${isUpcoming(e) ? "" : endedNote(e) + lead}<div class="keyinfo" id="performance-info" tabindex="-1"><table class="info"><tr><th>日時</th><td><span class="when">${nobr(when)}</span>${isUpcoming(e) ? `<a class="tocal" href="${esc(gcalEvent(e))}" target="_blank" rel="noopener">Googleカレンダーに${!e.timeUnknown && !e.end ? "仮登録(終了未確認)" : "追加"}</a>` : ""}</td></tr><tr><th>会場</th><td>${venueCell(e)}</td></tr>
 <tr><th>料金</th><td>${e.fee ? cellLines(e.fee) : "未確認"}</td></tr><tr><th>予約要否</th><td>${esc(unknownAs(reservationLabel(e)))}</td></tr></table>${unknownNote(e.timeUnknown || !e.venue || !e.fee || reservationLabel(e) === "要確認")}${glossHtml(e, { esc })}</div>
 ${noteBlock(e)}
@@ -1403,7 +1441,8 @@ for (const r of regular) {
     desc: r.seoDesc?.includes("{next}") ? padDesc(r.seoDesc.replace("{next}", nextProgramText(r))) : r.seoDesc ? clip(r.seoDesc, 150) : padDesc(clip(`${r.prefecture}${r.city ?? ""}${r.venue ? "の" + r.venue : ""}で観られる、${r.kagura || "神楽"}の定期公演です。公演日時: ${r.schedule.replace(/。$/, "")}。${r.fee ? "料金: " + r.fee.replace(/。$/, "") + "。" : ""}${r.description ?? ""}`)),
     path: `/regular/${r.id}.html`, wide: true, ld: crumbsLd([["ホーム", "/"], [r.prefecture, prefHref(r.prefecture)], [r.name]]),
     body: `${crumbNav([["ホーム", "/"], [r.prefecture, prefHref(r.prefecture)], [r.name]])}${hero(esc(r.name),`<span class="tag">定期公演</span>${kaguraTag(r.kagura, undefined, kindLabel(r))}<a class="tag" href="${prefHref(r.prefecture)}">${esc(r.prefecture)}</a>`)}
-<div class="dpage"><div class="d-lead">${nextProgramHtml(r)}<div class="desc-lead">${descParas(shownDesc(r, !r.fee || !r.venue || reservationLabel(r) === "要確認"))}</div>
+${detailNav(r, { regular: true, travel: showTravel(r), esc })}
+<div class="dpage"><div class="d-lead">${nextProgramHtml(r)}<div class="desc-lead">${programIntro(shownDesc(r, !r.fee || !r.venue || reservationLabel(r) === "要確認"))}</div>
 ${r.url ? `<p class="actions"><a class="btn" data-official-link href="${esc(r.url)}" rel="noopener" target="_blank">公式情報を見る</a></p>` : ""}</div><div class="d-top">${bookingFlowHtml(r)}<div class="keyinfo" id="performance-info" tabindex="-1"><table class="info">${r.schedule ? `<tr><th>公演日時</th><td>${scheduleCell(r.schedule)}</td></tr>` : ""}${row("期間", r.season)}${row("休演日", r.closed || r.closedDates?.map(d => `${+d.slice(0, 2)}月${+d.slice(3)}日`).join("、"))}<tr><th>会場</th><td>${venueCell(r, "")}</td></tr>${row("料金", r.fee || "未確認")}${row("予約要否", unknownAs(reservationLabel(r)))}${row("予約・受付方法", r.booking)}</table>${unknownNote(!r.fee || !r.venue || reservationLabel(r) === "要確認")}${glossHtml(r, { esc })}</div>
 ${furusatoFirst(r) ? rFurusato : ""}${programTable(r)}
 ${shareBlock(`/regular/${r.id}.html`, r.name)}${lineFollow()}</div>
@@ -1660,8 +1699,8 @@ doc("/about.html", "運営者情報", `${cfg.siteName}の運営者情報です�
 <p>情報の集め方や免責については、<a href="/disclaimer.html">免責事項・情報の取り扱い</a>をご覧ください。</p>`);
 
 doc("/contact.html", "お問い合わせ", `${cfg.siteName}へのお問い合わせフォームです。掲載中の開催情報の訂正や削除のご依頼、サイトの不具合のご報告などを受け付けています。新しい開催情報の掲載は、掲載の依頼フォームをご利用ください。`, `
-<p>次のようなご連絡は、下のフォームで受け付けています。</p>
-<ul><li>開催情報の訂正や、掲載の削除のご依頼</li><li>サイトの不具合のご報告</li><li>その他のお問い合わせ</li></ul>
+<p>掲載の訂正や削除、広告・協賛のご相談はこちらからお送りください。</p>
+<p>サイトの不具合や、その他のお問い合わせも受け付けています。</p>
 <p>新しい開催情報の掲載は、<a href="/submit.html">掲載の依頼フォーム</a>をご利用ください。</p>
 ${contactForm(cfg)}`, { layout: { withForm: true } });
 

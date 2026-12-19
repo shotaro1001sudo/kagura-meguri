@@ -1,0 +1,71 @@
+// 自動生成は、本人発行の MyLink に対応するじゃらんのみ。楽天の宿は
+// 登録された検索先と完全に同じときだけ、発行済みの href を無変更で使う。
+import { addDays } from "./dates.mjs";
+import { encodeSjisURI } from "./sjis.mjs";
+import { createRakutenStayResolver } from "./rakuten-stay-issued.mjs";
+import { vcTag } from "./valuecommerce.mjs";
+
+export function travelArea(x) {
+  // 郡山市・大和郡山市など、地名に含まれる「郡」は切らない。
+  const town = (x.city || "").trim().replace(/^[^郡]+郡(?=.+[町村]$)/u, "");
+  return town === "東栄町" ? "奥三河" : town || x.prefecture;
+}
+
+function jalanDestination(place, day) {
+  const word = encodeSjisURI(place);
+  // Shift_JIS で欠落・変換があれば、別の地名で検索しない。
+  const bytes = Uint8Array.from(word.match(/%[\dA-Fa-f]{2}|./g) || [],
+    c => c.startsWith("%") ? Number.parseInt(c.slice(1), 16) : c.charCodeAt(0));
+  if (!word || new TextDecoder("shift_jis").decode(bytes) !== place) return "";
+  const q = [`keyword=${word}`];
+  if (day) {
+    const [y, m, d] = day.split("-").map(Number);
+    q.push(`stayYear=${y}`, `stayMonth=${m}`, `stayDay=${d}`, "stayCount=1", "roomCount=1", "adultNum=2");
+  }
+  return `https://www.jalan.net/uw/uwp2011/uww2011init.do?${q.join("&")}`;
+}
+
+function rakutenDestination(place, day) {
+  const q = ["charset=utf-8", `f_query=${encodeURIComponent(place)}`];
+  if (day) {
+    for (const [i, date] of [day, addDays(day, 1)].entries()) {
+      const [y, m, d] = date.split("-").map(Number);
+      q.push(`f_nen${i+1}=${y}`, `f_tuki${i+1}=${m}`, `f_hi${i+1}=${d}`);
+    }
+    q.push("f_otona_su=2", "f_heya_su=1");
+  }
+  return `https://kw.travel.rakuten.co.jp/keyword/Search.do?${q.join("&")}`;
+}
+
+export function createTripSearch({ rows, rakutenOn, jalanOn, esc }) {
+  const issued = rakutenOn ? createRakutenStayResolver(rows) : null;
+  // 「URLからリンク作成」のテキストの記録に限る。バナーの転用はしない。
+  const lookup = (place, day) => {
+    const href = issued?.resolve(rakutenDestination(place, day), () => "");
+    return href && new URL(href).searchParams.get("link_type") === "text" ? href : "";
+  };
+
+  return (x, { today, regular = false, single = false } = {}) => {
+    if (!x.id || !x.city?.trim() || x.stayLinks === false || (!rakutenOn && !jalanOn)) return "";
+    const place = travelArea(x);
+    // 当日・会期中には過去の日やすでに受け付けていない宿泊日を指定しない。
+    const start = regular ? "" : x.start.slice(0, 10);
+    if (!regular && (x.end || x.start).slice(0, 10) < today) return "";
+    const day = start > today ? start : "";
+    const prefix = regular ? "aff" : "stay";
+    const dated = day && lookup(place, day);
+    const href = dated || lookup(place, "");
+    const destination = jalanOn && jalanDestination(place, day);
+    const condition = date => date
+      ? `${date.slice(0,4) !== today.slice(0,4) ? date.slice(0,4) + "年" : ""}${Number(date.slice(5,7))}月${Number(date.slice(8))}日から1泊（大人2人・1室）`
+      : "宿泊日・人数はリンク先で選択";
+    const row = (link, date) => `<div class="trip-option">${link}<small>${condition(date)}</small></div>`;
+    const rakuten = href ? row(`<a href="${esc(href)}" target="_blank" rel="sponsored noopener" data-goatcounter-click="${prefix}-rakuten/${esc(x.id)}" data-goatcounter-title="${prefix}-rakuten/${esc(x.id)}">楽天トラベルで${esc(place)}の宿を探す</a>`, dated && day) : "";
+    if (single && rakuten) return rakuten;
+    const jalan = destination ? row(vcTag({
+      kind: "stay", destination, text: `じゃらんで${place}の宿を探す`,
+      className: "trip-jalan", meta: { "data-goatcounter-click": `${prefix}-jalan/${x.id}` },
+    }), day) : "";
+    return rakuten + jalan;
+  };
+}
