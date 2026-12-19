@@ -5130,5 +5130,26 @@
     "status": "published",
     "lat": 35.01137,
     "lng": 132.22154
+  },
+  {
+    "id": "shonai-kagura-shinshun-hatsumai-2027-01-02",
+    "name": "庄内神楽 新春初舞",
+    "kagura": "庄内神楽",
+    "prefecture": "大分県",
+    "city": "由布市",
+    "venue": "由布市庄内総合運動公園 神楽殿",
+    "address": "庄内町大龍1400",
+    "start": "2027-01-02T00:00",
+    "timeUnknown": true,
+    "fee": "無料",
+    "reservationStatus": "unknown",
+    "url": "https://www.city.yufu.oita.jp/event01/01_kagurahatumai",
+    "description": "神楽の里・由布市庄内町の神楽殿で開かれる、新年最初の庄内神楽の公演です。庄内神楽の代表的な演目が奉納されます。入場と駐車場は無料で、雨の場合は中止です。開始の時刻と出演する神楽座は、まだ発表されていません。問い合わせは由布市庄内振興局地域振興課(097-582-1113)です。",
+    "source": "由布市「庄内神楽新春初舞」・由布市まちづくり観光局 YUFUINFO(2026年12月16日更新)",
+    "checked": "2026-12-19",
+    "status": "published",
+    "lat": 33.16627,
+    "lng": 131.43298,
+    "geoPrecision": "area"
   }
 ]
