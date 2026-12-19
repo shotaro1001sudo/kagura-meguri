@@ -226,7 +226,7 @@ export function workflowSignal(runs, name, maxHours, nowMs) {
 }
 /** PC の起動時に Claude アプリが開かないときの説明(信号と「動いているか」に出す) */
 export const STARTUP_OFF = "PC の起動時に Claude アプリが開く設定が切れています。アプリを開くまで、止まっていた予定タスクを取り戻せません";
-export function opsSection({ runs, site, state, series, tasks, refresh, pending, noteLog, socialPosted, collect, weeklyReview, expiring, today, nowMs }) {
+export function opsSection({ runs, site, state, series, tasks, refresh, pending, noteLog, socialPosted, collect, weeklyReview, expiring, measureCheck, today, nowMs }) {
   const S = [];
   const add = (id, label, schedule, sig, extra = {}) => S.push({ id, label, schedule, ...sig, ...extra });
   add("site", "サイトの表示", "開いた時と自動の更新で確認", site == null ? { state: "unknown", detail: "まだ確かめていません" }
@@ -255,7 +255,11 @@ export function opsSection({ runs, site, state, series, tasks, refresh, pending,
     : health && health.successDays7 < 6 && recovered ? { state: "ok", detail: `${missing.join("・")} は取得が止まっていましたが、その後は毎日成功しています(${state?.updated ?? ""} の分析) ・ 最新の数字 ${lastGa ?? "—"}` }
     : health && health.successDays7 < 6 ?{ state: "warn", detail: `${state?.updated ?? ""} の分析の時点で、直近7日の取得の成功 ${health.successDays7}/7 日(${health.missingRuns?.length ? "記録なし: " + health.missingRuns.join("・") : ""})` }
     : { state: "ok", detail: `取得の成功 ${health ? health.successDays7 + "/7 日" : "—"} ・ 最新の数字 ${lastGa ?? "—"}` };
-  add("measure", "計測(GA4・Search Console)", "毎朝 7 時台(スプレッドシート)", meas, { last: lastGa });
+  // その日の点検(MEAS-20261214-1。毎日 9:10 ごろの予定タスクが scripts/admin/measure-check.mjs で analytics/measure-check.json に書く)。
+  // 今日の取得が抜けた・失敗したら、3日に1回の分析を待たずに「停止」にする
+  const mc = measureCheck?.day === today ? measureCheck : null;
+  const measToday = mc?.alert ? { state: "stop", detail: mc.message } : mc?.state === "ok" ? { ...meas, detail: `${meas.detail} ・ 今日の取得: 済み` } : meas;
+  add("measure", "計測(GA4・Search Console)", "毎朝 7 時台(スプレッドシート)。9:10 ごろに点検", measToday, { last: lastGa });
   const age = state?.updated ? daysBetween(state.updated, today) : null;
   add("analysis", "分析", "3日に1回(このPC。抜けたら次に動いたときに取り戻す)", age == null ? { state: "unknown", detail: "まだ分析の記録がありません" }
     : age <= 6 ? { state: "ok", detail: `前回の分析: ${state.updated}(${age}日前)` } : { state: "warn", detail: `前回の分析から ${age} 日。予定タスクを確かめてください` }, { last: state?.updated });
@@ -341,7 +345,7 @@ export function buildOverview(root, { today, nowMs = Date.now(), now, runs, site
     generatedAt: new Date(nowMs).toISOString(), today,
     revenue: plan ? revenueSection({ ...plan, manual: plan.manual ?? {} }, actuals, today) : null,
     traffic: trafficSection(series, state, today),
-    ops: opsSection({ runs, site, state, series, tasks, refresh, pending, noteLog: parseNoteLog(readText(root, "NOTE-LOG.md")), socialPosted: readJson(root, "data/social-posted.json", []), collect, weeklyReview: readJson(root, "data/weekly-review.json"), expiring: listing.expiring, today, nowMs }),
+    ops: opsSection({ runs, site, state, series, tasks, refresh, pending, noteLog: parseNoteLog(readText(root, "NOTE-LOG.md")), socialPosted: readJson(root, "data/social-posted.json", []), collect, weeklyReview: readJson(root, "data/weekly-review.json"), expiring: listing.expiring, measureCheck: readJson(root, "analytics/measure-check.json"), today, nowMs }),
     listing,
   };
 }
