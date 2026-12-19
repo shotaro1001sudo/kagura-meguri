@@ -20,7 +20,7 @@
   }
   function sync() {
     document.querySelectorAll('.trip-band, .aff, .stay').forEach(function (band) {
-      if (band.querySelector('.stay-banner')) check(band);
+      if (band.querySelector('.stay-banner, .trip-option')) check(band);
     });
   }
   function creative(img, success) {

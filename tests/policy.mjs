@@ -79,8 +79,8 @@ export async function policyTests({ ok, section, OUT, build }) {
     for (const k of s.matchAll(/sessionStorage\.(?:get|set)Item\('([^']+)'/g)) keys.add(k[1]);
   }
   ok(bad.length === 0, "Cookie・localStorage・IndexedDB を使っていない(使うなら、ポリシーの更新が必要)", bad.join(","));
-  ok([...keys].sort().join() === "intro,km-quiz-offer,lastSend", "保存するのは sessionStorage の intro・km-quiz-offer・lastSend だけ", [...keys].join(","));
-  ok(pv.includes("kagura_consent_v1") && pv.includes("182日間") && pv.includes("セッションストレージ") && pv.includes("外部には送られません") && pv.includes("診断の案内") && pv.includes("回答は保存"), "ポリシーに保存する3項目と、診断回答を保存・送信しないことが書かれている");
+  ok([...keys].sort().join() === "intro,lastSend", "保存するのは sessionStorage の intro・lastSend だけ", [...keys].join(","));
+  ok(pv.includes("kagura_consent_v1") && pv.includes("182日間") && pv.includes("セッションストレージ") && pv.includes("外部には送られません") && !pv.includes("診断の案内") && pv.includes("回答は保存"), "ポリシーに保存する2項目と、診断回答を保存・送信しないことが書かれている");
   // (3) 画面に出す「広告・アフィリエイト」の表示は、実態に合っている
   const ev = cheerio.load(read(join(OUT, "events/t-full.html")));
   ok(ev(".stay,.staylinks,.stay-banner").length===0,"未設定の宿おすすめ枠を省略");
@@ -124,10 +124,9 @@ export async function policyTests({ ok, section, OUT, build }) {
     const prodCfg = JSON.parse(read("config.json").replace(/^﻿/, ""));
     const d = sub("prod-aff", { TEST_AFF_OFF: "", TEST_ADS_OFF: "", TEST_GOATCOUNTER: prodCfg.goatcounter, TEST_CB:prodCfg.cookiebotId }); const p = text(join(d, "privacy.html"));
     const $ = cheerio.load(read(join(d, "events/t-full.html")));
-    // 公式バナーを維持し、地域別リンクには検索条件を添える。
-    const rk = $('.d-side .stay a.stay-banner[data-banner-partner="rakuten"]'), jl = $('.d-side .stay [data-vc-ad][data-banner-partner="jalan"]');
-    ok(rk.length === 1 && rk.attr("href").startsWith("https://hb.afl.rakuten.co.jp/hsc/") && rk.find("img").attr("src").startsWith("https://hbb.afl.rakuten.co.jp/") && /sponsored/.test(rk.attr("rel")) && jl.length === 1 && $(".stay .pr").length === 1, "本番: 開催ページの宿は、楽天トラベル(楽天アフィリエイト)・じゃらん(バリューコマース)の発行済みバナーで案内する(sponsored・PR表記つき)");
-    ok($(".d-side .staylinks, .d-side .stay-btn").length === 0 && $(".trip-option > small").length > 0 && rawHtml(read(join(d,"events/t-full.html")))(".trip-option [data-vc-ad=stay][hidden] > template").length === 1, "本番: 開催ページに検索条件を添え、じゃらんは同意を待つ");
+    const rk = $('.d-side .stay .trip-option > a'), jl = $('.d-side .stay [data-vc-ad="stay"]');
+    ok(rk.length === 1 && rk.attr("href").startsWith("https://hb.afl.rakuten.co.jp/hgc/") && /sponsored/.test(rk.attr("rel")) && jl.length === 1 && $(".stay .pr").length === 1 && !$(".stay .stay-banner").length, "本番: 地域別の検索がある会社の総合バナーは出さない");
+    ok($(".d-side .staylinks, .d-side .stay-btn").length === 0 && $(".trip-condition, .trip-option > small").length > 0 && rawHtml(read(join(d,"events/t-full.html")))(".trip-option [data-vc-ad=stay][hidden] > template").length === 1, "本番: 開催ページに検索条件を添え、じゃらんは同意を待つ");
     { // 広告の印(2026-11-14 運営者の依頼): 上の「広告」の1行・リンクの「(広告)」はやめ、各枠の下に「PR」を1つだけ。じゃらんの外部通信はページ下の注記で伝える
       const reg = cheerio.load(read(join(d, "regular/r-weekly.html")));
       for (const [name, p] of [["開催", $], ["定期公演", reg]]) {
@@ -153,10 +152,10 @@ export async function policyTests({ ok, section, OUT, build }) {
   { // 宿のアフィリエイト(楽天・バリューコマース)
     const d = sub("travel", { TEST_AFF_TRAVEL: "1" }); const p = text(join(d, "privacy.html"));
     const $ = cheerio.load(read(join(d, "events/t-full.html")));
-    const bn = $(".d-side .stay .stay-banner");
+    const bn = $(".d-side .stay .trip-option > [data-goatcounter-click]");
     const labels = bn.map((_, x) => $(x).attr("data-goatcounter-click")).get();
-    ok($(".stay-cond").length === 0 && JSON.stringify(labels) === JSON.stringify(["banner-rakuten/t-full", "banner-jalan/t-full"]), "検索リンクと分けて、バナーのクリックを開催ごとに数えられる", labels.join());
-    ok(bn.length === 2 && /sponsored/.test(bn.first().attr("rel")) && $(".stay .pr").text() === "PR" && $(".page-notes").text().includes("広告(アフィリエイト)を含み"), "宿の ID を設定すると、宿のバナーに sponsored と「PR」の表示が付く(ステルスマーケティング規制への対応)");
+    ok($(".stay-cond").length === 0 && JSON.stringify(labels) === JSON.stringify(["stay-rakuten/t-full", "stay-jalan/t-full"]), "予約先と開催で検索リンクのクリックを開催ごとに数えられる", labels.join());
+    ok(bn.length === 2 && /sponsored/.test(bn.first().attr("rel")) && $(".stay .pr").text() === "PR" && $(".page-notes").text().includes("広告(アフィリエイト)を含み"), "宿の ID を設定すると、宿の検索リンクに sponsored と「PR」の表示が付く(ステルスマーケティング規制への対応)");
     { // IDが未設定のとき: 宿の枠を出さない(報酬なしの、ふつうのリンクで代わりに案内しない)
       const q = cheerio.load(read(join(sub("plainstay", {}), "events/t-full.html")));
       ok(q(".stay,.staylinks,.stay-banner").length===0,"未設定の宿は通常リンクで代替しない");

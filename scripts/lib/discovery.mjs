@@ -9,12 +9,12 @@ const icons = {
 };
 export const icon = name => `<svg class="ink-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${icons[name]}</svg>`;
 
-export function searchBar(prefs, esc, today) {
+export function searchBar(prefs, esc, today, regions = []) {
   return `<form class="cover-search" action="/calendar.html" method="get" role="search" aria-label="公演の絞り込み" hidden>
   <label for="home-when">${icon("calendar")}<span>日程</span><select id="home-when" name="when">
     <option value="">すべての日程</option><option value="weekend">今週末</option><option value="month">今月</option><option value="next">来月</option><option value="range">日付を指定</option>
   </select></label>
-  <label for="home-pref">${icon("pin")}<span>地域</span><select id="home-pref" name="pref"><option value="">全国</option>${prefs.map(p => `<option>${esc(p)}</option>`).join("")}</select></label>
+  <label for="home-pref">${icon("pin")}<span>地域</span><select id="home-pref" name="pref"><option value="">全国</option>${regions.length ? `<optgroup label="地方">${regions.map(r => `<option data-region>${esc(r)}</option>`).join("")}</optgroup>` : ""}<optgroup label="都道府県">${prefs.map(p => `<option>${esc(p)}</option>`).join("")}</optgroup></select></label>
   <label class="cover-key" for="home-q"><span>キーワード</span><input id="home-q" aria-label="キーワード" name="q" type="search" maxlength="100" placeholder="公演名・会場・神楽団名"></label>
   <label class="cover-day" for="home-date" hidden><span>観覧日</span><input type="date" id="home-date" name="from" min="${today}" required disabled><input type="hidden" name="to" disabled></label>
   <button type="submit">${icon("search")}公演を探す</button>
@@ -52,21 +52,11 @@ export function almanac({ today, months, list, onDay }) {
   </aside>`;
 }
 
-// 開催ページに来た人が、長い説明の手前から必要な項目に進めるようにする。
-export function detailNav(x, { regular = false, travel, when, esc }) {
-  const area = [x.prefecture, x.city].filter(Boolean).map(esc).join(" ");
-  const date = regular ? "" : `<span>${icon("calendar")}${esc(when)}</span>`;
-  return `<div class="itinerary">
-    <a href="#performance-info">${date}<span>${icon("pin")}${area}</span>${icon("down")}</a>
-    ${travel ? `<a href="#stay-h" data-trip-jump>${icon("bed")}宿を探す${icon("down")}</a>` : ""}
-  </div>`;
-}
-
-export function indexNav({ schedule, travel, extra = "" }) {
-  if (!schedule) return "";
-  return `<nav class="index-links" aria-label="このページの目次">
-    <a href="#${schedule}">${icon("calendar")}日程を見る${icon("down")}</a>
-    ${travel ? `<a href="#stay-h" data-trip-jump>${icon("bed")}宿を探す${icon("down")}</a>` : ""}
-    ${extra}
-  </nav>`;
+// 公演では主催者の一次情報、種類・都道府県ではそのページの開催予定を先頭にする。
+export function guideActions({ official, schedule, travel, esc }) {
+  const action = official
+    ? `<a class="btn" data-official-link href="${esc(official)}" rel="noopener" target="_blank">公式情報を見る</a>`
+    : schedule ? `<a href="#${esc(schedule)}">${icon("calendar")}日程を見る${icon("down")}</a>` : "";
+  const stay = travel ? `<a href="#stay-h" data-trip-jump>${icon("bed")}宿を探す${icon("down")}</a>` : "";
+  return action || stay ? `<nav class="index-links" aria-label="公演案内">${action}${stay}</nav>` : "";
 }

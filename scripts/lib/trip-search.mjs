@@ -45,12 +45,12 @@ export function createTripSearch({ rows, rakutenOn, jalanOn, esc }) {
     return href && new URL(href).searchParams.get("link_type") === "text" ? href : "";
   };
 
-  return (x, { today, regular = false, single = false } = {}) => {
-    if (!x.id || !x.city?.trim() || x.stayLinks === false || (!rakutenOn && !jalanOn)) return "";
+  return (x, { today, regular = false } = {}) => {
+    if (!x.id || !x.city?.trim() || x.stayLinks === false || (!rakutenOn && !jalanOn)) return [];
     const place = travelArea(x);
     // 当日・会期中には過去の日やすでに受け付けていない宿泊日を指定しない。
     const start = regular ? "" : x.start.slice(0, 10);
-    if (!regular && (x.end || x.start).slice(0, 10) < today) return "";
+    if (!regular && (x.end || x.start).slice(0, 10) < today) return [];
     const day = start > today ? start : "";
     const prefix = regular ? "aff" : "stay";
     const dated = day && lookup(place, day);
@@ -59,13 +59,29 @@ export function createTripSearch({ rows, rakutenOn, jalanOn, esc }) {
     const condition = date => date
       ? `${date.slice(0,4) !== today.slice(0,4) ? date.slice(0,4) + "年" : ""}${Number(date.slice(5,7))}月${Number(date.slice(8))}日から1泊（大人2人・1室）`
       : "宿泊日・人数はリンク先で選択";
-    const row = (link, date) => `<div class="trip-option">${link}<small>${condition(date)}</small></div>`;
-    const rakuten = href ? row(`<a href="${esc(href)}" target="_blank" rel="sponsored noopener" data-goatcounter-click="${prefix}-rakuten/${esc(x.id)}" data-goatcounter-title="${prefix}-rakuten/${esc(x.id)}">楽天トラベルで${esc(place)}の宿を探す</a>`, dated && day) : "";
-    if (single && rakuten) return rakuten;
-    const jalan = destination ? row(vcTag({
-      kind: "stay", destination, text: `じゃらんで${place}の宿を探す`,
-      className: "trip-jalan", meta: { "data-goatcounter-click": `${prefix}-jalan/${x.id}` },
-    }), day) : "";
-    return rakuten + jalan;
+    const options = [];
+    if (href) options.push({
+      partner: "rakuten", condition: condition(dated && day),
+      link: `<a href="${esc(href)}" target="_blank" rel="sponsored noopener" data-goatcounter-click="${prefix}-rakuten/${esc(x.id)}" data-goatcounter-title="${prefix}-rakuten/${esc(x.id)}">楽天トラベルで${esc(place)}の宿を探す</a>`,
+    });
+    if (destination) options.push({
+      partner: "jalan", condition: condition(day),
+      link: vcTag({
+        kind: "stay", destination, text: `じゃらんで${place}の宿を探す`,
+        className: "trip-jalan", meta: { "data-goatcounter-click": `${prefix}-jalan/${x.id}` },
+      }),
+    });
+    return options;
   };
+}
+
+// 同じ日付・人数なら条件をまとめる。地域が異なる一覧では同意によって
+// 一方のリンクが消えることがあるため、それぞれの検索条件を残す。
+export function renderTripOptions(options, { cities = false } = {}) {
+  if (!options.length) return "";
+  const shared = !cities && options.length > 1 && options.every(x => x.condition === options[0].condition);
+  const rows = options.map(({link, condition}) =>
+    `<div class="trip-option">${link}${shared ? "" : `<small>${condition}</small>`}</div>`).join("");
+  if (cities) return `<div class="trip-cities">${rows}</div>`;
+  return shared ? `<p class="trip-condition">${options[0].condition}</p>${rows}` : rows;
 }

@@ -1,4 +1,4 @@
-// トップの「これからの神楽」のテスト: 直近2か月だけをカードで出し、その先は月のボタン。地方のボタンで絞り込む
+// トップは直近5件。地域・日程・キーワードは公演検索に渡す。
 import { readFileSync, writeFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import * as cheerio from "cheerio";
@@ -7,41 +7,36 @@ import { JSDOM } from "jsdom";
 const read = (p) => readFileSync(p, "utf8");
 
 export async function homeTests({ ok, section, OUT, build }) {
-  section("トップ: これからの神楽(月ごと・地方の絞り込み)");
+  section("トップ: 直近の公演と検索入口");
   const html = read(join(OUT, "index.html"));
   const $ = cheerio.load(html);
-  // テストの基準日(2026-10-09): 開催のある月は 10月・11月・12月
-  ok($("#list .mgroup").length === 2 && $("#list .mhead").map((_, h) => $(h).text()).get().join() === "10月,11月", "直近2か月(開催のある月)だけを、月の見出しつきで出す");
-  const later = $(".later a").map((_, a) => ({ href: $(a).attr("href"), n: $(a).attr("data-n"), c: JSON.parse($(a).attr("data-c")), text: $(a).text() })).get();
-  ok(later.length === 1 && later[0].href === "/month/2026-12.html" && later[0].text === "12月 2件" && later[0].c["中国"] === 2 && later[0].c["九州・沖縄"] === 0, "その先の月は、件数つきのボタンで、月のページへ", JSON.stringify(later));
-  ok($("#list .card").length === 4 && !$("#list").text().includes("12月5日"), "一覧のカードは、直近2か月の分だけ");
-  ok($(".regions:not(.prefs)").attr("hidden") !== undefined && $(".regions:not(.prefs) button").map((_, b) => $(b).text()).get().join() === "全国,中国,九州・沖縄", "地方のボタン(開催のある地方だけ)。JS が動くときだけ表示する");
+  ok($("#list .card").length === 5 && !$("#list [hidden], .regions, .laterwrap").length, "直近の5件だけをカードにし、絞り込みの状態を二重管理しない");
+  ok($("#home-pref [data-region]").map((_, o) => $(o).text()).get().join() === "中国,九州・沖縄", "日程のある地方のみを選択肢にする");
   ok(!$('main a[href="/submit.html"]').length, "トップの一覧の途中に、投稿のボタンを置かない(入口は、メニューの「主催者の方へ」)");
   ok(!$("main select#f").length && !$("main").text().includes("月ごとに探す"), "都道府県の選択欄と、重複する「月ごとに探す」はなくした");
 
-  // 地方のボタンの動き(ブラウザと同じように、ページのスクリプトを動かす)
   const dom = new JSDOM(html, { runScripts: "dangerously" });
-  const d = dom.window.document;
-  const visible = () => [...d.querySelectorAll("#list [data-r]")].filter((x) => !x.hidden && !x.closest(".mgroup").hidden).map((x) => x.dataset.r);
-  const press = (r) => [...d.querySelectorAll(".regions:not(.prefs) button")].find((b) => b.textContent === r).click();
-  ok(!d.querySelector(".regions:not(.prefs)").hidden, "JS が動くと、地方のボタンが出る");
-  press("九州・沖縄");
-  ok(visible().length > 0 && visible().every((r) => r === "九州・沖縄") && d.querySelector(".later a").hidden && d.querySelector(".laterwrap").hidden, "九州・沖縄: 九州の開催だけになり、該当のない先の月は隠れる", visible().join());
-  ok([...d.querySelectorAll(".mgroup")].filter((m) => m.hidden).length === 1, "該当のない月は、見出しごと隠れる");
-  press("中国");
-  ok(visible().every((r) => r === "中国") && !d.querySelector(".later a").hidden && d.querySelector(".later a span").textContent === "2件", "中国: 先の月の件数も、その地方の数になる");
-  press("全国");
-  ok(visible().length === 4 && d.querySelector(".later a span").textContent === "2件" && d.querySelector(".regions:not(.prefs) button[aria-pressed=true]").textContent === "全国", "全国に戻すと、元の表示になる");
+  const d = dom.window.document, form = d.querySelector(".cover-search");
+  const params = value => {
+    d.getElementById("home-pref").value = value;
+    const event = new dom.window.Event("formdata");
+    event.formData = new dom.window.FormData(form);
+    form.dispatchEvent(event);
+    return event.formData;
+  };
+  ok(params("中国").get("region") === "中国" && !params("中国").has("pref"), "地方は region に渡す");
+  ok(params("広島県").get("pref") === "広島県" && !params("広島県").has("region"), "県は pref に渡す");
+  ok(!params("").has("region") && !params("").has("pref"), "全国は指定なし");
   dom.window.close();
 
   section("メインメニュー(探し方で並べる)");
   const navOf = (p) => { const q = cheerio.load(read(join(OUT, p))); return q(".top nav a").map((_, a) => ({ t: q(a).text(), h: q(a).attr("href"), c: q(a).attr("aria-current") })).get(); };
-  ok(navOf("index.html").map((x) => x.t).join() === "開催予定,日付・会場・キーワードから探す,地図で探す,種類で探す,神楽の好み診断,神楽を初めて観る方へ,神楽の歴史,主催者の方へ,広告・協賛", "メニューは「開催予定・日付・場所で探す・地図で探す・種類で探す・神楽の好み診断・神楽を初めて観る方へ・神楽の歴史・主催者の方へ・広告・協賛」");
+  ok(navOf("index.html").map(x => x.t).join() === "公演検索,地図で探す,神楽の種類,初めての方へ,神楽の歴史,好み診断,主催者の方へ,広告・協賛" && $(".top .subnav").length === 0, "読み手・主催者向けの入口は一つのメニューにまとめる");
   { const q = cheerio.load(read(join(OUT, "index.html"))); ok(q(".top nav a").toArray().every((a) => q(a).children().length === 2 && q(a).children().first().is('svg.ni[aria-hidden="true"]') && q(a).children().last().is("span") && q(a).find("span").text().length > 0), "メニューの各項目は、絵(読み上げない)と文字(スマホ・タブレットの開くメニューでは、絵と文字のカード)"); }
   ok(!/data-guide/.test(read(join(OUT, "index.html"))) && !/a\[data-guide\]/.test(read("scripts/style.css")), "「神楽を初めて観る方へ」のタブは、ほかのタブと同じ見た目(枠で目立たせない)");
   const cur = (p) => navOf(p).filter((x) => x.c).map((x) => `${x.t}:${x.c}`).join();
-  ok(cur("index.html") === "開催予定:page" && cur("organizers.html") === "主催者の方へ:page" && cur("submit.html") === "主催者の方へ:true" && cur("calendar.html") === "日付・会場・キーワードから探す:page" && cur("weekend.html") === "日付・会場・キーワードから探す:true" && cur("this-month.html") === "日付・会場・キーワードから探す:true" && cur("month/2026-11.html") === "日付・会場・キーワードから探す:true" && cur("kagura/index.html") === "種類で探す:page" && cur("guide.html") === "神楽を初めて観る方へ:page", "今いる場所: そのページなら page、日付の各ページでは「日付・会場・キーワードから探す」を true で示す", ["weekend.html", "this-month.html", "month/2026-11.html"].map(cur).join(" / "));
-  ok(cur("quiz.html") === "神楽の好み診断:page" && cur("sponsor.html") === "広告・協賛:page" && cur("pr/sample.html") === "広告・協賛:true", "今いる場所: 好み診断・広告協賛(記事広告の見本も)");
+  ok(cur("index.html") === "" && $(".top .logo").attr("aria-current") === "page" && cur("organizers.html") === "主催者の方へ:page" && cur("submit.html") === "主催者の方へ:true" && cur("calendar.html") === "公演検索:page" && cur("weekend.html") === "公演検索:true" && cur("this-month.html") === "公演検索:true" && cur("month/2026-11.html") === "公演検索:true" && cur("kagura/index.html") === "神楽の種類:page" && cur("guide.html") === "初めての方へ:page", "今いる場所: そのページなら page、日付の各ページでは「公演検索」を true で示す", ["weekend.html", "this-month.html", "month/2026-11.html"].map(cur).join(" / "));
+  ok(cur("quiz.html") === "好み診断:page" && cur("sponsor.html") === "広告・協賛:page" && cur("pr/sample.html") === "広告・協賛:true", "今いる場所: 好み診断・広告協賛(記事広告の見本も)");
   const cal = cheerio.load(read(join(OUT, "calendar.html")));
   ok(cal("#finder").attr("hidden") !== undefined && cal('#finder [data-w]').map((_, b) => cal(b).text()).get().join() === "すべて,今週末,今月,来月,日付を指定" && cal("#region option").first().text() === "全国" && cal("#pref option[data-r]").length > 0 && cal("#cal").length === 0, "「日付・場所で探す」: いつ(すべて・今週末・今月・来月・日付を指定)と、どこ(地方・都道府県)で探す。JS が動くときだけ出す");
   {
@@ -179,7 +174,7 @@ export async function homeTests({ ok, section, OUT, build }) {
   const ldOf = (id) => { const $e = cheerio.load(read(join(OUT, `events/${id}.html`))); return $e('script[type="application/ld+json"]').map((_, s) => JSON.parse($e(s).text())).get().flat().find((x) => x["@type"] === "Event"); };
   const full = ldOf("t-full"), xss = ldOf("t-xss");
   ok(!full.offers && !xss.offers, "自由記述料金から販売中・券種価格・販売URLを推測しない", JSON.stringify([full.offers, xss.offers]));
-
+  // 件数が多くても全件をトップに隠し持たない。
   // 開催が多いとき: 最初は8件まで出し、残りは「すべて見る」・地方・県で出す(JS がなければ、日付・場所で探すへ)
   const base = JSON.parse(read("tests/fixtures/events.test.json")).find((e) => e.status === "published" && e.prefecture === "広島県");
   const many = Array.from({ length: 13 }, (_, i) => ({ ...base, id: `t-many-${i}`, name: `多い月の神楽${i}`, start: `2026-10-${String(12 + i).padStart(2, "0")}T18:00`, end: undefined, prefecture: i < 10 ? "広島県" : i < 12 ? "岡山県" : "宮崎県", lat: undefined, lng: undefined }));
@@ -187,18 +182,8 @@ export async function homeTests({ ok, section, OUT, build }) {
   writeFileSync(F, JSON.stringify(many));
   const r = build(F, D);
   const m = cheerio.load(read(join(D, "index.html")));
-  ok(r.status === 0 && m("#list [data-r]").length === 13 && m("#list .ov").length === 5 && m("#showall").attr("href") === "/calendar.html" && m("#showall").text().includes("13件"), "最初は8件まで。残りは隠し、「すべて見る」(JS がなければ、日付・場所で探すへ)", r.stderr);
-  const dom2 = new JSDOM(read(join(D, "index.html")), { runScripts: "dangerously" });
-  const d2 = dom2.window.document, vis2 = () => [...d2.querySelectorAll("#list [data-r]")].filter((x) => !x.hidden);
-  d2.getElementById("showall").click();
-  ok(vis2().length === 13 && d2.getElementById("showall").parentNode.hidden, "「すべて見る」を押すと、残りも出て、ボタンは消える");
-  [...d2.querySelectorAll(".regions:not(.prefs) button")].find((b) => b.textContent === "中国").click();
-  const pfb = [...d2.querySelectorAll(".regions.prefs button")].filter((b) => !b.hidden).map((b) => b.textContent);
-  ok(vis2().length === 12 && !d2.querySelector(".regions.prefs").hidden && pfb.join() === "すべての県,岡山県,広島県", "地方で絞ると、その地方の開催をすべて出し、県のボタンが出る(北から南の順)", pfb.join());
-  [...d2.querySelectorAll(".regions.prefs button")].find((b) => b.textContent === "岡山県").click();
-  ok(vis2().length === 2 && vis2().every((x) => x.dataset.p === "岡山県"), "県で絞り込める");
-  [...d2.querySelectorAll(".regions:not(.prefs) button")].find((b) => b.textContent === "九州・沖縄").click();
-  ok(d2.querySelector(".regions.prefs").hidden && vis2().length === 1, "開催のある県が1つだけの地方では、県のボタンを出さない");
-  dom2.window.close();
+  ok(r.status === 0 && m("#list .card").length === 5 && m(".programme-heading a").attr("href") === "/calendar.html" && !m("#showall,#home-pr-pool").length, "詳しい日程と検索は公演検索に集約", r.stderr);
+  ok(m("#list h3 a").map((_, x) => m(x).attr("href")).get().every((href,i)=>href === `/events/t-many-${i}.html`), "日付順の先頭5件を出す");
+  ok(m("#home-pref optgroup").last().find("option").map((_,x)=>m(x).text()).get().join() === "岡山県,広島県,宮崎県", "トップの5件に含まれない開催地も選べる");
   rmSync(F, { force: true }); rmSync(D, { recursive: true, force: true });
 }

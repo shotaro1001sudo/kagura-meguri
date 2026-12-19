@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { JSDOM } from "jsdom";
-import { createTripSearch, travelArea } from "../scripts/lib/trip-search.mjs";
+import { createTripSearch, renderTripOptions, travelArea } from "../scripts/lib/trip-search.mjs";
 import { searchBar, almanac } from "../scripts/lib/discovery.mjs";
 import { contactForm, formScript } from "../scripts/lib/form.mjs";
 import { SPONSOR_PLANS, SPONSOR_TOPIC } from "../scripts/lib/sponsor.mjs";
@@ -11,13 +11,19 @@ const client = name => readFileSync(`scripts/client/${name}.js`, "utf8");
 export function discoveryTests({ ok, section }) {
   section("公演の検索と地域別の宿を探すリンク");
   const today = "2026-10-01", rows = JSON.parse(readFileSync("data/rakuten-stay-issued.json"));
-  const build = (rakutenOn, jalanOn) => createTripSearch({ rows, rakutenOn, jalanOn, esc });
+  const build = (rakutenOn, jalanOn) => {
+    const options = createTripSearch({ rows, rakutenOn, jalanOn, esc });
+    return (x, params) => renderTripOptions(options(x, params));
+  };
   const trip = build(true, true);
   const ev = { id: "sample", city: "安芸高田市", start: "2026-11-07T18:30" };
   const raw = trip(ev, { today });
   const node = JSDOM.fragment(raw);
   const rk = node.querySelector(".trip-option > a");
   const vc = node.querySelector("[data-vc-ad=stay]");
+  ok(node.querySelectorAll(".trip-condition").length===1 && !node.querySelector(".trip-option small"), "共通の条件を重複させない");
+  const different = JSDOM.fragment(trip({...ev, city:"江津市",start:"2030-11-08T12:00"},{today}));
+  ok(different.querySelectorAll(".trip-option small").length===2 && !different.querySelector(".trip-condition"), "日付なしと日付指定の検索条件を混同しない");
   const dest = new URL(vc.querySelector("template").content.querySelector("a").getAttribute("href"), "https://example.invalid").searchParams.get("vc_url");
   ok(rk.getAttribute("href") === rows[0].href && rk.relList.contains("sponsored") && node.textContent.includes("11月7日から1泊"), "日付・行き先・人数の一致する発行原本を無変更で使用");
   ok(vc.hidden && !vc.querySelector("a") && dest.includes("stayYear=2026&stayMonth=11&stayDay=7&stayCount=1&roomCount=1&adultNum=2"), "広告への同意前はじゃらんを展開せず、検索条件は公演日から1泊");
