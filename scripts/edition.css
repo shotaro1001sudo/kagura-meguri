@@ -158,7 +158,7 @@ html[lang=ja] .front .scroll-cue:hover { background:#852c1d; color:white }
   .cover-search button { padding:8px; gap:6px; font-size:.9rem }
 }
 @media (max-width:640px) {
-  .front { --art-h:clamp(290px,81vw,400px); margin-bottom:33px }
+  .front { --art-h:clamp(19rem,85vw,25.5rem); margin-bottom:33px }
   html[lang=ja] .front .hero-art img { object-position:50% 52% }
   html[lang=ja] .front .discovery-title { top:calc(var(--art-h)*.063); font-size:.74rem; letter-spacing:.13em; gap:8px }
   .front .discovery-title::before { width:19px }
