@@ -2837,5 +2837,77 @@
     "bufferId": "6b2570d844cf8408dad6210a",
     "date": "2026-12-20",
     "hash": "33eaf56e2d659a76"
+  },
+  {
+    "id": "niyodogawa-ikegawa-mainosame-2026-12-31",
+    "type": "event",
+    "style": "event",
+    "link": true,
+    "long": false,
+    "format": "short",
+    "dueAt": "2026-12-20T10:00:00.000Z",
+    "bufferId": "6b26ba0fc7a6e541bdd838bd",
+    "date": "2026-12-20",
+    "hash": "b45538aa8c3c5296"
+  },
+  {
+    "id": "r:page:pref:岩手県:2026-12-14",
+    "type": "reading",
+    "style": "label",
+    "link": true,
+    "long": false,
+    "format": "short",
+    "dueAt": "2026-12-20T14:00:00.000Z",
+    "bufferId": "6b26ba0f8853afb10bd4dc49",
+    "date": "2026-12-20",
+    "hash": "eca2ec52d470f3ee"
+  },
+  {
+    "id": "r:kind:江戸里神楽",
+    "type": "reading",
+    "style": "hook",
+    "link": false,
+    "long": false,
+    "format": "short",
+    "dueAt": "2026-12-20T18:00:00.000Z",
+    "bufferId": "6b26ba0f7e60991f2d64d24f",
+    "date": "2026-12-20",
+    "hash": "b63c6f08098b0ad9"
+  },
+  {
+    "id": "shonai-kagura-shinshun-hatsumai-2027-01-02",
+    "type": "event",
+    "style": "event",
+    "link": true,
+    "long": false,
+    "format": "short",
+    "dueAt": "2026-12-20T22:00:00.000Z",
+    "bufferId": "6b26ba10ba690c34a1e83188",
+    "date": "2026-12-21",
+    "hash": "939bd0574a10d137"
+  },
+  {
+    "id": "umeda-hankyu-ise-daikagura-2027",
+    "type": "event",
+    "style": "event",
+    "link": true,
+    "long": false,
+    "format": "short",
+    "dueAt": "2026-12-21T02:00:00.000Z",
+    "bufferId": "6b26ba10cdca2b4c2a274246",
+    "date": "2026-12-21",
+    "hash": "920958ed2fd69a26"
+  },
+  {
+    "id": "r:program:豊前神楽:1",
+    "type": "reading",
+    "style": "hook",
+    "link": false,
+    "long": false,
+    "format": "short",
+    "dueAt": "2026-12-21T06:00:00.000Z",
+    "bufferId": "6b26ba10425e7504c448f1e7",
+    "date": "2026-12-21",
+    "hash": "f9236e9344cfb706"
   }
 ]
