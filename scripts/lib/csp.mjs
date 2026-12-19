@@ -21,7 +21,7 @@ export function cspFor(html, cfg) {
     "style-src": ["'self'", ...styles, "https://fonts.googleapis.com", "https://unpkg.com"],
     "style-src-attr": ["'unsafe-inline'"], // style="" 属性(地図の高さなど)。スクリプトの実行には影響しない
     "img-src": ["'self'", "data:", "https://cyberjapandata.gsi.go.jp", "https://unpkg.com"],
-    "font-src": ["https://fonts.gstatic.com"],
+    "font-src": ["'self'", "https://fonts.gstatic.com"],
     "connect-src": ["'self'", ...(form ? [form] : [])],
     "frame-src": ["'none'"],
     "form-action": ["'self'"],

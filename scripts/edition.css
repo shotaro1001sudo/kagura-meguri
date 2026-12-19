@@ -1,4 +1,12 @@
 /* 公演案内。既存の和紙・朱・家紋を使い、本文は罫と余白で区切る。 */
+/* Yuji Syuku の題字用サブセット。原作者表記と使用許諾は /yuji-syuku-OFL.txt。 */
+@font-face {
+  font-family:"Kagura Heading";
+  src:url("/kagura-heading-v1.woff2") format("woff2");
+  font-style:normal;
+  font-weight:400;
+  font-display:swap;
+}
 :root {
   --bg:#faf8f2; --fg:#222520; --mut:#585b54; --card:#fffefa;
   --ac:#a43221; --ac2:#725c34; --field:#827c6e; --line:#d8d5c9;
@@ -8,6 +16,22 @@
   --lh-body:1.88; --lh-head:1.48; --sheet:1160px;
   --tint:color-mix(in srgb,var(--ac) 6%,var(--card));
 }
+html[lang=ja] {
+  --serif:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP","Noto Serif JP",serif;
+  --brush:"Kagura Heading",var(--serif);
+}
+html[lang=ja] .top .logo,
+html[lang=ja] .front .home-hero h1 {
+  font-family:var(--brush); font-weight:400; font-synthesis:none;
+}
+html[lang=ja] .top .logo { letter-spacing:.085em }
+html[lang=ja] .top #gnav a { font-family:var(--serif); font-weight:600 }
+html[lang=ja] .top #gnav .nav-sub { font-family:var(--sans); font-weight:500 }
+html[lang=ja] :is(.kagura-summary,.kfold-body.detail,.read-body,.d-top .desc-lead,.detail.note) > :is(p:not(.meta),ul,dl),
+html[lang=ja] .kagura-lead {
+  font-family:var(--serif); font-weight:500; line-height:2; letter-spacing:.045em;
+}
+html[lang=ja] .keyinfo tr:first-child td { font-family:var(--sans); font-variant-numeric:tabular-nums }
 @media (prefers-color-scheme:dark) {
   :root {
     --bg:#1b1d1d; --card:#222523; --fg:#f6efde; --mut:#c7c2b4;
@@ -56,6 +80,7 @@ html .top,html.scrolled .top { background:var(--card); border-bottom:1px solid v
 }
 @media (max-width:370px) {
   .top .wrap { padding-inline:12px; gap:0 8px }
+  html[lang=ja] .top .logo { letter-spacing:.03em }
   .top .logo { font-size:1.08rem; letter-spacing:.05em }
   .top .logo img { width:27px; height:27px }
   .navjs .top .menubtn { padding-left:9px; gap:5px }
@@ -71,7 +96,7 @@ html[lang=ja] .front .ch { animation:none }
 .front { --art-h:clamp(390px,34vw,530px); display:grid; grid-template-rows:var(--art-h) auto; position:relative; isolation:isolate; margin-bottom:52px }
 html[lang=ja] .front .discovery-title {
   position:absolute; top:calc(var(--art-h) * .145); left:0; z-index:2; margin:0;
-  display:flex; gap:14px; align-items:center; font:500 .91rem/1.5 var(--sans); color:#882c1b; letter-spacing:.23em;
+  display:flex; gap:14px; align-items:center; font:600 .94rem/1.5 var(--serif); color:#882c1b; letter-spacing:.23em;
 }
 .front .discovery-title::before { content:""; width:37px; height:1px; background:currentColor }
 html[lang=ja] .front .home-hero {
@@ -90,7 +115,7 @@ html[lang=ja] .front .home-hero .copy {
   margin:0; color:#211e19; text-shadow:none;
 }
 html[lang=ja] .front .home-hero .copy::before { content:none }
-.front .home-hero h1 { font-size:clamp(2.15rem,3.45vw,3.35rem); letter-spacing:.06em; line-height:1.58; font-weight:500 }
+.front .home-hero h1 { font-size:clamp(2.3rem,3.64vw,3.55rem); letter-spacing:.055em; line-height:1.51 }
 .front .home-hero h1 .ch { font:inherit }
 html[lang=ja] .front .scroll-cue {
   position:absolute; inset:auto auto 21% 0; display:inline-flex; flex-direction:row; justify-content:center; align-items:center; gap:24px;
@@ -125,6 +150,8 @@ html[lang=ja] .front .scroll-cue:hover { background:#852c1d; color:white }
   html[lang=ja] .front .hero-art img { object-position:64% center }
   html[lang=ja] .front .home-hero .copy { top:29% }
   html[lang=ja] .front .scroll-cue { bottom:26% }
+}
+@media (min-width:800px) and (max-width:1023px) {
   .cover-search:not([hidden]) { grid-template-columns:1fr 1fr 1.25fr auto; padding:12px }
   .cover-search label { padding:0 9px; gap:0 5px }
   .cover-search label .ink-icon { width:17px }
@@ -136,8 +163,11 @@ html[lang=ja] .front .scroll-cue:hover { background:#852c1d; color:white }
   html[lang=ja] .front .discovery-title { top:calc(var(--art-h)*.063); font-size:.74rem; letter-spacing:.13em; gap:8px }
   .front .discovery-title::before { width:19px }
   html[lang=ja] .front .home-hero .copy { top:16%; left:1%; writing-mode:vertical-rl; text-shadow:0 0 9px #f5ead9 }
-  .front .home-hero h1 { font-size:clamp(1.2rem,5.25vw,1.64rem); letter-spacing:.1em; line-height:1.68 }
+  .front .home-hero h1 { font-size:clamp(1.22rem,5.65vw,1.76rem); letter-spacing:.075em; line-height:1.64 }
   html[lang=ja] .front .scroll-cue { display:none }
+}
+/* 「すべての日程」と入力例が収まる幅までは、検索欄だけを段組みにする。 */
+@media (max-width:799px) {
   .cover-search:not([hidden]) { margin-top:-26px; padding:10px; grid-template-columns:minmax(0,1fr) minmax(0,.85fr); gap:10px 0; box-shadow:0 5px 16px -10px #38280e33 }
   .cover-search label { padding:0 6px; gap:0 4px; align-content:center }
   .cover-search label span { font-size:.74rem; padding-left:4px }
@@ -230,7 +260,7 @@ html[lang=ja] .front .scroll-cue:hover { background:#852c1d; color:white }
   .card:has(.date) :is(h3,h4) { font-size:1.05rem; line-height:1.6; letter-spacing:.03em }
   .card .meta,.card .hit-when { font-size:.87rem; line-height:1.7 }
 }
-/* 下層ページ。日付と開催地は一つのリンク、宿の検索は別のリンクにする。 */
+/* 下層ページ。長い公演名は読みやすい明朝で組む。 */
 html[lang=ja] .hero:not(.home-hero) { padding-block:38px 24px }
 html[lang=ja] .hero:not(.home-hero) h1 { font-weight:600; font-size:clamp(1.55rem,3vw,2.25rem); line-height:1.48; letter-spacing:.07em }
 html[lang=ja] .hero:not(.home-hero) p { font-size:1rem; color:var(--mut) }
@@ -338,7 +368,7 @@ html[lang=ja] #cc-main .cm :is(.cm__btn,.cm__footer) { border-radius:2px }
 .cover-search .cover-day:not([hidden]) { grid-column:1 / -1; grid-row:2; display:flex; align-items:center; justify-content:flex-start; gap:14px; padding:12px 16px 0; margin-top:13px; border-top:1px solid var(--line); border-right:0 }
 .cover-search .cover-day input[type=date] { border:1px solid var(--field); border-radius:3px; padding:6px 10px; min-height:44px; width:12em; background:var(--bg) }
 .cover-search .cover-day span { font-size:.93rem; white-space:nowrap }
-@media (max-width:640px) {
+@media (max-width:799px) {
   .cover-search .cover-day:not([hidden]) { margin-top:0; padding:9px 6px 0; gap:6px }
   .cover-search .cover-day input[type=date] { flex:1; min-width:0 }
 }
