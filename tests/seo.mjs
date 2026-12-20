@@ -97,7 +97,9 @@ function checkSite({ ok, section, dir, label, base, strictText }) {
       ok($("nav.crumbs li[aria-current=page]").length === 1, `${p}: 現在のページが aria-current`);
       for (const it of bc.itemListElement) if (it.item) ok(existsSync(toFile(new URL(it.item).pathname)), `${p}: パンくずのリンク先が存在する`, it.item);
     }
-    if (p.startsWith("/events/")) {
+    // 例年の日程で載せた開催(日時の欄に .date-basis)は、その年の発表がまだなので、Event の構造化データを出さない(tests/annual-date.mjs)
+    if (p.startsWith("/events/") && $(".keyinfo .date-basis").length) ok(!types.includes("Event"), `${p}: 例年の日程の開催は Event の構造化データを出さない`);
+    else if (p.startsWith("/events/")) {
       const ev = lds.find((x) => x["@type"] === "Event");
       ok(ev && ev.name && ev.startDate && ev.location?.name && ev.image?.length && ev.eventStatus, `${p}: Event に name / startDate / location / image / eventStatus`);
       ok(/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}\+09:00)?$/.test(ev.startDate), `${p}: startDate の形式`, ev.startDate);

@@ -99,6 +99,9 @@ function validateCommon(rows, ids) {
     if (!DT.test(e.start ?? "")) errs.push(`${w} start は YYYY-MM-DDTHH:mm 形式にしてください(現在: ${e.start})`);
     if (e.end && !DT.test(e.end)) errs.push(`${w} end の形式が不正です`);
     if (e.end && e.end < e.start) errs.push(`${w} end が start より前です`);
+    // dateBasis "annual": 公式の「毎年◯月◯日」と直近の開催の実績から載せた日付(その年の発表はまだ)。時刻は決めつけない
+    if (e.dateBasis != null && e.dateBasis !== "annual") errs.push(`${w} dateBasis は "annual" だけです(現在: ${e.dateBasis})`);
+    if (e.dateBasis === "annual" && !e.timeUnknown) errs.push(`${w} 例年の日程(dateBasis: annual)は timeUnknown: true にしてください`);
   }
   for (const [i, e] of rawEvents.entries()) {
     if (isSocialEvent(e) && rawEvents.some((other, j) => i !== j && (sameEvent(e, other) || socialDuplicate(e, other)))) errs.push(`[${e.id}] SNS: 同一公演の重複候補があります`);
@@ -616,6 +619,10 @@ const seriesKey = (e) => `${e.name}|${e.venue ?? ""}`;
 const sameSeries = (e) => events.filter((x) => x.id !== e.id && seriesKey(x) === seriesKey(e));
 // 時刻の表記: 「13:00〜」。1日に複数回あれば「11:00〜・13:00〜」。時間未定は、決まった言い方にそろえる
 const TIME_UNKNOWN = "時刻未確認";
+// 例年の日程で載せた開催(dateBasis: "annual")。その年の日程が公式に出る前なので、日付の横に断りを置く(2026-12-20 運営者と決めた文)
+const ANNUAL = "例年の日程";
+const ANNUAL_NOTE = "例年の日程による掲載。公式の発表をご確認ください";
+const isAnnual = (e) => e.dateBasis === "annual";
 const startTimes = (e) => hm(e.sessions?.length ? e.sessions.map((x) => x.slice(0, 5) + "〜").join("・") : `${e.start.slice(11, 16)}〜`);
 // 一覧カードの会場・料金・予約: 分かっている項目だけを出す(会場は常に。分からなければ「未確認」)。出典・確認日は開催ページで見せる
 // venueOnly: 終わった開催のカード(料金・予約は、その年のもので、次の回の案内にならないため出さない。検索の「終了した開催」と同じ)
@@ -636,7 +643,7 @@ const card = (e, h = "h3", withFacts = true, withTag = true, { past = false, com
   const p = parts(e.start);
   return `<div class="card${past ? " past" : ""}"><div class="date"><small>${p.mo}月</small><b>${p.d}</b><small>${WD[p.wd]}曜</small></div><div>
 <${h}><a href="/events/${e.id}.html">${namePh(e.name)}</a></${h}>
-<div class="meta">${sepList([sameSeries(e).length ? '<span class="rep">定例開催</span>' : "", e.timeUnknown ? TIME_UNKNOWN : nobr(startTimes(e)), placePh(e.prefecture, e.city), !withFacts && e.fee ? esc(e.fee) : ""])}</div>
+<div class="meta">${sepList([sameSeries(e).length ? '<span class="rep">定例開催</span>' : "", isAnnual(e) ? ANNUAL : "", e.timeUnknown ? TIME_UNKNOWN : nobr(startTimes(e)), placePh(e.prefecture, e.city), !withFacts && e.fee ? esc(e.fee) : ""])}</div>
 ${withFacts ? cardFacts(e, { venueOnly: past || compact }) : ""}${past ? `<p class="meta past-note">${+e.start.slice(0, 4)}年の開催(終了)</p>` : ""}${withTag ? kaguraTag(e.kagura) : ""}</div></div>`;
 };
 // 休演の時期(秋祭りの間など)は、曜日の決まりだけを見せると、いつでも観られると誤解されるため、「休演中」と次の公演日を出す
@@ -799,7 +806,7 @@ rmSync(OUT, { recursive: true, force: true });
 write(`dist${editionPath}`, edition);
 
 // クライアント用の軽量データ (地図・日付と場所の検索)
-const lite = events.map((e) => { const { id, name, kagura, prefecture, city, venue, description, start, end, sessions, lat, lng, fee, timeUnknown } = e; return { id, name, kagura, prefecture, city, venue, description, reservation: reservationLabel(e), start, end, sessions, lat, lng, fee, timeUnknown, up: isUpcoming(e) }; });
+const lite = events.map((e) => { const { id, name, kagura, prefecture, city, venue, description, start, end, sessions, lat, lng, fee, timeUnknown } = e; return { id, name, kagura, prefecture, city, venue, description, reservation: reservationLabel(e), start, end, sessions, lat, lng, fee, timeUnknown, ...(isAnnual(e) ? { annual: true } : {}), up: isUpcoming(e) }; });
 write("dist/events.json", JSON.stringify(lite));
 // badge: カードの日付の段に出す一文字(毎・土など。休演中は「休演中」)。地図の「現在地から近い開催」のカードで使う
 write("dist/regular.json", JSON.stringify(regular.map((r) => { const { id, name, kagura, prefecture, city, venue, schedule, lat, lng } = r; return { id, name, kagura, prefecture, city, venue, schedule, lat, lng, badge: regPause(r) ? "休演中" : r.badge || "毎" }; })));
@@ -1044,7 +1051,7 @@ function draw(){
   function rows(xs){var o='',tot=TOT;xs.forEach(function(x,i){o+=row(x);if(strips.length&&(i+1)%EVERY===0&&i+1<xs.length){var k=K++,its=xs.slice(i+1-EVERY,i+1).map(function(y){return{prefecture:y.prefecture,city:y.city,day:y.start.slice(0,10),id:y.id}}),h=inlistLead(its,k,tot,LO)[0]||'',s=strips[k<THEMES?k:THEMES+(k-THEMES)%Math.max(1,strips.length-THEMES)],v=s?(h?s.l:s.b):'';if(v)o+='<li class="pr-li">'+v.replace(/@N@/g,String(k+1)).replace('@LEAD@',function(){return h})+'</li>'}});return o}
   // 時刻が未確認なら、内部の仮の開始時刻は出さない。
   function row(x){var d=new Date(+x.start.slice(0,4),+x.start.slice(5,7)-1,+x.start.slice(8,10));
-    return '<li class="card'+(x.up?'':' past')+'"><div class="date"><small>'+(d.getMonth()+1)+'月</small><b>'+d.getDate()+'</b><small>'+WD[d.getDay()]+'曜</small></div><div><h3><a href="/events/'+esc(x.id)+'.html">'+esc(x.name)+'</a></h3><p class="hit-when">'+esc([x.prefecture,x.city].filter(Boolean).join(' '))+'　'+esc(x.timeUnknown?'時刻未確認':(x.sessions||[]).length?x.sessions.join('・'):x.start.slice(11,16))+'</p><div class="meta event-facts"><div><span class="k">会場:</span><span>'+(x.venue?esc(x.venue):'<span class="tbd">未確認</span>')+'</span></div></div>'+(x.up?'':'<p class="meta past-note">'+(+x.start.slice(0,4))+'年の開催(終了)</p>')+'</div></li>'}
+    return '<li class="card'+(x.up?'':' past')+'"><div class="date"><small>'+(d.getMonth()+1)+'月</small><b>'+d.getDate()+'</b><small>'+WD[d.getDay()]+'曜</small></div><div><h3><a href="/events/'+esc(x.id)+'.html">'+esc(x.name)+'</a></h3><p class="hit-when">'+esc([x.prefecture,x.city].filter(Boolean).join(' '))+'　'+esc(x.timeUnknown?(x.annual?'例年の日程・':'')+'時刻未確認':(x.sessions||[]).length?x.sessions.join('・'):x.start.slice(11,16))+'</p><div class="meta event-facts"><div><span class="k">会場:</span><span>'+(x.venue?esc(x.venue):'<span class="tbd">未確認</span>')+'</span></div></div>'+(x.up?'':'<p class="meta past-note">'+(+x.start.slice(0,4))+'年の開催(終了)</p>')+'</div></li>'}
   cnt.textContent=failed?'開催情報を読み込めませんでした。時間をおいて再読み込みしてください。':!loaded?'読み込んでいます…':withPast&&all.length?'これからの開催 '+hit.length+'件・終了した開催 '+done.length+'件':hit.length?'当てはまる開催 '+hit.length+'件':'条件に合う日付付きの公演情報はありません。キーワードや期間を変えてみてください。'+(withPast?'':'終わった開催は「終了した開催も含める」で探せます。');
   var weekendEmpty=loaded&&!failed&&!all.length&&!words.length&&when==='weekend';
   document.getElementById('weekend-empty').hidden=!weekendEmpty;
@@ -1338,7 +1345,7 @@ function performanceInfo(x, { regular = false, ended = false } = {}) {
   const dates = regular
     ? row("公演日時", x.schedule && scheduleCell(x.schedule)) + textRow("期間", x.season) +
       textRow("休演日", x.closed || x.closedDates?.map(d => `${+d.slice(0, 2)}月${+d.slice(3)}日`).join("、"))
-    : row("日時", `<span class="when">${nobr(whenOf(x))}</span>${calendar}`);
+    : row("日時", `<span class="when">${nobr(whenOf(x))}</span>${isAnnual(x) ? `<span class="date-basis">${ANNUAL_NOTE}</span>` : ""}${calendar}`);
   const description = (ended ? descParas : programIntro)(shownDesc(x, unknown));
   return `<div class="keyinfo" id="performance-info" tabindex="-1"><table class="info">${dates}${row("会場", venueCell(x))}${textRow("料金", x.fee || "未確認")}${regular ? textRow("予約・受付方法", regularBooking || "未確認") : textRow("予約要否", unknownAs(booking))}</table>${unknownNote(unknown)}${glossHtml(x, { esc })}</div>
 ${description ? `<div class="desc-lead">${description}</div>` : ""}`;
@@ -1436,6 +1443,7 @@ for (const e of events) {
   if (e.description) ld.description = e.description;
   Object.assign(ld, eventFeeSchema(e.fee)); // 残席・券種別価格・販売URLは未確認。料金原文は本文に維持。
   if (e.lat != null) ld.location.geo = { "@type": "GeoCoordinates", latitude: e.lat, longitude: e.lng };
+  // 例年の日程(dateBasis: annual)は、その年の発表がまだなので、検索エンジンへ催しの日付として渡さない(パンくずだけ)
   write(`dist/events/${e.id}.html`, layout({
     // 検索結果で切れないよう、長い名称はタイトルでは短くする(ページの見出しは、名称のまま)
     // titleName: 検索語に合わせたタイトルの名称の部分(出演団体名を先に出すなど)。seoDesc: 検索語に合わせた説明文(どちらも、公式の情報で確かめたことだけを書く)
@@ -1443,7 +1451,7 @@ for (const e of events) {
     title: !e.titleName && isKaguraKaikanMonthly(e) ? `${kaguraKaikanTitle(e)} | ${cfg.siteName}`
       : `${e.titleName ? e.titleName : e.name.length > 36 ? e.name.slice(0, 35) + "…" : e.name}(${jpDate(e.start.slice(0, 10))}) | ${e.prefecture} | ${cfg.siteName}`,
     desc: e.seoDesc ? clip(e.seoDesc, 150) : isKaguraKaikanMonthly(e) ? clip(kaguraKaikanDesc(e), 125) : padDesc(clip(`${fmt(e.start).replace(e.timeUnknown ? / \d\d:\d\d$/ : /$^/, "")}、${e.venue ? e.venue + "(" + e.prefecture + (e.city ?? "") + ")" : e.prefecture + (e.city ?? "")}で開催${isUpcoming(e) ? "される" : "された"}${e.kagura || "神楽"}。${e.fee ? "料金: " + e.fee + "。" : ""}${e.description ?? ""}`), [`${e.prefecture}で開かれるほかの神楽の日程も、あわせて探せます。`, "日時・会場・料金を、公式情報をもとにまとめています。"]),
-    path: `/events/${e.id}.html`, noindex: !isUpcoming(e) && !pastOf.get(e.id)?.indexed, ogType: "article", wide: true, ld: [ld, crumbsLd([["ホーム", "/"], [e.prefecture, prefHref(e.prefecture)], [e.name]])],
+    path: `/events/${e.id}.html`, noindex: !isUpcoming(e) && !pastOf.get(e.id)?.indexed, ogType: "article", wide: true, ld: [...(isAnnual(e) ? [] : [ld]), crumbsLd([["ホーム", "/"], [e.prefecture, prefHref(e.prefecture)], [e.name]])],
     body: performancePage(e, "event"),
     railCar: isUpcoming(e) ? transportSection(visitorPlanning,e,today,'event_rental',{rail:true}) : "",
   }));

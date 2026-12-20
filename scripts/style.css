@@ -1003,6 +1003,7 @@ main>p:not([class]){margin:20px 0;max-width:42em}
 .gloss dt{display:inline;color:var(--fg)}.gloss dt:after{content:": "}.gloss dd{display:inline;margin:0}
 .info .sched-main{display:block}.info .sched-more{display:block;margin-top:4px;font-size:var(--fs-s);color:var(--mut)}
 .info .addr{display:block;margin-top:2px;font-size:var(--fs-s);color:var(--mut)}
+.info .date-basis{display:block;margin-top:2px;font-size:var(--fs-s);color:var(--mut)}
 /* 2文以上の値(料金の区分・受付の方法など)は、文ごとに行を分ける */
 .info .line{display:block}.info .line+.line{margin-top:6px}
 .info .tomap,.info .tocal{display:block;width:fit-content;margin-top:8px;font-family:var(--sans);font-size:var(--fs-xs);color:var(--ac)}
