@@ -49,7 +49,8 @@ export async function collectTests({ ok, section }) {
   ok(g({}).length === 0, "正しい候補は、合格する");
   ok(g({ start: "2026-10-11T19:00" }).includes("すでに終わった日付"), "昨日の日付は、不合格(すでに終わった)");
   ok(g({ start: "2026-10-12T00:00", timeUnknown: true }).length === 0, "今日の日付は、合格する");
-  ok(g({ start: "2028-01-01T10:00" }).some((x) => /400日より先/.test(x)), "400日より先の日付は、不合格(読み取りの誤りの疑い)");
+  ok(g({ start: "2028-01-01T10:00" }).length === 0, "日付が向こう1年より先でも、上限はなく合格する(2026-12-20 運営者の方針)");
+  ok(guardEvent({ ...base, start: "2028-01-01T10:00" }, { now: NOW, horizonDays: 400 }).some((x) => /400日より先/.test(x)) && guardEvent({ ...base, start: "2027-11-01T10:00" }, { now: NOW, horizonDays: 400 }).length === 0, "上限の日数(horizonDays)を指定したときだけ、それより先の日付は不合格");
   ok(g({ start: "2026/11/23 19:00" }).some((x) => /形式が不正/.test(x)) && g({ start: "2026-13-45T25:99" }).some((x) => /形式が不正/.test(x)), "日時の形式が不正・存在しない日付は、不合格");
   ok(g({ prefecture: "" }).some((x) => /都道府県/.test(x)) && g({ prefecture: "安芸県" }).some((x) => /都道府県/.test(x)), "都道府県が空・存在しないものは、不合格");
   ok(g({ kagura: "" }).includes("神楽の種類が不明"), "神楽の種類が空は、不合格");
@@ -76,7 +77,8 @@ export async function collectTests({ ok, section }) {
   ok(r.summary.published.length === 15, "上限ちょうど(15件)は、掲載される");
   // 保留
   r = reconcile({ events: [], candidates: [cand("正常な神楽", "2026-11-23T19:00"), cand("遠い神楽", "2030-01-01T19:00"), cand("もっと見る", "2026-11-24T19:00"), cand("過去の神楽", "2026-09-01T19:00")], source: src, now: NOW });
-  ok(r.summary.published.length === 1 && r.summary.held.length === 2 && r.summary.past === 1 && r.events.length === 3, "検査に通らないものは保留、過去のものは、記録しない");
+  ok(r.summary.published.length === 2 && r.summary.held.length === 1 && r.summary.past === 1 && r.events.length === 3 && r.events.find((e) => e.name === "遠い神楽").status === "published", "検査に通らないものは保留、過去のものは記録しない。遠い先の日付も、検査に通れば掲載する");
+  ok(reconcile({ events: [], candidates: [cand("遠い神楽", "2030-01-01T19:00")], source: src, now: NOW, cfg: { horizonDays: 400 } }).events[0].holdReasons.some((x) => /400日より先/.test(x)), "設定(collect.horizonDays)で上限を入れたときは、それより先の日付を保留にする");
   ok(r.events.filter((e) => e.status === "pending").every((e) => e.holdReasons.length > 0 && !r.summary.published.includes(e)), "保留には、理由(holdReasons)が付く");
   // 自動掲載オフ
   r = reconcile({ events: [], candidates: [cand("神楽A", "2026-11-23T19:00")], source: src, now: NOW, cfg: { autoPublish: false } });
@@ -178,25 +180,25 @@ export async function collectTests({ ok, section }) {
   x = await run(NOW);
   ok(x.code === 0 && site.hits["/list"] === 1 && site.hits["/robots.txt"] >= 1, "規約確認済みの収集元は、robots.txt を見てから、1回だけ取得する");
   let s = sum();
-  ok(s.published === 3 && s.held === 2 && s.withdrawn === 0 && s.needsAttention === true, "1週目: 3件を自動掲載、2件(遠い・ナビの文字)を保留、要確認の印が付く", JSON.stringify(s));
-  ok(s.items?.published?.length === 3 && s.items.published.some((e) => e.name === "神楽A" && e.start && e.url) && s.items.held.every((e) => e.reason) && s.inactive === 0, "結果のファイルに、通知用の明細(名称・日付・URL・保留の理由)が入る");
-  ok(byName("神楽A")[0].status === "published" && byName("遠い神楽")[0].status === "pending" && byName("もっと見る")[0].status === "pending" && byName("過去の神楽").length === 0, "掲載・保留・過去(記録しない)が、それぞれ正しい");
+  ok(s.published === 4 && s.held === 1 && s.withdrawn === 0 && s.needsAttention === true, "1週目: 4件(遠い先の日付を含む)を自動掲載、1件(ナビの文字)を保留、要確認の印が付く", JSON.stringify(s));
+  ok(s.items?.published?.length === 4 && s.items.published.some((e) => e.name === "神楽A" && e.start && e.url) && s.items.held.every((e) => e.reason) && s.inactive === 0, "結果のファイルに、通知用の明細(名称・日付・URL・保留の理由)が入る");
+  ok(byName("神楽A")[0].status === "published" && byName("遠い神楽")[0].status === "published" && byName("もっと見る")[0].status === "pending" && byName("過去の神楽").length === 0, "掲載・保留・過去(記録しない)が、それぞれ正しい");
   ok(JSON.stringify(evs().find((e) => e.id === "manual-1")) === JSON.stringify(manualEv), "運営者が登録した情報は、ファイル上でも、変わっていない");
   let rep = read(files.REPORT_FILE);
-  ok(/確認が必要な項目があります/.test(rep) && rep.includes("遠い神楽") && /400日より先/.test(rep) && rep.includes("神楽A") && /review\.mjs approve/.test(rep), "レポートに、掲載したもの・保留と理由・確認の手順が出る");
+  ok(/確認が必要な項目があります/.test(rep) && rep.includes("もっと見る") && /開催名として不自然/.test(rep) && !/日より先/.test(rep) && rep.includes("神楽A") && /review\.mjs approve/.test(rep), "レポートに、掲載したもの・保留と理由・確認の手順が出る");
   // 本番のビルドを、通るか(自動で増えたデータが、サイトを壊さない)
   const buildWith = (extra = {}) => spawnSync("node", ["scripts/build.mjs"], { env: { ...process.env, EVENTS_FILE: files.EVENTS_FILE, REGULAR_FILE: "tests/fixtures/events.empty.json", OUT_DIR: `${T}/site`, BUILD_NOW: "2026-10-12T12:00", ...extra }, encoding: "utf8" });
   let b = buildWith();
-  ok(b.status === 0 && /built: 4 events/.test(b.stdout), "自動で掲載したデータで、サイトのビルドが通る(掲載4件 = 自動3 + 手動1。保留は含まれない)", b.stderr + b.stdout);
+  ok(b.status === 0 && /built: 5 events/.test(b.stdout), "自動で掲載したデータで、サイトのビルドが通る(掲載5件 = 自動4 + 手動1。保留は含まれない)", b.stderr + b.stdout);
   const pg = cheerio.load(read(`${T}/site/events/${byName("神楽A")[0].id}.html`));
   ok(pg("body").text().includes("取得)"), "自動で掲載したページに、取得日が表示される");
-  ok(!existsSync(`${T}/site/events/${byName("遠い神楽")[0].id}.html`), "保留のものは、ページが作られない");
+  ok(!existsSync(`${T}/site/events/${byName("もっと見る")[0].id}.html`) && existsSync(`${T}/site/events/${byName("遠い神楽")[0].id}.html`), "保留のものは、ページが作られない(遠い先の日付の掲載分は作られる)");
   // 再取得(変更なし)
   x = await run(week(0)); ok(sum().published === 0 && evs().length === 7 - 1 + 0 || evs().length >= 6, "同じページを再取得しても、増えない");
   // 前回の保留は、確認するまで毎回レポートに残る(新しい保留だけを載せると、翌週から見落とされる)
   s = sum(); rep = read(files.REPORT_FILE);
-  ok(s.held === 0 && s.stillPending === 2 && s.needsAttention === true && s.items.stillPending.every((e) => e.reason), "新しい保留がなくても、前回からの保留が残っていれば、件数と理由が結果に出て、要確認になる", JSON.stringify(s));
-  ok(/## 前回から続く保留\(まだ確認していないもの 2件\)/.test(rep) && rep.includes("遠い神楽") && /から保留\)/.test(rep), "レポートに、前回から続く保留と、保留にした日が載る");
+  ok(s.held === 0 && s.stillPending === 1 && s.needsAttention === true && s.items.stillPending.every((e) => e.reason), "新しい保留がなくても、前回からの保留が残っていれば、件数と理由が結果に出て、要確認になる", JSON.stringify(s));
+  ok(/## 前回から続く保留\(まだ確認していないもの 1件\)/.test(rep) && rep.includes("もっと見る") && /から保留\)/.test(rep), "レポートに、前回から続く保留と、保留にした日が載る");
 
   // 2週目: B の日程が変わり、C が消え、G が増える
   site.page = [li("神楽A", "2026年11月23日 19:00"), li("神楽B", "2026年12月1日 18:00"), li("神楽G", "2026年12月10日 18:00"), li("遠い神楽", "2030年1月1日 19:00"), li("もっと見る", "2026年11月24日 10:00")].join("");
