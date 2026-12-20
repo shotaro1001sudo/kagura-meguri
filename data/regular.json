@@ -88,11 +88,15 @@
     ],
     "season": "令和8年4月〜12月",
     "until": "2026-12-31",
+    "closedDates": [
+      "08-05",
+      "12-30"
+    ],
     "fee": "料金と購入方法は公式サイトでご確認ください。",
     "url": "https://www.rccbc.co.jp/event/kagura/",
     "description": "広島の神楽を毎週水曜の夜に楽しめる定期公演です。出演する神楽団と演目は、公式サイトで案内されます。",
     "source": "広島県",
-    "checked": "2026-10-09",
+    "checked": "2026-12-20",
     "status": "published",
     "lat": 34.39442,
     "lng": 132.45598
