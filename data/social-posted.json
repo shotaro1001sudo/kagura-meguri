@@ -2889,14 +2889,14 @@
   {
     "id": "umeda-hankyu-ise-daikagura-2027",
     "type": "event",
-    "style": "event",
+    "style": "event-hook",
     "link": true,
     "long": false,
     "format": "short",
     "dueAt": "2026-12-21T02:00:00.000Z",
     "bufferId": "6b26ba10cdca2b4c2a274246",
     "date": "2026-12-21",
-    "hash": "920958ed2fd69a26"
+    "hash": "05442bcf8600c07e"
   },
   {
     "id": "r:program:豊前神楽:1",
@@ -2909,5 +2909,77 @@
     "bufferId": "6b26ba10425e7504c448f1e7",
     "date": "2026-12-21",
     "hash": "f9236e9344cfb706"
+  },
+  {
+    "id": "hamada-sano-tokubetsu-2026-12-27",
+    "type": "event",
+    "style": "event",
+    "link": true,
+    "long": false,
+    "format": "short",
+    "dueAt": "2026-12-21T10:00:00.000Z",
+    "bufferId": "6b280e9f78d95f3ab2036f63",
+    "date": "2026-12-21",
+    "hash": "6c40eb27cdad1565"
+  },
+  {
+    "id": "r:program:豊前神楽:0",
+    "type": "reading",
+    "style": "label",
+    "link": false,
+    "long": false,
+    "format": "short",
+    "dueAt": "2026-12-21T14:00:00.000Z",
+    "bufferId": "6b280ea00a2e7b2b428381ae",
+    "date": "2026-12-21",
+    "hash": "f79b36088e5804f2"
+  },
+  {
+    "id": "r:page:pref:島根県:2026-12-21",
+    "type": "reading",
+    "style": "label",
+    "link": true,
+    "long": false,
+    "format": "short",
+    "dueAt": "2026-12-21T18:00:00.000Z",
+    "bufferId": "6b280ea078d95f3ab2036f64",
+    "date": "2026-12-21",
+    "hash": "c91efa422e736d91"
+  },
+  {
+    "id": "keichiku-20261231-kumano",
+    "type": "event",
+    "style": "event",
+    "link": true,
+    "long": false,
+    "format": "short",
+    "dueAt": "2026-12-21T22:00:00.000Z",
+    "bufferId": "6b280ea078d95f3ab2036f65",
+    "date": "2026-12-22",
+    "hash": "64fd3e9dbb528eff"
+  },
+  {
+    "id": "tsurugi-amanoiwato-kagura-2027",
+    "type": "event",
+    "style": "event",
+    "link": true,
+    "long": false,
+    "format": "short",
+    "dueAt": "2026-12-22T02:00:00.000Z",
+    "bufferId": "6b280ea01ade8fa540ae813b",
+    "date": "2026-12-22",
+    "hash": "5bd33829e814b84a"
+  },
+  {
+    "id": "r:page:pref:広島県:2026-12-21",
+    "type": "reading",
+    "style": "label",
+    "link": true,
+    "long": false,
+    "format": "short",
+    "dueAt": "2026-12-22T06:00:00.000Z",
+    "bufferId": "6b280ea0cdca2b4c2a9da8b7",
+    "date": "2026-12-22",
+    "hash": "2624ce3ac9241ebb"
   }
 ]
