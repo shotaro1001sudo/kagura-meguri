@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14",
+  "updated": "2026-12-21",
   "status": "ok",
   "samples": 194,
   "period": {
@@ -8,39 +8,39 @@
   },
   "themes": {
     "event": {
-      "n": 78,
+      "n": 85,
       "index": 1,
       "reach": 1.1
     },
     "feature": {
-      "n": 22,
+      "n": 21,
       "index": 1,
       "reach": 0.7
     },
     "history": {
-      "n": 23,
+      "n": 24,
       "index": 1.1,
-      "reach": 1
+      "reach": 0.9
     },
     "kind": {
-      "n": 31,
-      "index": 0.9,
-      "reach": 1.2
+      "n": 30,
+      "index": 1,
+      "reach": 1
     },
     "page": {
       "n": 9,
       "index": 3,
-      "reach": 0.4
+      "reach": 0.5
     },
     "program": {
-      "n": 21,
-      "index": 0.8,
-      "reach": 1.1
-    },
-    "viewing": {
-      "n": 10,
+      "n": 14,
       "index": 0.8,
       "reach": 1
+    },
+    "viewing": {
+      "n": 11,
+      "index": 0.8,
+      "reach": 0.9
     }
   },
   "slots": {
@@ -50,104 +50,104 @@
       "reach": 1.1
     },
     "15": {
-      "n": 33,
-      "index": 1.2,
+      "n": 32,
+      "index": 1,
       "reach": 0.9
     },
     "19": {
-      "n": 32,
-      "index": 0.9,
-      "reach": 0.9
+      "n": 31,
+      "index": 1,
+      "reach": 1
     },
     "23": {
       "n": 33,
       "index": 1,
-      "reach": 1
+      "reach": 0.8
     },
     "03": {
       "n": 33,
-      "index": 1,
-      "reach": 1.2
+      "index": 0.9,
+      "reach": 1
     },
     "07": {
-      "n": 30,
+      "n": 32,
       "index": 1,
       "reach": 0.9
     }
   },
   "styles": {
     "event": {
-      "n": 74,
+      "n": 76,
       "index": 1,
       "reach": 1.1
     },
     "event-hook": {
-      "n": 4,
+      "n": 9,
       "index": 1,
-      "reach": 1
-    },
-    "hook": {
-      "n": 37,
-      "index": 0.9,
       "reach": 1.1
     },
+    "hook": {
+      "n": 43,
+      "index": 0.9,
+      "reach": 1
+    },
     "label": {
-      "n": 79,
-      "index": 1.1,
+      "n": 66,
+      "index": 1.2,
       "reach": 0.9
     },
     "manual": {
       "n": 5,
-      "index": 1.9,
-      "reach": 0.8
+      "index": 0.8,
+      "reach": 0.7
     }
   },
   "links": {
     "nourl": {
-      "n": 57,
-      "index": 0.9,
+      "n": 49,
+      "index": 1,
       "reach": 1
     },
     "tail": {
-      "n": 45,
+      "n": 51,
       "index": 0.9,
       "reach": 1.5
     },
     "url": {
-      "n": 14,
-      "index": 2.4,
-      "reach": 0.5
+      "n": 9,
+      "index": 3,
+      "reach": 0.6
     }
   },
   "lengths": {
     "long": {
-      "n": 46,
+      "n": 55,
       "index": 0.9,
-      "reach": 1.7
+      "reach": 1.6
     },
     "medium": {
-      "n": 66,
+      "n": 80,
       "index": 1,
-      "reach": 1.1
+      "reach": 1
     },
     "short": {
-      "n": 82,
+      "n": 59,
       "index": 1.2,
-      "reach": 0.9
+      "reach": 0.8
     }
   },
   "top": [
     "r:history:江戸里神楽:0",
-    "r:page:map",
     "r:page:weekend:2026-12-04",
-    "r:page:history",
+    "washinomiya-saibara-saitansai-2027",
+    "r:page:pref:広島県:2026-12-14",
     "r:page:weekend:2026-11-27"
   ],
   "bottom": [
-    "r:program:花祭:1",
     "r:kind:湯立神楽",
+    "r:program:豊後神楽:5",
     "niimi-kagura-kyoenkai-2026",
     "r:program:豊後神楽:0",
-    "r:viewing:都々古別神社の御神楽:1"
+    "kasuga-wakamiya-onmatsuri-2026"
   ]
 }
