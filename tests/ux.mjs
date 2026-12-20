@@ -36,9 +36,11 @@ export async function uxTests({ ok, section, OUT }) {
   section("UI: トップの最初の画面");
   ok(home(".home-hero .next").length === 0, "見出しの中に「次の開催」は出さない(運営者の判断で外した)");
   ok(home(".cover-search").length === 1 && home(".front .quick,.home-program .regions,.top .mobile-find").length === 0, "トップでは公演の検索欄と重なるメニューを出さない");
-  ok(home(".home-hero .copy h1").length === 1 && home(".scroll-cue").attr("href")==="#upcoming" && home("#upcoming").length === 1, "見出しと日程へのリンク");
+  // 2026-12-20 運営者の依頼: 「開催予定へ」のボタンはやめた(検索欄と一覧が最初の画面に見えるため)
+  ok(home(".home-hero .copy h1").length === 1 && home(".scroll-cue").length === 0 && home("#upcoming").length === 1, "見出しと日程の一覧(日程へ飛ぶボタンは置かない)");
   ok(home("details.browse-more:not([open]) .reglist .card").length === home(".reglist .card").length && !home("#regmore").length, "定期公演は追加のスクリプトなしで全件を展開");
-  ok(/\.card\.reg\{background:/.test(css), "定期公演のカードは、地色で、日付のある開催と見分けられる");
+  // 2026-12-20 運営者の決定: 定期公演のカードの薄い金茶の地はやめた(金茶は広告の色)。日の欄の「定期」と「定例開催」の文字で見分ける
+  ok(!/\.card\.reg\{background:/.test(css) && home(".reglist .card.reg").length > 0 && home(".reglist .card.reg").toArray().every((c) => home(c).find(".date small").first().text() === "定期"), "定期公演のカードは、地色でなく日の欄の「定期」の文字で、日付のある開催と見分けられる");
 
   section("UI: 地図で探す");
   const mp = page("map.html");
@@ -135,15 +137,14 @@ export async function uxTests({ ok, section, OUT }) {
     ok(/\.aff\{margin:var\(--sp-2\) 0;padding:20px 20px 14px\}/.test(css) && /\.stay\{margin:var\(--sp-2\) 0;padding:20px 20px 14px\}/.test(css) && /:is\(\.aff,\.stay,\.more-picks\)\{padding:16px 16px 12px\}/.test(css) && /\.more-picks h2\{margin:0 0 10px/.test(css) && /\.aff h2\{margin:0 0 10px/.test(css), "宿・体験・ふるさと納税の枠は、内側の余白(PC 20px・スマホ 16px)と見出しの下の間隔(10px)が同じ");
     ok(/@media\(min-width:641px\)\{html:not\(\[lang=en\]\) \.home-hero \.copy\{margin-left:/.test(css), "トップの縦書きの見出しは、PC・タブレットで少し右に寄せる");
   }
-  { // 本・ふるさと納税の紹介は、右の列ではなく、本文の下のほう(周辺体験のあと)に出す(2026-11-14 運営者の依頼。右の列を宿・レンタカーだけにして、画面に収める)
+  { // 本の紹介は、右の列ではなく、本文の下のほうに出す(2026-11-14 運営者の依頼)。ふるさと納税は、開催・定期公演のページには出さない(2026-12-20 運営者の依頼。種類・都道府県のページだけ)
     const src = read("scripts/build.mjs");
     const common = src.slice(src.indexOf("function performancePage("), src.indexOf("const shareBlock"));
     ok(src.includes('performancePage(e, "event")') && src.includes('performancePage(r, "regular")')
       && !/<div class="d-side">[^\n]*(learnBlock|furusatoBlock)/.test(src)
-      && common.includes('const local = ended ? "" : furusatoBlock')
-      && common.indexOf("offerCards(") >= 0 && common.indexOf("learnBlock(") > common.indexOf("offerCards(")
-      && common.includes('${furusatoFirst(x) ? local : ""}') && common.includes('${offers}${furusatoFirst(x) ? "" : local}'),
-      "本・ふるさと納税の紹介は、右の列に置かず、周辺体験のあとに置く(開催・定期公演とも。高千穂だけは基本情報のすぐ下。SEO-20261214-1)");
+      && !common.includes("furusatoBlock")
+      && common.indexOf("offerCards(") >= 0 && common.indexOf("learnBlock(") > common.indexOf("offerCards("),
+      "本の紹介は右の列に置かず本文の下に。ふるさと納税の枠は開催・定期公演のページに出さない");
   }
   // 違和感の点検(PR 1): 右の列の固定・区切りの「・」・日付と時刻の割れ・終了済みのカレンダー・カッコと時刻の書き方
   ok(!/\.d-side\{[^}]*(position:sticky|max-height|overflow-y)/.test(css), "PCの右の列は固定せず、高さの上限も付けない(画面より長いと下が切れて中だけスクロールするため)");
@@ -246,5 +247,6 @@ export async function uxTests({ ok, section, OUT }) {
     ok(tk.window.document.getElementById("k-programs").open === true && tk.window.document.getElementById("k-history").open === false, "「#k-programs」のようなリンクで来たら、その欄を開く");
     tk.window.close(); }
   { const iw = page("kagura/石見神楽.html"), html = iw("main").html();
-    ok(iw("main .kagura-lead").length === 1 && html.indexOf("kagura-lead") < html.indexOf(">開催予定</h2>") && (!iw("main .aff").length || html.indexOf(">開催予定</h2>") < html.indexOf('class="aff')), "種類のページ: 見出しのすぐ下に一言の紹介、宿の枠は開催予定のあと"); }
+    // 2026-12-20 運営者の依頼: 一言の紹介は「〇〇とは」の概要と重なるので、概要のある種類では出さない
+    ok(iw("main .kagura-lead").length === 0 && iw("main .kagura-summary > p").first().text().length > 0 && html.indexOf("kagura-summary") < html.indexOf(">開催予定</h2>") && (!iw("main .aff").length || html.indexOf(">開催予定</h2>") < html.indexOf('class="aff')), "種類のページ: 見出しのすぐ下は「〇〇とは」の概要(一言の紹介をくり返さない)、宿の枠は開催予定のあと"); }
 }

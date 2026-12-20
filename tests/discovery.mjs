@@ -23,17 +23,17 @@ export function discoveryTests({ ok, section }) {
   const vc = node.querySelector("[data-vc-ad=stay]");
   ok(node.querySelectorAll(".trip-condition").length===1 && !node.querySelector(".trip-option small"), "共通の条件を重複させない");
   const different = JSDOM.fragment(trip({...ev, city:"江津市",start:"2030-11-08T12:00"},{today}));
-  ok(different.querySelectorAll(".trip-option small").length===2 && !different.querySelector(".trip-condition"), "日付なしと日付指定の検索条件を混同しない");
+  ok(different.querySelectorAll(".trip-option small").length===1 && different.querySelector(".trip-option small").textContent.includes("11月8日から1泊") && !different.querySelector(".trip-condition") && !different.textContent.includes("リンク先で選択"), "日付なしと日付指定の検索条件を混同しない(日付のない検索には条件を添えない)");
   const dest = new URL(vc.querySelector("template").content.querySelector("a").getAttribute("href"), "https://example.invalid").searchParams.get("vc_url");
   ok(rk.getAttribute("href") === rows[0].href && rk.relList.contains("sponsored") && node.textContent.includes("11月7日から1泊"), "日付・行き先・人数の一致する発行原本を無変更で使用");
   ok(vc.hidden && !vc.querySelector("a") && dest.includes("stayYear=2026&stayMonth=11&stayDay=7&stayCount=1&roomCount=1&adultNum=2"), "広告への同意前はじゃらんを展開せず、検索条件は公演日から1泊");
   ok(!build(true, false)({ ...ev, start:"2030-11-08" }, { today }), "未発行の宛先に日付の異なる楽天リンクを使わない");
   const undated = { ...ev, start:"2030-11-08", city:"江津市" };
   const search = JSDOM.fragment(build(true,false)(undated,{today}));
-  ok(search.querySelector("a").getAttribute("href") === rows.find(x=>!x.hasDate && new URL(x.destination).searchParams.get("f_query")==="江津市").href && search.textContent.includes("宿泊日・人数はリンク先"), "登録済みの日付なしリンクには日付を指定したと書かない");
+  ok(search.querySelector("a").getAttribute("href") === rows.find(x=>!x.hasDate && new URL(x.destination).searchParams.get("f_query")==="江津市").href && !search.textContent.includes("1泊") && !search.querySelector(".trip-condition, .trip-option small"), "登録済みの日付なしリンクには日付を指定したと書かない(条件の文も添えない)");
   for (const opts of [{today:"2026-11-07"},{today:"2026-11-08"},{today,regular:true}]) {
     const result = trip({...ev, end:"2026-11-09T06:30"},opts);
-    ok(result.includes("リンク先で選択") && !result.includes("stayYear") && !result.includes("1泊"), "当日・会期中・定期公演の宿泊日を固定しない");
+    ok(!result.includes("stayYear") && !result.includes("1泊") && !result.includes("trip-condition"), "当日・会期中・定期公演の宿泊日を固定しない");
   }
   ok(!trip(ev,{today:"2026-11-08"}) && !trip({...ev,stayLinks:false},{today}) && !trip({...ev,city:""},{today}) && !build(false,false)(ev,{today}), "終了、掲載対象外、地域なし、広告無効では検索リンクなし");
   ok(!build(false,true)({...ev,city:"𠮷野町"},{today}), "Shift_JISへ戻せない地名を短くしない");

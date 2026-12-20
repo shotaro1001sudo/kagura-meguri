@@ -125,7 +125,7 @@ export async function policyTests({ ok, section, OUT, build }) {
     const d = sub("prod-aff", { TEST_AFF_OFF: "", TEST_ADS_OFF: "", TEST_GOATCOUNTER: prodCfg.goatcounter, TEST_CB:prodCfg.cookiebotId }); const p = text(join(d, "privacy.html"));
     const $ = cheerio.load(read(join(d, "events/t-full.html")));
     const rk = $('.d-side .stay .trip-option > a'), jl = $('.d-side .stay [data-vc-ad="stay"]');
-    ok(rk.length === 1 && rk.attr("href").startsWith("https://hb.afl.rakuten.co.jp/hgc/") && /sponsored/.test(rk.attr("rel")) && jl.length === 1 && $(".stay .pr").length === 1 && !$(".stay .stay-banner").length, "本番: 地域別の検索がある会社の総合バナーは出さない");
+    ok(rk.length === 1 && rk.attr("href").startsWith("https://hb.afl.rakuten.co.jp/hgc/") && /sponsored/.test(rk.attr("rel")) && jl.length === 1 && $(".stay .pr").length === 0 && $(".trip-pack > .pr").length === 1 && !$(".stay .stay-banner").length, "本番: 地域別の検索がある会社の総合バナーは出さない");
     ok($(".d-side .staylinks, .d-side .stay-btn").length === 0 && $(".trip-condition, .trip-option > small").length > 0 && rawHtml(read(join(d,"events/t-full.html")))(".trip-option [data-vc-ad=stay][hidden] > template").length === 1, "本番: 開催ページに検索条件を添え、じゃらんは同意を待つ");
     { // 広告の印(2026-11-14 運営者の依頼): 上の「広告」の1行・リンクの「(広告)」はやめ、各枠の下に「PR」を1つだけ。じゃらんの外部通信はページ下の注記で伝える
       const reg = cheerio.load(read(join(d, "regular/r-weekly.html")));
@@ -155,7 +155,7 @@ export async function policyTests({ ok, section, OUT, build }) {
     const bn = $(".d-side .stay .trip-option > [data-goatcounter-click]");
     const labels = bn.map((_, x) => $(x).attr("data-goatcounter-click")).get();
     ok($(".stay-cond").length === 0 && JSON.stringify(labels) === JSON.stringify(["stay-rakuten/t-full", "stay-jalan/t-full"]), "予約先と開催で検索リンクのクリックを開催ごとに数えられる", labels.join());
-    ok(bn.length === 2 && /sponsored/.test(bn.first().attr("rel")) && $(".stay .pr").text() === "PR" && $(".page-notes").text().includes("広告(アフィリエイト)を含み"), "宿の ID を設定すると、宿の検索リンクに sponsored と「PR」の表示が付く(ステルスマーケティング規制への対応)");
+    ok(bn.length === 2 && /sponsored/.test(bn.first().attr("rel")) && $(".trip-pack > .pr").text() === "PR" && $(".page-notes").text().includes("広告(アフィリエイト)を含み"), "宿の ID を設定すると、宿の検索リンクに sponsored と「PR」の表示が付く(ステルスマーケティング規制への対応)");
     { // IDが未設定のとき: 宿の枠を出さない(報酬なしの、ふつうのリンクで代わりに案内しない)
       const q = cheerio.load(read(join(sub("plainstay", {}), "events/t-full.html")));
       ok(q(".stay,.staylinks,.stay-banner").length===0,"未設定の宿は通常リンクで代替しない");

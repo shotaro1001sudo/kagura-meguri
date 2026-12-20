@@ -85,7 +85,7 @@ export function kaguraNamesTests({ ok, section, build }) {
     ok(note.text().includes("解説の確認日: 2026年11月26日") && note.find('a[href="/editorial-policy.html"]').length === 1 && note.find('a[href="/contact.html"]').length === 1, "解説のある種類のページ: 確認日と、編集方針・指摘の窓口へのリンク", note.text());
     ok($g("title").text().startsWith("芸北神楽とは｜") && page("kagura/十二神祇神楽.html")("p.naming").text().includes("安芸十二神祇"), "十二神祇神楽のページ: 県の資料での別の書き方(安芸十二神祇)を、冒頭で断る");
     const idx = page("kagura/index.html");
-    ok(!/流派|系統ごと/.test(idx("title").text() + idx("main").text()) && idx(".kind-index-note").length === 1 && !page("index.html")("main").text().includes("流派・系統"), "種類の一覧: 「流派・系統」と呼ばず、名前の性格がそろっていないことを冒頭で断る");
+    ok(!/流派|系統ごと/.test(idx("title").text() + idx("main").text()) && idx(".kind-index-note").length === 0 && !page("index.html")("main").text().includes("流派・系統"), "種類の一覧: 「流派・系統」と呼ばない(名前の性格の断り書きは出さない。2026-12-20)");
 
     // 県のページの分け方
     const g = $p("#pref-groups");

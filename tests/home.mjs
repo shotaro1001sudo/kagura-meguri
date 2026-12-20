@@ -1,4 +1,4 @@
-// トップは直近5件。地域・日程・キーワードは公演検索に渡す。
+// トップはこれから1週間の開催(5〜10件)。地域・日程・キーワードは公演検索に渡す。
 import { readFileSync, writeFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import * as cheerio from "cheerio";
@@ -10,7 +10,8 @@ export async function homeTests({ ok, section, OUT, build }) {
   section("トップ: 直近の公演と検索入口");
   const html = read(join(OUT, "index.html"));
   const $ = cheerio.load(html);
-  ok($("#list .card").length === 5 && !$("#list [hidden], .regions, .laterwrap").length, "直近の5件だけをカードにし、絞り込みの状態を二重管理しない");
+  ok($("#list .card").length >= 5 && $("#list .card").length <= 10 && !$("#list [hidden], .regions, .laterwrap").length, "これから1週間の開催(5〜10件)だけをカードにし、絞り込みの状態を二重管理しない");
+  ok(/^すべての日程\(\d+件\)/.test($(".programme-heading a").text().trim()), "「すべての日程」に、開催予定の件数を添える", $(".programme-heading a").text());
   ok($("#home-pref [data-region]").map((_, o) => $(o).text()).get().join() === "中国,九州・沖縄", "日程のある地方のみを選択肢にする");
   ok(!$('main a[href="/submit.html"]').length, "トップの一覧の途中に、投稿のボタンを置かない(入口は、メニューの「主催者の方へ」)");
   ok(!$("main select#f").length && !$("main").text().includes("月ごとに探す"), "都道府県の選択欄と、重複する「月ごとに探す」はなくした");
@@ -186,4 +187,13 @@ export async function homeTests({ ok, section, OUT, build }) {
   ok(m("#list h3 a").map((_, x) => m(x).attr("href")).get().every((href,i)=>href === `/events/t-many-${i}.html`), "日付順の先頭5件を出す");
   ok(m("#home-pref optgroup").last().find("option").map((_,x)=>m(x).text()).get().join() === "岡山県,広島県,宮崎県", "トップの5件に含まれない開催地も選べる");
   rmSync(F, { force: true }); rmSync(D, { recursive: true, force: true });
+  { // 2026-12-20 運営者の依頼: 1週間の開催が5件より多い週は、その週の分を出す(10件まで)
+    const week = (n, from) => Array.from({ length: n }, (_, i) => ({ ...base, id: `t-week-${from}-${i}`, name: `週の神楽${from}-${i}`, start: `2026-10-${String(from + (i % 6)).padStart(2, "0")}T${String(10 + Math.floor(i / 6)).padStart(2, "0")}:00`, end: undefined, lat: undefined, lng: undefined }));
+    for (const [list, want, label] of [[[...week(7, 10), ...week(3, 20)], 7, "1週間に7件: 7件"], [[...week(13, 10)], 10, "1週間に13件: 10件まで"]]) {
+      writeFileSync(F, JSON.stringify(list));
+      const rw = build(F, D), w = cheerio.load(read(join(D, "index.html")));
+      ok(rw.status === 0 && w("#list .card").length === want && w(".programme-heading a").text().includes(`(${list.length}件)`), `トップの開催予定: ${label}`, `${w("#list .card").length}件 ${rw.stderr}`);
+      rmSync(F, { force: true }); rmSync(D, { recursive: true, force: true });
+    }
+  }
 }

@@ -48,7 +48,7 @@ export function almanac({ today, months, list, onDay }) {
   return `<aside class="almanac" aria-label="日付で探す">
     <div class="month-switch" hidden><button type="button" aria-label="前の掲載月" disabled>‹</button><button type="button" aria-label="次の掲載月">›</button></div>
     <div class="month-pages" aria-live="polite">${keys.map(month => calendarAt({month,today,list,onDay})).join("")}</div>
-    <p>朱色の日付に公演があります<span>（全国）</span></p>
+    <p>朱色の日付に公演があります<span>(全国)</span></p>
   </aside>`;
 }
 

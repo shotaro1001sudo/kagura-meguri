@@ -1,6 +1,6 @@
 /* 侘び寂び: 和紙の地色・墨の文字・くすんだ朱。装飾は罫線と余白だけで見せる */
 :root{color-scheme:light dark;--bg:#f3eee4;--fg:#2b2622;--mut:#5d554a;--line:#d8cfbf;--ac:#9a3d2f;--ac2:#6b5c38;--card:#f8f4ec;--onac:#ffffff;
---serif:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;--sans:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif}
+--serif:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;--sans:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;--ad:var(--ac2);--ad-tint:color-mix(in srgb,var(--ac2) 7%,var(--card))}
 /* 動きの基準(全ページ共通): 加速の付け方は1種類、速さは3段階(短い=ホバー・状態、普通=出現、長い=演出)。霞が流れるような、静かな動き */
 :root{--ease:cubic-bezier(.22,.61,.36,1);--t-s:.35s;--t-m:.9s;--t-l:2.2s}
 /* 文字の大きさの基準(全ページ共通): 2xs=小さな印 / xs=狭い場所のラベル / s=補足・ボタン / m=本文と同じ / l=小見出し・カードの題 / xl=ロゴ・縦書き / logo=PCのヘッダーのロゴ / 2xl=日付の数字 */
@@ -180,7 +180,7 @@ html{scroll-padding-top:84px}
 .date small{display:block;font-size:var(--fs-xs);color:var(--mut);letter-spacing:.05em}
 .date b{display:block;font-size:var(--fs-2xl);font-weight:500;color:var(--ac)}
 .date b+small{margin-top:2px}
-.rep{color:var(--ac2)}
+.rep{color:var(--mut)}
 .tagline{margin:2px 0 4px;font-size:var(--fs-s);color:var(--fg)}
 .cta-end,.prose .cta-end{margin-top:40px}
 .card :is(h3,h4){margin:0 0 6px;font-size:var(--fs-l);line-height:var(--lh-ui)}.card :is(h3,h4) a{color:var(--fg);text-decoration:none}.card :is(h3,h4) a:after{content:"";position:absolute;inset:0}
@@ -203,7 +203,7 @@ main p strong:not(:has(+br)){background:linear-gradient(transparent 60%,var(--ma
 main p strong:has(+br){font-family:var(--serif);letter-spacing:.08em}
 .discovery-title{margin:0 0 14px;font-family:var(--serif);font-size:var(--fs-l);color:var(--fg)}
 /* 札(.tag): 種類・県・「定期公演」などの小さな丸い印。カードの下と、見出しの下に置く(開催までの日数 .until と同じ大きさ) */
-.tag{display:inline-block;margin:6px 6px 0 0;padding:3px 12px;border:1px solid var(--line);border-radius:var(--pill);font-size:var(--fs-xs);color:var(--ac2);text-decoration:none;position:relative;z-index:1;transition:color var(--t-s) var(--ease),border-color var(--t-s) var(--ease)}
+.tag{display:inline-block;margin:6px 6px 0 0;padding:3px 12px;border:1px solid var(--line);border-radius:var(--pill);font-size:var(--fs-xs);color:var(--mut);text-decoration:none;position:relative;z-index:1;transition:color var(--t-s) var(--ease),border-color var(--t-s) var(--ease)}
 a.tag:hover{color:var(--ac);border-color:var(--ac)}
 .tag.gold{color:var(--ac);border-color:color-mix(in srgb,var(--ac) 45%,var(--line))}
 /* チップ: 月・種類・県・ページ内の行き先・絞り込みなど、押して移る丸いボタン。どのページでも同じ形・同じ高さ(44px) */
@@ -239,7 +239,7 @@ a.tag:hover{color:var(--ac);border-color:var(--ac)}
 .card:has(:is(h3,h4) a:focus-visible){outline:2px solid var(--ac);outline-offset:2px}
 .card :is(h3,h4) a:focus-visible{outline:0}
 .planning-section{margin:var(--sp-2) 0;scroll-margin-top:94px}
-.planning-eyebrow{margin:0 0 6px;color:var(--ac2);font-size:var(--fs-xs);letter-spacing:.12em}
+.planning-eyebrow{margin:0 0 6px;color:var(--mut);font-size:var(--fs-xs);letter-spacing:.12em}
 .planning-section>h2{margin-top:0}
 .planning-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}
 .planning-links>a,.planning-links>.planning-nearby{display:flex;flex-direction:column;gap:5px;padding:16px 18px;min-height:44px;color:var(--fg);text-decoration:none;transition:border-color var(--t-s) var(--ease)}
@@ -267,7 +267,7 @@ a.tag:hover{color:var(--ac);border-color:var(--ac)}
 .experience-banner:not(:has(>:not([hidden]))){display:none}
 .planning-nearby .nearby-sub{display:flex;flex-direction:column;align-items:flex-start;margin:12px 0 0;padding:6px 0 0;border-top:1px solid var(--line)}
 .planning-nearby .nearby-sub:empty{display:none}
-.planning-nearby .nearby-sub>.nearby-more,.planning-nearby .nearby-sub>.pc-more>summary{display:flex;align-items:center;gap:8px;width:fit-content;min-height:var(--tap);padding:4px 0;color:var(--ac2);font-size:var(--fs-xs);letter-spacing:.04em;text-decoration:none;list-style:none;cursor:pointer}
+.planning-nearby .nearby-sub>.nearby-more,.planning-nearby .nearby-sub>.pc-more>summary{display:flex;align-items:center;gap:8px;width:fit-content;min-height:var(--tap);padding:4px 0;color:var(--ac);font-size:var(--fs-xs);letter-spacing:.04em;text-decoration:none;list-style:none;cursor:pointer}
 .planning-nearby .nearby-sub>.pc-more>summary::-webkit-details-marker{display:none}
 .planning-nearby .nearby-sub>.nearby-more::before{content:"›";font-size:var(--fs-m);line-height:1}
 .planning-nearby .nearby-sub>.pc-more>summary::before{content:"+";width:.9em;text-align:center;font-size:var(--fs-s);line-height:1}
@@ -320,7 +320,7 @@ a.tag:hover{color:var(--ac);border-color:var(--ac)}
 .experience-areas{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
 .experience-area{display:flex;min-width:0;scroll-margin-top:170px}
 .experience-area>.vc-ad:not([hidden]){display:flex;width:100%}
-.experience-area :is(.vc-ad>a,.experience-unavailable){display:flex;align-items:center;justify-content:center;width:100%;min-height:var(--tap);padding:8px 10px;border:1px solid var(--line);border-radius:var(--radius-s);background:var(--bg);color:var(--ac2);font-size:var(--fs-s);line-height:var(--lh-ui);text-decoration:none}
+.experience-area :is(.vc-ad>a,.experience-unavailable){display:flex;align-items:center;justify-content:center;width:100%;min-height:var(--tap);padding:8px 10px;border:1px solid var(--line);border-radius:var(--radius-s);background:var(--bg);color:var(--ac2);font-size:var(--fs-s);line-height:var(--lh-ui);text-decoration:none}.experience-area a.experience-unavailable{color:var(--fg)}
 .experience-area :is(.vc-ad>a,.experience-unavailable):hover{border-color:var(--ac);color:var(--ac)}
 .experience-area:target :is(.vc-ad>a,.experience-unavailable){outline:2px solid var(--ac);outline-offset:2px}
 @media(max-width:640px){.planning-links,.planning-grid{grid-template-columns:minmax(0,1fr)}
@@ -364,7 +364,7 @@ a.tag:hover{color:var(--ac);border-color:var(--ac)}
 .quiz-chips li:first-child,.quiz-chips li:nth-child(2){border-color:var(--ac);color:var(--ac)}
 .quiz-program.quiz-best{padding:6px 20px 14px;border:1px solid var(--ac);border-radius:var(--radius);background:var(--card)}
 .quiz-best h4{font-size:var(--fs-2xl);font-family:var(--serif);font-weight:500;letter-spacing:.06em;margin:10px 0 0}
-.quiz-tagline{color:var(--ac2);font-size:var(--fs-s)}
+.quiz-tagline{color:var(--mut);font-size:var(--fs-s)}
 .quiz-reasons{list-style:none;margin:8px 0;padding:0}
 .quiz-reasons li{margin:0 0 10px;padding-left:12px;border-left:2px solid var(--ac2)}
 .quiz-reasons b{display:block;font-size:var(--fs-s);color:var(--ac)}
@@ -397,8 +397,8 @@ a.tag:hover{color:var(--ac);border-color:var(--ac)}
 /* 開催までの日数(見出しの下のタグの並び)。1週間以内は朱で強める */
 /* ガイドへの案内: リンクの語句を、途中の「・」で2行に割らない */
 /* 開催までの日数: 見出しの下のタグ(.hero .tag)と同じ文字の大きさ・そろえ方にして、高さと位置をそろえる */
-.until{display:inline-block;margin:6px 0 0;padding:3px 12px;font-size:var(--fs-xs);letter-spacing:.06em;color:var(--ac2);border:1px solid var(--ac2);border-radius:var(--pill)}
-.until.soon{color:var(--onac);background:var(--ac);border-color:var(--ac)}
+.until{display:inline-block;margin:6px 0 0;padding:3px 12px;font-size:var(--fs-xs);letter-spacing:.06em;color:var(--mut);border:1px solid transparent;border-radius:var(--pill)}
+.until.soon{color:var(--ac)}
 /* 説明文: 本文より少し大きく、要点のすぐ後の「何の公演か」を読みやすく */
 .desc-lead{font-size:var(--fs-l);line-height:var(--lh-lead);margin:12px 0 24px}
 .desc-lead p{margin:0 0 .9em}.desc-lead p:last-child{margin-bottom:0}.desc-lead:empty{display:none}
@@ -530,7 +530,7 @@ select,input,button{font:inherit;font-size:var(--fs-s);padding:7px 14px;min-heig
 /* スマホ・タブレットでは、入力欄の文字を 16px 以上にする(iPhone・iPad は 16px 未満の欄を押すと画面を拡大してしまう) */
 @media(pointer:coarse),(max-width:560px){:is(select,textarea,input:not([type=checkbox],[type=radio],[type=submit],[type=button])){font-size:var(--fs-m)!important}}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;background:var(--ac);color:var(--onac);padding:8px 22px;border-radius:var(--radius-s);text-decoration:none;border:1px solid var(--ac);font-size:var(--fs-s);letter-spacing:.08em;transition:opacity var(--t-s) var(--ease);margin:0 6px 8px 0}
-.btn:hover{opacity:.85}.btn.ghost{background:transparent;color:var(--fg);border-color:var(--line)}.btn.ghost:hover{border-color:var(--ac);color:var(--ac);opacity:1}
+.btn:hover{opacity:.85}.btn.ghost{background:var(--card);color:var(--fg);border-color:var(--line)}.btn.ghost:hover{border-color:var(--ac);color:var(--ac);opacity:1}
 
 /* 詳細 */
 table.info{border-collapse:collapse;width:100%;margin:12px 0 20px}
@@ -732,8 +732,8 @@ footer p{margin:0}footer .flinks{display:flex;flex-wrap:wrap;justify-content:cen
 
 /* 定期公演 */
 .reg .date b{font-size:var(--fs-l);letter-spacing:.05em;padding-top:.3em}
-.card.reg{background:color-mix(in srgb,var(--ac2) 6%,var(--card))}
-.reg .date b{color:var(--ac2)}
+
+.reg .date b{color:var(--mut)}
 /* 日付のある定期公演(今週末・今月): 開催のカードと同じ日付の形にそろえる(色だけ定期公演の色) */
 .reg.occ .date b{font-size:var(--fs-2xl);letter-spacing:0;padding-top:0}
 .reglist .card:first-child{border-top:1px solid var(--line)}
@@ -802,7 +802,7 @@ h2+.mhead{margin-top:4px}
 .tbl.cmp th[scope=row]{background:var(--card);color:var(--mut);font-weight:500;white-space:nowrap;width:4.5em}
 @media(min-width:561px){.tbl.cmp td{padding:12px 14px;line-height:var(--lh-sub)}}
 .tbl.cmp thead th{color:var(--fg);font-family:var(--serif)}
-sup.cite{font-size:.68em;line-height:0;margin-left:2px;white-space:nowrap}sup.cite a{color:var(--ac2);text-decoration:none;padding:0 1px;scroll-margin-top:90px}sup.cite a:hover{text-decoration:underline}
+sup.cite{font-size:.68em;line-height:0;margin-left:2px;white-space:nowrap}sup.cite a{color:var(--ac);text-decoration:none;padding:0 1px;scroll-margin-top:90px}sup.cite a:hover{text-decoration:underline}
 ol.sources{font-size:var(--fs-s);padding-left:1.8em}ol.sources li{scroll-margin-top:16px}ol.sources li:target{background:var(--card)}
 ol.sources .back{text-decoration:none;color:var(--mut);margin-left:4px}
 .prose h2[id]{scroll-margin-top:16px}
@@ -820,7 +820,7 @@ ol.sources .back{text-decoration:none;color:var(--mut);margin-left:4px}
 :is(.guide,.history) .gnav a{display:flex;align-items:center;gap:6px;min-height:var(--tap);padding:0 16px;border:1px solid var(--line);border-radius:var(--pill);background:var(--card);color:var(--fg);font-size:var(--fs-xs);letter-spacing:.04em;text-decoration:none;white-space:nowrap;transition:background var(--t-s) var(--ease),color var(--t-s) var(--ease),border-color var(--t-s) var(--ease)}
 :is(.guide,.history) .gnav a:hover{border-color:var(--ac)}
 :is(.guide,.history) .gnav .no{flex:none;color:var(--ac);font-size:var(--fs-2xs);letter-spacing:.12em}
-:is(.guide,.history) .gnav a[aria-current]{background:var(--ac);border-color:var(--ac);color:var(--onac)}
+:is(.guide,.history) .gnav a[aria-current]{background:var(--fg);border-color:var(--fg);color:var(--bg)}
 :is(.guide,.history) .gnav a[aria-current] .no{color:inherit}
 :is(.guide,.history) .read-body :is(.gsec,h2[id],section[id]){scroll-margin-top:calc(var(--read-top,72px) + 72px)}
 :is(.guide,.history) sup.cite a,:is(.guide,.history) ol.sources li{scroll-margin-top:calc(var(--read-top,72px) + 84px)}
@@ -1005,7 +1005,7 @@ main>p:not([class]){margin:20px 0;max-width:42em}
 .info .addr{display:block;margin-top:2px;font-size:var(--fs-s);color:var(--mut)}
 /* 2文以上の値(料金の区分・受付の方法など)は、文ごとに行を分ける */
 .info .line{display:block}.info .line+.line{margin-top:6px}
-.info .tomap,.info .tocal{display:block;width:fit-content;margin-top:8px;font-family:var(--sans);font-size:var(--fs-xs);color:var(--ac2)}
+.info .tomap,.info .tocal{display:block;width:fit-content;margin-top:8px;font-family:var(--sans);font-size:var(--fs-xs);color:var(--ac)}
 /* カレンダーの仮の終了時刻などの注意書き: 日時の欄の中に、サイトでいちばん小さい文字で(大きな日時の文字を引き継がない) */
 .info .calendar-notice{display:block;margin-top:4px;font-family:var(--sans);font-size:var(--fs-2xs);line-height:var(--lh-ui);letter-spacing:.02em;color:var(--mut)}
 /* 右の列の「車で行くなら」: 宿・本の箱と同じ見た目にそろえる */

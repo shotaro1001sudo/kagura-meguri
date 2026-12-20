@@ -154,7 +154,7 @@ export function monetizationUxTests({ ok, section, OUT, build }) {
   if (built.status === 0) {
     const ev = cheerio.load(read("dist-test-revenue-ux/events/t-full.html"));
     const links = ev(".d-side .stay .trip-option > [data-goatcounter-click]");
-    ok(links.length === 2 && ev(".d-side .stay h2").length === 1 && !ev(".d-side .stay-banners, .d-side .staylinks").length, "開催ページの宿の入口は各予約先1件");
+    ok(links.length === 2 && ev(".d-side .stay h3").length === 1 && !ev(".d-side .stay-banners, .d-side .staylinks").length, "開催ページの宿の入口は各予約先1件");
     const rk = links.filter("a"), jl = links.filter("[data-vc-ad]").find("a");
     const issued = JSON.parse(read("data/rakuten-stay-issued.json"));
     ok(issued.some(x=>x.href===rk.attr("href")) && jl.attr("href")?.includes("//ck.jp.ap.valuecommerce.com/servlet/referral?"), "楽天は発行済みの検索URL、じゃらんはバリューコマース");
