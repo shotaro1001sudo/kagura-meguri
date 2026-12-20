@@ -31,7 +31,7 @@
   "collect": {
     "autoPublish": true,
     "maxNewPerSource": 15,
-    "horizonDays": 400,
+    "horizonDays": null,
     "withdrawAfterMisses": 2,
     "minHealthyRatio": 0.5
   },

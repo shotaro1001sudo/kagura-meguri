@@ -12,7 +12,7 @@ import { PREFECTURES, clean, hash } from "./util.mjs";
 export const DEFAULTS = {
   autoPublish: true,        // 検査に通ったものを、自動で掲載する(false なら、すべて保留)
   maxNewPerSource: 15,      // 1回の収集で、1つの収集元から増える上限。超えたら、ページの異常を疑い、全部を保留にする
-  horizonDays: 400,         // これより先の日付は、読み取りの誤りとみなす
+  horizonDays: null,        // 日数を入れると、それより先の日付を保留にする。null は上限なし(2026-12-20 運営者の方針: 自動収集は、日付が先でも検査に通れば掲載する)
   withdrawAfterMisses: 2,   // 取得元から、この回数、続けて消えたら、取り下げる
   minHealthyRatio: 0.5,     // 取得件数が、前回までの(将来の)件数の、この割合を下回ったら、ページの異常とみなし、取り下げをしない
 };
@@ -61,7 +61,7 @@ export function guardEvent(ev, { now, horizonDays = DEFAULTS.horizonDays, nameHi
   else {
     const d = ev.start.slice(0, 10), t = today(now);
     if (d < t) r.push("すでに終わった日付");
-    if (dayMs(d) - dayMs(t) > horizonDays * 864e5) r.push(`${horizonDays}日より先の日付(読み取りの誤りの疑い)`);
+    if (horizonDays != null && dayMs(d) - dayMs(t) > horizonDays * 864e5) r.push(`${horizonDays}日より先の日付(読み取りの誤りの疑い)`);
     if (ev.end) {
       if (!DT.test(ev.end) || ev.end < ev.start) r.push("終了日時が不正");
       else if (Date.parse(`${ev.end}:00Z`) - Date.parse(`${ev.start}:00Z`) > 3 * 864e5) r.push("開催期間が3日を超える(複数日をまとめた記載の疑い)");
