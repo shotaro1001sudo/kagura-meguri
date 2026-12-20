@@ -205,7 +205,7 @@ html[lang=ja] .front .home-hero .copy::before { content:none }
   margin:0; gap:20px; border:0; border-bottom:1px solid var(--line); border-radius:0; box-shadow:none;
   padding:22px 36px 22px 8px; background:transparent; align-items:flex-start;
 }
-.card:has(.date)::after { content:""; position:absolute; top:calc(50% - 4px); right:14px; border:solid var(--ac2); border-width:1px 1px 0 0; width:8px; height:8px; transform:rotate(45deg); pointer-events:none }
+.card:has(.date)::after { content:""; position:absolute; top:calc(50% - 4px); right:14px; border:solid var(--mut); border-width:1px 1px 0 0; width:8px; height:8px; transform:rotate(45deg); pointer-events:none }
 .card:not(.cardgrid > *) .date { width:79px; padding:2px 16px 2px 0; border-right:1px solid var(--line); line-height:1.3 }
 .card .date small { font-size:.84rem; font-family:var(--sans); letter-spacing:.06em }
 .card:not(.reg) .date b,.card.occ .date b { font-size:2rem; line-height:1.36; font-variant-numeric:tabular-nums; font-weight:600 }
@@ -240,7 +240,7 @@ html[lang=ja] .front .home-hero .copy::before { content:none }
 .night-guide p { margin:8px 0 17px; font-size:.85rem; letter-spacing:.02em; color:#dbdcd3 }
 .night-guide a { display:block; padding:15px 0; color:inherit; font:500 1rem/1.7 var(--serif); text-decoration:none; border-top:1px solid #ffffff42 }
 .night-guide a:hover { text-decoration:underline }
-.night-guide small { display:block; color:#f4cf96; font:500 .83rem/1.75 var(--sans); margin-bottom:3px }
+.night-guide small { display:block; color:#dbdcd3; font:500 .83rem/1.75 var(--sans); margin-bottom:3px }
 @media (max-width:1050px) {
   .home-columns { grid-template-columns:minmax(0,1fr) 290px }
 }
@@ -289,7 +289,7 @@ html[lang=ja] .hero:not(.home-hero) p { font-size:1rem; color:var(--mut) }
 .keyinfo,.aff,.stay,.finder { border-radius:3px; background:var(--card); border:1px solid var(--line); box-shadow:none }
 .keyinfo { border-top:2px solid var(--fg) }
 .keyinfo .tocal > span { display:inline-block; max-width:100% }
-.keyinfo .info th { color:var(--ac2); font-weight:500 }
+.keyinfo .info th { color:var(--mut); font-weight:500 }
 .keyinfo .info td { letter-spacing:.03em }
 .program-more { font-size:1rem; margin:8px 0 }
 .program-more summary { color:var(--ac); width:fit-content; padding-block:7px; min-height:44px; font-size:.93rem }
@@ -487,3 +487,8 @@ main a[rel~="sponsored"],.sponsor-slot a { color:var(--ad); text-decoration-colo
 @media (hover:hover) { .pr-strip-one > .strip-banner.strip-card:hover { border-color:var(--ad) } }
 .pick a,.pick.has-img a { color:var(--ad) }
 .planning-banner[rel~="sponsored"],.planning-card .planning-banner[rel~="sponsored"] > span { color:var(--ad) }
+
+/* 押せない印(開催までの日数・本日開催・定期公演・終了しました)は、ボタンに見えないよう箱にしない(2026-12-20 運営者の指摘「本日開催が朱の塗りでボタンみたい」)。
+   小さな点と文字だけ。ふだんは薄い墨、本日〜7日以内は朱の文字(塗らない)。高さは、並ぶ種類の札(押せる)とそろえるため、透明な枠で同じにする */
+.hero span.tag { color:var(--mut); border-color:transparent; background:none }
+.hero :is(span.tag,.until)::before { content:""; display:inline-block; width:6px; height:6px; margin-right:7px; border-radius:50%; background:currentColor; vertical-align:.12em }

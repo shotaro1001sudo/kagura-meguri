@@ -61,6 +61,8 @@ export function consistencyTests({ ok, section, OUT, build }) {
   const plain = [".info .tomap,.info .tocal", "sup.cite a", ".planning-nearby .nearby-sub>.nearby-more,.planning-nearby .nearby-sub>.pc-more>summary"].map((sel) => decl(both, sel));
   ok(plain.every((d) => /color:var\(--ac\)/.test(d) && !/--ac2|--ad/.test(d)), "広告でないリンク(地図・カレンダー・出典の番号・ほかの都道府県から探す)に金茶を使わない");
   ok(/\.finder \.regions button\[aria-pressed=true\] \{ background:var\(--fg\)/.test(ed) && /:is\(\.guide,\.history\) \.gnav a\[aria-current\]\{background:var\(--fg\)/.test(css), "選んでいる項目・今いる場所は墨の塗り(朱の塗りは主ボタンだけ)");
+  ok(/\.until\.soon\{color:var\(--ac\)\}/.test(css) && !/\.until[^{]*\{[^}]*background:var\(--ac\)/.test(css) && /\.hero span\.tag \{[^}]*border-color:transparent[^}]*background:none/.test(ed), "押せない印(本日開催・開催までの日数・定期公演)は、朱の塗りや枠でボタンに見せない(2026-12-20 運営者の指摘)");
+  ok(/\.keyinfo \.info th \{ color:var\(--mut\)/.test(ed) && /\.rep\{color:var\(--mut\)\}/.test(css) && /\.reg \.date b\{color:var\(--mut\)\}/.test(css) && /\.tag\{[^}]*color:var\(--mut\)/.test(css) && /\.card:has\(\.date\)::after \{[^}]*border:solid var\(--mut\)/.test(ed), "押せない文字(要点の表の見出し・定例開催・定期公演の日・札・カードの矢印)は金茶でなく薄い墨");
   ok(/\.btn\.ghost\{background:var\(--card\)/.test(css) && /\.index-links a \{[^}]*color:var\(--fg\)/.test(ed), "線だけのボタンは、チップと同じ面の地・墨の文字");
   const disc = page("disclaimer.html")("main").text();
   ok(disc.includes("自動で作る一覧・検索・フィード") && disc.includes("日付・会場・キーワードでの検索") && !disc.includes("月別のページ、カレンダー、"), "免責事項: 自動で作るものの名前が、今の機能(日付・場所での検索)に合っている");
