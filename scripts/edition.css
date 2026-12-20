@@ -486,4 +486,4 @@ main a[rel~="sponsored"],.sponsor-slot a { color:var(--ad); text-decoration-colo
 .strip-card small { color:var(--ad) }
 @media (hover:hover) { .pr-strip-one > .strip-banner.strip-card:hover { border-color:var(--ad) } }
 .pick a,.pick.has-img a { color:var(--ad) }
-.planning-banner[rel~="sponsored"] { color:var(--ad) }
+.planning-banner[rel~="sponsored"],.planning-card .planning-banner[rel~="sponsored"] > span { color:var(--ad) }
