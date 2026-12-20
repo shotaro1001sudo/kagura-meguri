@@ -732,7 +732,7 @@ footer p{margin:0}footer .flinks{display:flex;flex-wrap:wrap;justify-content:cen
 
 /* 定期公演 */
 .reg .date b{font-size:var(--fs-l);letter-spacing:.05em;padding-top:.3em}
-.card.reg{background:color-mix(in srgb,var(--ac2) 6%,var(--card))}
+
 .reg .date b{color:var(--mut)}
 /* 日付のある定期公演(今週末・今月): 開催のカードと同じ日付の形にそろえる(色だけ定期公演の色) */
 .reg.occ .date b{font-size:var(--fs-2xl);letter-spacing:0;padding-top:0}
