@@ -128,4 +128,28 @@ export async function pastEventsTests({ ok, section, build }) {
     rmSync(dir, { recursive: true, force: true });
     rmSync(out, { recursive: true, force: true });
   }
+
+  section("年末年始: 終わった開催とトップから、お正月の神楽のページへ");
+  const dir2 = mkdtempSync(join(tmpdir(), "past-ny-")), out2 = "dist-test-past-ny";
+  try {
+    const base = { venue: "テスト会場", fee: "無料", url: "https://example.com/p", status: "published", description: "テスト。" };
+    const evs = [
+      { ...base, id: "ny-ended", name: "テスト12月の神楽", kagura: "備中神楽", prefecture: "岡山県", city: "岡山市", start: "2026-12-12T10:00", end: "2026-12-12T15:00" },
+      { ...base, id: "ny-new", name: "テスト元旦の神楽", kagura: "石見神楽", prefecture: "島根県", city: "浜田市", start: "2027-01-01T10:00", end: "2027-01-01T12:00" },
+    ];
+    const evFile = join(dir2, "events.json");
+    writeFileSync(evFile, JSON.stringify(evs));
+    for (const [now, on] of [["2026-12-21T08:00", true], ["2026-12-10T08:00", false]]) {
+      const r = build(evFile, out2, { BUILD_NOW: now });
+      ok(r.status === 0, `ビルドが通る(${now})`, (r.stderr ?? "").slice(0, 300));
+      if (r.status) continue;
+      const ended = cheerio.load(read(join(out2, "events/ny-ended.html"))), home = cheerio.load(read(join(out2, "index.html")));
+      const btn = ended('.ended-note a.btn[href="/shogatsu.html"][data-goatcounter-click="ended-shogatsu"]');
+      ok(on ? btn.length === 1 && btn.text().includes("1件") && home('.home-links a[href="/shogatsu.html"]').length === 1 : btn.length === 0 && home('.home-links a[href="/shogatsu.html"]').length === 0,
+        on ? "12/15〜1/3 は、終わった開催の終了告知とトップの「ほかの探し方」から、お正月の神楽へ案内する" : "12/15 より前は、お正月の神楽への入口を出さない");
+    }
+  } finally {
+    rmSync(dir2, { recursive: true, force: true });
+    rmSync(out2, { recursive: true, force: true });
+  }
 }

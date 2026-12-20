@@ -751,6 +751,11 @@ const shownDesc = (x, noted) => { const d = String(x.description ?? "").trim(); 
 const venueCell = (x, fallback = "未確認") => `${x.venue ? `<span class="vn">${esc(x.venue)}</span>` : fallback}<span class="addr">${esc([x.prefecture, x.city, x.address].filter(Boolean).join(" "))}</span>${x.lat != null ? `<a class="tomap" href="${mapsUrl(x)}" target="_blank" rel="noopener">地図・経路を見る</a>` : ""}`;
 // ---------- 今週末・今月(日付で中身が変わる。deploy.yml が毎日、作り直す) ----------
 const today = nowJst.slice(0, 10);
+// お正月の神楽のページで使う。月のページの1月、トップ、終わった開催のページからもリンクする
+const nyYear = Number(today.slice(0, 4)) + (today.slice(5, 7) === "01" ? 0 : 1);
+const nyEvents = upcoming.filter((e) => { const d = e.start.slice(0, 10), end = (e.end || e.start).slice(0, 10); return (d >= `${nyYear - 1}-12-31` && d <= `${nyYear}-01-03`) || (d < `${nyYear}-01-01` && end >= `${nyYear}-01-01`); });
+// 年末年始(12/15〜1/3)は、お正月の神楽のページへの入口を出す(2026-12-21 AI役員チーム: 12月の開催が終わり、訪問の多い終わった開催のページから次に観られる神楽へつなぐ)
+const nySeason = nyEvents.length > 0 && (today.slice(5) >= "12-15" || today.slice(5) <= "01-03");
 const moreOffers = createMoreOfferIndex(moreOffersData, today);
 // 全国の一覧のページの「神楽の町を応援する」: 開催の多い県から順に(list は開催の配列)
 // ふるさと納税の枠を、宿・体験の枠より上(説明のすぐ下)に置く種類のページ(SEO-20261214-1、2026-12-19)。
@@ -842,7 +847,7 @@ const nightGuide = (list) => {
 };
 // トップの下の「ほかの探し方」: 上の検索欄(日程・地域)と同じ行き先への文字のリンクを、ページの下にまとめる(2026-12-20 運営者の依頼。
 // 一覧のすぐ下と開閉式の枠に分かれていた、今週末・今月・都道府県のリンク。検索エンジンがたどれるように、リンクは残す)
-const homeLinks = () => `<nav class="home-links" aria-label="ほかの探し方"><h2>ほかの探し方</h2><p class="periods"><a href="/weekend.html">今週末の神楽</a><a href="/this-month.html">今月の神楽</a></p>${prefs.length ? `<p class="home-prefs"><span class="meta">都道府県</span>${prefs.map((p) => `<a href="${prefHref(p)}">${esc(p)}</a>`).join("")}</p>` : ""}</nav>`;
+const homeLinks = () => `<nav class="home-links" aria-label="ほかの探し方"><h2>ほかの探し方</h2><p class="periods"><a href="/weekend.html">今週末の神楽</a><a href="/this-month.html">今月の神楽</a>${nySeason ? `<a href="/shogatsu.html">お正月の神楽</a>` : ""}</p>${prefs.length ? `<p class="home-prefs"><span class="meta">都道府県</span>${prefs.map((p) => `<a href="${prefHref(p)}">${esc(p)}</a>`).join("")}</p>` : ""}</nav>`;
 let heroCh = 0;
 const HERO_H1 = [["神話を受け継ぐ", "舞を、"], ["この目で。"]].map((line) => line.map((t) => `<span class="ph">${[...t].map((c) => `<span class="ch" style="--i:${heroCh++}">${c}</span>`).join("")}</span>`).join("")).join("<br>");
 write("dist/index.html", layout({
@@ -1429,7 +1434,7 @@ const endedNote = (e) => {
   const links = [e.kagura && !prefOnly[e.kagura] ? `<a href="${kaguraHref(e.kagura)}">${esc(e.kagura)}の日程</a>` : "", prefAction ? "" : prefLink].filter(Boolean);
   // 文(2026-11-18 運営者の依頼で直した): 「終了しました」「開かれました」の重なりをまとめ、要点が当時の情報だと具体的に書く。一文ずつ段落を分ける。
   // 次の回がまだ載っていないときは、載るかどうか分からないので、次の回のことは書かない
-  return `<section class="ended-note" aria-label="開催の終了"><p><strong>${nobr(esc(held))}に開かれ、終了しました。</strong></p><p>下記の日時や料金などは、そのときの情報です。</p>${nextHtml}${prefAction}${links.length ? `<p class="meta">ほかの開催は、${links.join("や")}から探せます。</p>` : ""}</section>`;
+  return `<section class="ended-note" aria-label="開催の終了"><p><strong>${nobr(esc(held))}に開かれ、終了しました。</strong></p><p>下記の日時や料金などは、そのときの情報です。</p>${nextHtml}${prefAction}${nySeason && !hasUpcomingEdition ? `<p class="actions"><a class="btn" href="/shogatsu.html" data-goatcounter-click="ended-shogatsu">お正月(三が日)に観られる神楽 ${nyEvents.length}件を見る</a></p>` : ""}${links.length ? `<p class="meta">ほかの開催は、${links.join("や")}から探せます。</p>` : ""}</section>`;
 };
 for (const e of events) {
   const JST = "+09:00";
@@ -1516,9 +1521,6 @@ for (const r of regular) {
   }));
 }
 
-// お正月の神楽のページ(下)で使う。月のページの1月からもリンクする
-const nyYear = Number(today.slice(0, 4)) + (today.slice(5, 7) === "01" ? 0 : 1);
-const nyEvents = upcoming.filter((e) => { const d = e.start.slice(0, 10), end = (e.end || e.start).slice(0, 10); return (d >= `${nyYear - 1}-12-31` && d <= `${nyYear}-01-03`) || (d < `${nyYear}-01-01` && end >= `${nyYear}-01-01`); });
 // ---------- 月別ページ(「11月 神楽 開催」のような、日付の検索に当てる。日付・場所の検索はJSで結果を出すため、検索エンジンには中身が見えない) ----------
 months.forEach((k) => {
   const list = monthMap.get(k), label = monthLabel(k);
