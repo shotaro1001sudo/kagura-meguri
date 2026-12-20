@@ -39,7 +39,8 @@ export async function uxTests({ ok, section, OUT }) {
   // 2026-12-20 運営者の依頼: 「開催予定へ」のボタンはやめた(検索欄と一覧が最初の画面に見えるため)
   ok(home(".home-hero .copy h1").length === 1 && home(".scroll-cue").length === 0 && home("#upcoming").length === 1, "見出しと日程の一覧(日程へ飛ぶボタンは置かない)");
   ok(home("details.browse-more:not([open]) .reglist .card").length === home(".reglist .card").length && !home("#regmore").length, "定期公演は追加のスクリプトなしで全件を展開");
-  ok(/\.card\.reg\{background:/.test(css), "定期公演のカードは、地色で、日付のある開催と見分けられる");
+  // 2026-12-20 運営者の決定: 定期公演のカードの薄い金茶の地はやめた(金茶は広告の色)。日の欄の「定期」と「定例開催」の文字で見分ける
+  ok(!/\.card\.reg\{background:/.test(css) && home(".reglist .card.reg").length > 0 && home(".reglist .card.reg").toArray().every((c) => home(c).find(".date small").first().text() === "定期"), "定期公演のカードは、地色でなく日の欄の「定期」の文字で、日付のある開催と見分けられる");
 
   section("UI: 地図で探す");
   const mp = page("map.html");
