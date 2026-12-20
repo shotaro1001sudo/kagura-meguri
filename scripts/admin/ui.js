@@ -187,7 +187,9 @@ export const seg = (label, items, cur, pick) => h("div", { class: "seg", role: "
 // ---------- 日付・金額の書き方 ----------
 export const WD = "日月火水木金土";
 export const jpDate = (d) => { if (!d) return ""; const x = new Date(d.slice(0, 10) + "T00:00:00Z"); return `${d.slice(0, 4)}/${+d.slice(5, 7)}/${+d.slice(8, 10)}(${WD[x.getUTCDay()]})`; };
-export const when = (e) => `${jpDate(e.start)}${e.timeUnknown ? "" : " " + e.start.slice(11, 16)}${e.end ? "〜" + (e.end.slice(0, 10) === e.start.slice(0, 10) ? "" : jpDate(e.end) + " ") + e.end.slice(11, 16) : ""}`;
+// 開催の日時(確認の画面など)。1日に複数回なら回を並べ、例年の日程なら、そう添える(サイトの書き方に合わせる)
+export const when = (e) => e.sessions?.length && !e.timeUnknown ? `${jpDate(e.start)} ${e.sessions.join("・")}`
+  : `${jpDate(e.start)}${e.timeUnknown ? "" : " " + e.start.slice(11, 16)}${e.end ? "〜" + (e.end.slice(0, 10) === e.start.slice(0, 10) ? "" : jpDate(e.end) + " ") + e.end.slice(11, 16) : ""}${e.dateBasis === "annual" ? "(例年の日程)" : ""}`;
 export const recv = (iso) => { const d = new Date(iso); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
 export const nowJst = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16);
 export const daysSince = (d) => Math.round((new Date(S.today) - new Date(d)) / 864e5);

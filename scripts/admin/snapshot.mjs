@@ -134,7 +134,7 @@ export function snapshotMarkdown(d) {
   // 5. 開催
   L.push(`## 5. 開催`, "");
   const li = o.listing ?? {};
-  L.push(`- これからの開催 ${li.upcoming ?? "—"} 件(7日以内 ${li.next7 ?? "—"}・30日以内 ${li.next30 ?? "—"})・定期公演 ${li.regular ?? "—"}・保留 ${li.pending ?? "—"}・確認日が60日を過ぎた ${li.stale ?? "—"}・地図の位置なし ${li.noGeo ?? "—"}`);
+  L.push(`- これからの開催 ${li.upcoming ?? "—"} 件(7日以内 ${li.next7 ?? "—"}・30日以内 ${li.next30 ?? "—"})・定期公演 ${li.regular ?? "—"}・保留 ${li.pending ?? "—"}・確認日が60日を過ぎた ${li.stale ?? "—"}・例年の日程 ${li.annual ?? "—"}・地図の位置なし ${li.noGeo ?? "—"}`);
   if (li.collect) L.push(`- 前回の自動収集(${li.collect.date}): 掲載 ${num(li.collect.published)}・保留 ${num(li.collect.held)}・取り下げ ${num(li.collect.withdrawn)}・取れなかった ${num(li.collect.errors)}`);
   if (li.expiring?.length) L.push(`- 期限が近い広告リンク: ${li.expiring.map((x) => `${x.title}(${x.expiresAt})`).join("、")}`);
   L.push("", `### 保留中の開催`, "", table(["ID", "名称", "都道府県", "開催日", "公式情報"], held.map((e) => [e.id, e.name, e.prefecture, e.start, e.url])), "");

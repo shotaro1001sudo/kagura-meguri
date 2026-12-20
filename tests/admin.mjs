@@ -216,6 +216,27 @@ export async function adminTests({ ok, section }) {
   ok(!("lat" in evs[0]) && !("lng" in evs[0]), "編集: 場所を変えたら、緯度経度を消す(保存後に付け直す)");
   upsertEvent(evs, { ...good, timeUnknown: true, start: "2026-11-03T18:00" }, "b-1");
   ok(evs[1].start === "2026-11-03T00:00" && evs[1].timeUnknown === true, "時刻未定は、00:00 として保存する(サイトの表示と同じ)");
+  // サイトに増えた項目(例年の日程・1日に複数回の回・予約の要否)を、画面から直せる。送られなければ元のまま
+  {
+    const x = structuredClone([{ ...base[0], dateBasis: "annual", timeUnknown: true, start: "2027-01-02T00:00", sessions: undefined, reservation: "不要", reservationSameDay: true }]);
+    upsertEvent(x, { ...base[0], start: "2027-01-02T00:00", timeUnknown: true, name: "A3" }, "a-1");
+    ok(x[0].dateBasis === "annual" && x[0].reservation === "不要" && x[0].reservationSameDay === true, "例年の日程・予約の項目は、画面から送られなければ消さない(申請からの掲載など)");
+    const r1 = upsertEvent(x, { ...base[0], start: "2027-01-02T19:00", dateBasis: "annual" }, "a-1");
+    ok(!r1.errs && x[0].timeUnknown === true && x[0].start === "2027-01-02T00:00", "例年の日程は、時刻を入れても時刻未定で保存する(サイトの検査と同じ)");
+    ok(upsertEvent(structuredClone(x), { ...base[0], start: "2027-01-02T00:00", end: "2027-01-02T21:00", dateBasis: "annual" }, "a-1").errs?.end, "例年の日程は、終了の時刻を入れられない");
+    upsertEvent(x, { ...base[0], start: "2027-01-02T18:00", dateBasis: "", reservationStatus: "required", reservationSameDay: false }, "a-1");
+    ok(!("dateBasis" in x[0]) && x[0].start === "2027-01-02T18:00" && x[0].reservationStatus === "required" && !("reservation" in x[0]) && !("reservationSameDay" in x[0]),
+      "公式の発表が出たら、例年の日程の印を外して時刻を入れられる。予約の要否を選ぶと、前の書き方(reservation)は外す");
+    ok(upsertEvent(structuredClone(x), { ...base[0], reservationStatus: "maybe" }, "a-1").errs?.reservationStatus, "予約の要否は、決まった値だけ");
+    upsertEvent(x, { ...base[0], start: "2027-01-02T11:00", sessions: "13:00〜14:00、11:00~12:00" }, "a-1");
+    ok(JSON.stringify(x[0].sessions) === JSON.stringify(["11:00〜12:00", "13:00〜14:00"]), "1日に複数回の回は、読点で区切って入れ、時刻の順に並べる", JSON.stringify(x[0].sessions));
+    const bad1 = upsertEvent(structuredClone(x), { ...base[0], start: "2027-01-02T10:00", sessions: "11:00、13:00" }, "a-1").errs;
+    const bad2 = upsertEvent(structuredClone(x), { ...base[0], start: "2027-01-02T11:00", sessions: "11時、13:00" }, "a-1").errs;
+    const bad3 = upsertEvent(structuredClone(x), { ...base[0], start: "2027-01-02T00:00", timeUnknown: true, sessions: "11:00、13:00" }, "a-1").errs;
+    ok(bad1?.sessions && bad2?.sessions && bad3?.sessions, "回: 開始時刻と最初の回のずれ・書き方の誤り・時刻未定との食い違いを防ぐ");
+    upsertEvent(x, { ...base[0], start: "2027-01-02T11:00", sessions: "" }, "a-1");
+    ok(!("sessions" in x[0]), "回を空にすると、回の項目を外す");
+  }
   ok(suggestId({ start: "2026-11-03T18:00" }, [{ id: "ev-20261103" }]) === "ev-20261103-2", "ID の候補は、日付から作り、重ならないようにする");
   const box = { items: [{ id: "1", closedAt: "2025-10-09" }, { id: "2", closedAt: "2025-10-11" }, { id: "3" }] };
   ok(pruneInbox(box, "2026-10-10") === 1 && box.items.map((x) => x.id).join() === "2,3", "対応完了から12か月を過ぎた記録は、消す(プライバシーポリシーの保存期間)");
@@ -892,9 +913,9 @@ export async function adminTests({ ok, section }) {
     ok(nl.lastPost === "2026-11-06" && nl.problem?.date === "2026-11-08" && nl2.lastPost === "2026-11-07" && nl2.lastPostTitle === "B" && nl2.problem === null, "Note: 最後の投稿日と、その後に止まった記録(ログイン切れなど)を読む。投稿できたら、前の止まった記録は消す");
     const ev = (id, start, o = {}) => ({ id, name: id, prefecture: "島根県", start, status: "published", checked: "2026-11-01", lat: 1, lng: 1, ...o });
     const Lg = listingSection({ events: [ev("a", "2026-11-09T18:00"), ev("b", "2026-11-20T18:00", { checked: "2026-08-01", lat: null }), ev("c", "2026-11-01T18:00"), ev("d", "2026-11-10T18:00", { status: "pending" }), ev("e", "2026-11-11T00:00", { timeUnknown: true })],
-      regular: [{}], today: "2026-11-08", now: "2026-11-08T12:00" });
-    ok(Lg.upcoming === 3 && Lg.next7 === 2 && Lg.pending === 1 && Lg.stale === 1 && Lg.noGeo === 1 && Lg.timeUnknown14 === 1 && Lg.regular === 1 && Lg.weeks[0].from === "2026-11-02" && Lg.weeks[1].count === 2 && Lg.regions.find((r) => r.name === "中国").count === 3,
-      "掲載: 終わった開催と保留は数えず、7日・30日以内、確認日が古い・位置なし・時刻未定、週ごと・地方ごとを数える", JSON.stringify({ ...Lg, weeks: Lg.weeks.map((x) => x.count), regions: undefined }));
+      regular: [{}, { until: "2026-11-07" }, { until: "2026-11-08" }], today: "2026-11-08", now: "2026-11-08T12:00" });
+    ok(Lg.upcoming === 3 && Lg.next7 === 2 && Lg.pending === 1 && Lg.stale === 1 && Lg.noGeo === 1 && Lg.timeUnknown14 === 1 && Lg.regular === 2 && Lg.annual === 0 && Lg.weeks[0].from === "2026-11-02" && Lg.weeks[1].count === 2 && Lg.regions.find((r) => r.name === "中国").count === 3,
+      "掲載: 終わった開催と保留は数えず、7日・30日以内、確認日が古い・位置なし・時刻未定、週ごと・地方ごとを数える。定期公演は、期間が終わったものを数えない(サイトと同じ)", JSON.stringify({ ...Lg, weeks: Lg.weeks.map((x) => x.count), regions: undefined }));
     ok(isEnded(ev("x", "2026-11-08T08:00"), "2026-11-08", "2026-11-08T12:00") && !isEnded(ev("y", "2026-11-08T10:00"), "2026-11-08", "2026-11-08T12:00"), "終了の判定は、サイトと同じ(終了時刻がなければ開始から3時間)");
     const O = opsSection({ runs: [run({ workflowName: "build-and-deploy" })], site: { ok: false, status: 503, at: "x" }, state: { updated: "2026-11-07", snapshot: { health: { successDays7: 7 } } }, series: { days: {} }, tasks: { found: true, tasks: [] }, refresh: { hours: 3 }, pending: null, noteLog: parseNoteLog(""), socialPosted: [], collect: null, expiring: [{ days: -1 }], today: "2026-11-08", nowMs: NOW });
     ok(O.worst === "stop" && O.signals.find((x) => x.id === "site").state === "stop" && O.signals.find((x) => x.id === "ads").state === "warn" && O.signals.find((x) => x.id === "collect").state === "unknown" && O.counts.stop === 1,

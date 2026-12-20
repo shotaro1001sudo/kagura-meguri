@@ -4,6 +4,7 @@ import { loadEarnings } from "./earnings.mjs";
 import { loadPipeline, pipelineMonths } from "./pipeline.mjs";
 const todayJst = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 import { sameEvent } from '../lib/collect-core.mjs';
+import { RESERVATION } from "../lib/reservation.mjs";
 // 管理者用ページのデータ: 開催(data/events.json)と、Gmail から読み込んだ申請・問い合わせ(.admin/inbox.json)
 // .admin/ と admin.local.json は、投稿者の名前・メールアドレスやパスワードを含むため、Git には入れない(.gitignore)。
 import { readFileSync, writeFileSync, existsSync, mkdirSync, renameSync } from "node:fs";
@@ -95,6 +96,41 @@ export function cleanEvent(input) {
   return e;
 }
 
+// サイトに増えた項目(2026-12): 例年の日程(dateBasis)・1日に複数回の回(sessions)・予約の要否(reservationStatus・reservationSameDay)。
+// 画面から送られたときだけ変える(送られなければ、元のデータのまま残す)。決まりは scripts/build.mjs の検査と scripts/lib/reservation.mjs に合わせる
+const SESSION = /^([01]\d|2[0-3]):[0-5]\d(〜([01]\d|2[0-3]):[0-5]\d)?$/;
+export const parseSessions = (v) => (Array.isArray(v) ? v : String(v ?? "").split(/[,、,・\s]+/)).map((x) => String(x).trim().replace(/[~～-]/g, "〜")).filter(Boolean);
+function siteExtras(input, next) {
+  const errs = {};
+  if ("dateBasis" in input) {
+    if (input.dateBasis === "annual") {
+      // 例年の日程は、その年の発表の前なので、時刻を決めつけない(サイトは「時刻未確認」と断りを出す)
+      next.dateBasis = "annual"; next.timeUnknown = true;
+      if (next.start) next.start = `${next.start.slice(0, 10)}T00:00`;
+      if (next.end) errs.end = "例年の日程のときは、終了の時刻を入れません";
+    } else delete next.dateBasis;
+  }
+  if ("sessions" in input) {
+    const list = parseSessions(input.sessions);
+    if (!list.length) delete next.sessions;
+    else if (list.some((x) => !SESSION.test(x))) errs.sessions = "「13:00」か「13:00〜14:00」の形で、読点(、)で区切って入れてください";
+    else if (list.length < 2) errs.sessions = "1回だけのときは空にして、開始時刻に入れてください";
+    else if (next.timeUnknown) errs.sessions = "時刻が未定のときは、回を入れません";
+    else {
+      next.sessions = [...list].sort();
+      if (next.start && next.start.slice(11, 16) !== next.sessions[0].slice(0, 5)) errs.sessions = `開始時刻(${next.start.slice(11, 16)})を、最初の回(${next.sessions[0].slice(0, 5)})と同じにしてください`;
+    }
+  }
+  if ("reservationStatus" in input) {
+    const v = input.reservationStatus ?? "";
+    if (v && !(v in RESERVATION)) errs.reservationStatus = "選びなおしてください";
+    else if (v) { if (next.reservationStatus !== v) delete next.reservation; next.reservationStatus = v; }
+    else delete next.reservationStatus;
+  }
+  if ("reservationSameDay" in input) { if (input.reservationSameDay === true) next.reservationSameDay = true; else delete next.reservationSameDay; }
+  return errs;
+}
+
 /**
  * 開催を追加・更新する。originalId が null なら追加。
  * 場所が変わったら、緯度経度を消す(保存後の位置の取得で、付け直す)。
@@ -121,6 +157,8 @@ export function upsertEvent(events, input, originalId, status) {
       if (reasons.length) return { errs: { url: reasons.join(' / ') } };
     }
   }
+  const more = siteExtras(input, next);
+  if (Object.keys(more).length) return { errs: more };
   if (PLACE.some((k) => (prev[k] ?? "") !== (next[k] ?? ""))) { delete next.lat; delete next.lng; delete next.geoPrecision; }
   // 項目の並びを、既存のデータにそろえる(差分を読みやすくする)
   const order = [...FIELDS.filter((k) => k !== "timeUnknown").slice(0, 9), "timeUnknown", "fee", "url", "description", "source", "checked", "status"];

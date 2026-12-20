@@ -38,6 +38,7 @@ function listingPart(Lg) {
     tile("7日以内", fmtN(Lg.next7)), tile("30日以内", fmtN(Lg.next30)), tile("定期公演", fmtN(Lg.regular)),
     tileLink("保留中", fmtN(Lg.pending), ["todo"], h("small", { class: "mut" }, "掲載か却下を決める")),
     tileLink("確認日が60日を過ぎた", fmtN(Lg.stale), ["events", { evFilter: "stale" }], h("small", { class: "mut" }, "公式情報で確かめ直す")),
+    Lg.annual != null ? tileLink("例年の日程", fmtN(Lg.annual), ["events", { evFilter: "annual" }], h("small", { class: "mut" }, "公式の発表が出たら直す")) : "",
     tile("時刻未定(14日以内)", fmtN(Lg.timeUnknown14)), tile("地図の位置なし", fmtN(Lg.noGeo)));
   const chart = columnChart({ label: "これからの開催(週ごと・開始日)", unit: "件",
     items: Lg.weeks.map((w, i) => ({ label: md(w.from), sub: i === 0 ? "今週" : "", value: w.count, tip: [`${w.count} 件`, `${md(w.from)}〜${md(w.to)} の週`] })),
