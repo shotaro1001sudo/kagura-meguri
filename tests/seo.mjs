@@ -1,4 +1,6 @@
 import { eventFeeSchema } from '../scripts/lib/event-fee-schema.mjs';
+import { performerOf, regularEventsLd } from '../scripts/lib/event-ld.mjs';
+import { titleYears } from '../scripts/lib/dates.mjs';
 // SEOテスト: 検索エンジンが「読める・たどれる・理解できる」条件を、機械的に検査する
 //  - インデックスの指示(index / noindex)とサイトマップの整合
 //  - タイトル・説明文・canonical・OGP・構造化データ
@@ -105,6 +107,14 @@ function checkSite({ ok, section, dir, label, base, strictText }) {
       ok(/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}\+09:00)?$/.test(ev.startDate), `${p}: startDate の形式`, ev.startDate);
       ok(!ev.offers, `${p}: 未確認の販売状態・券種価格・販売URLを構造化データへ作らない`);
     }
+    // 定期公演のページ: これからの公演日ごとの Event(SEO-20261220-1)。8件まで・このページのURL・開始の時刻つき・販売情報なし・日時の順
+    if (p.startsWith("/regular/")) {
+      const evs = lds.filter((x) => x["@type"] === "Event"), canon = $('link[rel="canonical"]').attr("href");
+      ok(evs.length <= 8 && evs.every((ev) => ev.url === canon && ev.name && ev.location?.name && ev.image?.length && ev.eventStatus && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}\+09:00$/.test(ev.startDate) && (!ev.endDate || ev.endDate > ev.startDate) && !ev.offers), `${p}: 定期公演の Event は8件まで・ページのURL・開始の時刻つき・販売情報なし`, JSON.stringify(evs.map((e) => e.startDate)));
+      ok(evs.every((ev, i) => i === 0 || ev.startDate >= evs[i - 1].startDate), `${p}: 定期公演の Event は日時の順`);
+    }
+    // 出演(performer)は PerformingGroup で、ページに名前が書かれている団体だけ(SEO-20261220-2)
+    for (const ev of lds.filter((x) => x["@type"] === "Event" && x.performer)) ok(ev.performer.every((pf) => pf["@type"] === "PerformingGroup" && pf.name && $("main").text().includes(pf.name)), `${p}: 出演の団体は、ページに書かれた名前`, JSON.stringify(ev.performer));
     if (["/index.html", "/map.html"].includes(p) || /^\/(kagura|pref|month)\/./.test(p)) {
       const il = lds.find((x) => x["@type"] === "ItemList");
       if (il) for (const it of il.itemListElement) ok(existsSync(toFile(new URL(it.url).pathname)), `${p}: ItemList のリンク先が存在する`, it.url);
@@ -260,5 +270,38 @@ export function seoTests({ ok, section, OUT, build }) {
       ok(targets.every((t) => cheerio.load(read(t))('aside.stay h3').text().startsWith("泊まりで観る")), `${f}: リンク先は、泊まりがけの案内のある開催のページ`);
       ok(dates.length === links.length && $('aside[data-aff-box="travel_block"] .stay-events-note').length === 1, `${f}: 日付と、開催のページで宿を探せる案内`);
     } }
+  section("SEO: 定期公演の公演日ごとの Event・出演の団体・題の年(SEO-20261220-1〜3)");
+  { // 出演の団体: 名前の最後のかっこが、社中・神楽団などの団体名のときだけ
+    ok(performerOf("美又温泉 夜神楽定期公演(追原神楽社中)").join() === "追原神楽社中" && performerOf("新春奉納神楽 三隅神社(石見神楽河内奏楽中)").join() === "石見神楽河内奏楽中" && performerOf("広島市森林公園 神楽鑑賞(綾西神楽團)").join() === "綾西神楽團" && performerOf("角田八幡神社 秋祭 神楽奉納（中村神楽保存会）").join() === "中村神楽保存会", "出演: 名前の最後のかっこの社中・神楽団・保存会(全角のかっこも)");
+    ok(["花祭(東栄町 小林)", "銀鏡神楽(銀鏡神社大祭の夜神楽)", "名野川磐門神楽(二所神社)", "神楽会館 11月一般公演(御嶽神楽)", "道の駅舞ロードIC千代田 秋の大感謝祭(1日目)", "日本石見神楽大会", "共演大会(A神楽団・公民館)"].every((n) => performerOf(n).length === 0), "出演: 会場・地区・神社・回の名前のかっこや、団体でないものが混ざるかっこは使わない");
+    ok(performerOf("共演大会(A神楽団・B社中)").join() === "A神楽団,B社中", "出演: かっこに団体が並ぶときは、それぞれ");
+    // 定期公演の公演日ごとの Event
+    const R = { id: "t", name: "テスト夜神楽", kagura: "石見神楽", prefecture: "島根県", city: "浜田市", venue: "三宮神社", address: "相生町1", schedule: "毎週土曜 20:00〜21:00(受付19:00〜20:30)", weekdays: [6], closedDates: ["12-26"], fee: "無料", description: "説明", lat: 34.89, lng: 132.09, geoPrecision: "area" };
+    const L = (r, o = {}) => regularEventsLd(r, { today: "2026-12-20", baseUrl: "https://x.test", image: "https://x.test/og.jpg", ...o });
+    const d10 = (evs) => evs.map((e) => e.startDate.slice(0, 10)).join();
+    let ev = L(R);
+    ok(ev.map((e) => e.startDate).join() === "2027-01-02T20:00+09:00,2027-01-09T20:00+09:00,2027-01-16T20:00+09:00" && ev.every((e) => e.endDate === e.startDate.replace("T20:00", "T21:00")), "定期公演: 30日先までの公演日(休演日を除く)。時刻はかっこの前の「20:00〜21:00」(受付の時刻は使わない)", JSON.stringify(ev.map((e) => [e.startDate, e.endDate])));
+    ok(ev[0].url === "https://x.test/regular/t.html" && ev[0].name === "テスト夜神楽" && ev[0].isAccessibleForFree === true && !ev[0].offers && ev[0].location.geo.latitude === 34.89 && ev[0].location.address.streetAddress === "相生町1" && ev[0].description === "説明" && !ev[0].performer, "定期公演: ページのURL・会場・位置・説明。無料は isAccessibleForFree、販売情報(Offer)は作らない。出演は書かない");
+    ok(d10(L(R, { events: [{ start: "2027-01-09T18:30", kagura: "石見神楽", city: "浜田市", venue: "三宮神社" }, { start: "2027-01-16T20:00", kagura: "石見神楽", city: "浜田市", venue: "美又温泉会館", lat: 34.91, lng: 132.25, geoPrecision: "area" }] })) === "2027-01-02,2027-01-16", "定期公演: 同じ日・同じ会場の開催ページがある日は除く。同じ市の別の会場の公演は除かない");
+    ok(d10(L(R, { events: [{ start: "2027-01-02T19:00", kagura: "石見神楽", city: "浜田市", venue: "三宮神社 神楽殿", lat: 34.8905, lng: 132.0905 }] })) === "2027-01-09,2027-01-16" && d10(L(R, { events: [{ start: "2027-01-02T19:00", kagura: "石見神楽", city: "浜田市", venue: "三宮神社 神楽殿", lat: 34.8905, lng: 132.0905, geoPrecision: "city" }] })) === "2027-01-02,2027-01-09,2027-01-16", "定期公演: 会場名が違っても300m以内なら同じ会場。市の中心の位置どうしは比べない");
+    ok(L({ ...R, schedule: "毎週土曜(時刻は公式サイトで)" }).length === 0, "定期公演: 時刻が書かれていなければ Event を出さない");
+    ok(L({ ...R, schedule: "毎週土曜 19:30開演(21:00ごろ終演の予定)" }).every((e) => e.startDate.endsWith("T19:30+09:00") && !e.endDate), "定期公演: 「ごろ終演」のような目安は終わりの時刻にしない");
+    ok(L({ ...R, weekdays: [0, 1, 2, 3, 4, 5, 6], closedDates: ["12-31", "01-01"] }).length === 8 && L({ ...R, until: "2027-01-05" }).length === 1, "定期公演: 8件まで。終わりの日(until)より先は出さない");
+    ev = L({ ...R, weekdays: undefined, program: [{ date: "2026-12-19", time: "夜 20:30〜", troupe: "A神楽団" }, { date: "2026-12-20", time: "昼 12:30〜・14:30〜", troupe: "B神楽団" }, { date: "2027-02-01", time: "夜 20:30〜", troupe: "C神楽団" }] });
+    ok(ev.map((e) => e.startDate).join() === "2026-12-20T12:30+09:00,2026-12-20T14:30+09:00" && ev.every((e) => e.performer?.length === 1 && e.performer[0]["@type"] === "PerformingGroup" && e.performer[0].name === "B神楽団"), "定期公演の日程表: 今日〜30日先の回ごと(昼の2回はそれぞれ)。出演は日程表の神楽団", JSON.stringify(ev.map((e) => e.startDate)));
+    // 題の年
+    ok(titleYears(["2027-01-09T19:00"], "2026-12-20T09:00") === "2026〜2027年" && titleYears(["2027-03-14"], "2026-10-01T09:00") === "2026〜2027年", "題の年: 10〜12月に、次の開催が翌年の1〜3月なら、今年〜翌年");
+    ok(titleYears(["2027-01-09"], "2027-01-05T09:00") === "2027年" && titleYears(["2027-06-16"], "2026-12-20T09:00") === "2027年" && titleYears(["2027-02-01"], "2026-09-30T09:00") === "2027年" && titleYears(["2028-01-09"], "2026-12-20T09:00") === "2028年", "題の年: 翌年の4月以降・9月まで・翌々年は、開催の年だけ");
+    ok(titleYears(["2026-12-26", "2027-01-09"], "2026-12-20T09:00") === "2026〜2027年" && titleYears([], "2026-12-20T09:00") === "2026年", "題の年: 年をまたぐ開催はそのまま、開催がなければ今年");
+    // 本番データ(2026-10-09 に組み立てたサイト): 定期公演のページの Event は、その日から30日先まで
+    for (const f of walk("dist-test-seo/regular")) {
+      const $r = cheerio.load(read(f)), evs = $r('script[type="application/ld+json"]').map((_, s) => JSON.parse($r(s).html())).get().flat().filter((x) => x["@type"] === "Event");
+      ok(evs.every((e) => e.startDate >= "2026-10-09" && e.startDate < "2026-11-09"), `${f}: 定期公演の Event は、組み立てた日から30日先まで`, JSON.stringify(evs.map((e) => e.startDate)));
+    }
+    const $t = cheerio.load(read("dist-test-seo/regular/takachiho-jinja-kagura.html")), tev = $t('script[type="application/ld+json"]').map((_, s) => JSON.parse($t(s).html())).get().flat().filter((x) => x["@type"] === "Event");
+    ok(tev.length === 8 && tev[0].startDate === "2026-10-09T20:00+09:00" && tev[0].endDate === "2026-10-09T21:00+09:00", "高千穂神社の毎晩の神楽: 今日から8晩分の Event(20:00〜21:00)", JSON.stringify(tev.map((e) => e.startDate)));
+    const reg = JSON.parse(read("data/regular.json").replace(/^﻿/, "")).find((x) => x.id === "tojimura-kagura");
+    const $j = cheerio.load(read("dist-test-seo/regular/tojimura-kagura.html")), jev = $j('script[type="application/ld+json"]').map((_, s) => JSON.parse($j(s).html())).get().flat().filter((x) => x["@type"] === "Event");
+    ok(jev.length > 0 && jev.every((e) => reg.program.some((p) => p.date === e.startDate.slice(0, 10) && p.troupe === e.performer?.[0]?.name)), "湯治村: Event は日程表の日と、その日の神楽団", JSON.stringify(jev.map((e) => [e.startDate, e.performer?.[0]?.name]))); }
   rmSync("dist-test-seo", { recursive: true, force: true });
 }

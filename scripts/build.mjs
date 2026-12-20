@@ -5,6 +5,7 @@ import { sameEvent } from './lib/collect-core.mjs';
 import { cookieControls } from './lib/cookie-controls.mjs';
 import { calendarNotice } from './lib/calendar-notice.mjs';
 import { eventFeeSchema } from './lib/event-fee-schema.mjs';
+import { regularEventsLd, performerOf, performerLd } from './lib/event-ld.mjs';
 import { upcomingSummary, upcomingSummaryDescription } from './lib/upcoming-summary.mjs';
 import { reservationLabel } from './lib/reservation.mjs';
 import { flow as flowFig } from './lib/figures.mjs';
@@ -29,7 +30,7 @@ import { REGIONS, regionOf, PREFECTURES } from "./lib/util.mjs";
 import { followUrl } from "./lib/line-digest.mjs";
 import { validKey as validIndexNowKey } from "./lib/indexnow.mjs";
 import { pngToIco } from "./lib/ico.mjs";
-import { weekendRange, rangeLabel, mdLabel, regularOn, isDaily, addDays, holidayName, regularStatus, regularNextDates, regularNominalDate, PAUSE_DAYS } from "./lib/dates.mjs";
+import { weekendRange, rangeLabel, mdLabel, regularOn, isDaily, addDays, holidayName, regularStatus, regularNextDates, regularNominalDate, PAUSE_DAYS, titleYears } from "./lib/dates.mjs";
 import { VC, vcEnabled } from "./lib/valuecommerce.mjs";
 import { stayBannersHtml, expBannersHtml } from "./lib/stay-banners.mjs";
 import { sideRailHtml, railPage, prStripHtml, stripIdsFor, STRIP_EVERY, RAIL_BANNERS, INLIST_THEMES, inlistTheme, selfBannerHtml } from "./lib/side-rail.mjs";
@@ -1109,7 +1110,8 @@ write("dist/kagura/index.html", layout({
   })()}${prStripFor("/kagura/")}${adSlot(cfg.adsense.slotList)}`,
 }));
 // タイトルに入れる年(「◯◯神楽 2026」のような検索に合わせる)。これからの開催の年の範囲。なければ今年
-const yearsOf = (list) => { const ys = [...new Set(list.map((e) => e.start.slice(0, 4)))].sort(); const y = ys.length ? ys : [nowJst.slice(0, 4)]; return y.length > 1 ? `${y[0]}〜${y[y.length - 1]}年` : `${y[0]}年`; };
+// 題・説明文の年(冬の神楽は、10〜12月に今年〜翌年。scripts/lib/dates.mjs の titleYears。SEO-20261220-3)
+const yearsOf = (list) => titleYears(list.map((e) => e.start), nowJst);
 // 開催の月の範囲(「2026年11月〜2027年1月」。同じ月だけなら「2026年12月」と1回だけ書く)
 const monthSpan = (list) => { if (!list.length) return ""; const ks = list.map((e) => ym(e.start)).sort(), a = ks[0], b = ks[ks.length - 1]; return a === b ? monthLabel(a) : `${monthLabel(a)}〜${monthLabel(b)}`; };
 // 市区町村の名前から、郡の部分を除く(「北設楽郡東栄町」→「東栄町」)
@@ -1443,6 +1445,9 @@ for (const e of events) {
   if (e.description) ld.description = e.description;
   Object.assign(ld, eventFeeSchema(e.fee)); // 残席・券種別価格・販売URLは未確認。料金原文は本文に維持。
   if (e.lat != null) ld.location.geo = { "@type": "GeoCoordinates", latitude: e.lat, longitude: e.lng };
+  // 出演: 名前の最後のかっこに書かれた社中・神楽団だけ(scripts/lib/event-ld.mjs。SEO-20261220-2)
+  const performer = performerLd(performerOf(e.name));
+  if (performer) ld.performer = performer;
   // 例年の日程(dateBasis: annual)は、その年の発表がまだなので、検索エンジンへ催しの日付として渡さない(パンくずだけ)
   write(`dist/events/${e.id}.html`, layout({
     // 検索結果で切れないよう、長い名称はタイトルでは短くする(ページの見出しは、名称のまま)
@@ -1504,7 +1509,8 @@ for (const r of regular) {
     title: r.seoTitle ? `${r.seoTitle} | ${cfg.siteName}` : `${r.name} | ${r.schedule.replace(/\(.*$/, "").trim()} | ${cfg.siteName}`,
     // seoDesc の {next}: 次の公演の日・開演時刻・出演(日程表 program から。なければ消す)。文の切れ目で切り、短ければ補う
     desc: r.seoDesc?.includes("{next}") ? padDesc(r.seoDesc.replace("{next}", nextProgramText(r))) : r.seoDesc ? clip(r.seoDesc, 150) : padDesc(clip(`${r.prefecture}${r.city ?? ""}${r.venue ? "の" + r.venue : ""}で観られる、${r.kagura || "神楽"}の定期公演です。公演日時: ${r.schedule.replace(/。$/, "")}。${r.fee ? "料金: " + r.fee.replace(/。$/, "") + "。" : ""}${r.description ?? ""}`)),
-    path: `/regular/${r.id}.html`, wide: true, ld: crumbsLd([["ホーム", "/"], [r.prefecture, prefHref(r.prefecture)], [r.name]]),
+    // これからの公演日ごとの Event(30日先まで・8件まで。同じ日の開催ページがある日は除く。scripts/lib/event-ld.mjs。SEO-20261220-1)
+    path: `/regular/${r.id}.html`, wide: true, ld: [...regularEventsLd(r, { today, events: upcoming, baseUrl: cfg.baseUrl, image: ogUrl(false) }), crumbsLd([["ホーム", "/"], [r.prefecture, prefHref(r.prefecture)], [r.name]])],
     body: performancePage(r, "regular"),
     railCar: transportSection(visitorPlanning,r,today,'regular_rental',{rail:true}),
   }));

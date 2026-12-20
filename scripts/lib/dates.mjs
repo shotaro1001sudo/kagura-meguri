@@ -126,3 +126,16 @@ export function regularStatus(r, today) {
   return { next, paused: !next || next >= addDays(regularNominalDate(r, today), PAUSE_DAYS) };
 }
 export const isDaily = (r) => Array.isArray(r.weekdays) && r.weekdays.length === 7;
+
+/**
+ * 題・説明文に出す年(「2026年」「2026〜2027年」)。starts: これからの開催の開始日("YYYY-MM-DD…")、now: 日本時間の今日。
+ * 冬の神楽は年をまたいで探されるので、10〜12月に、これからの開催が翌年の1〜3月から始まるときは、今年も入れる
+ * (12月の「2027年」だけの題が、「高千穂夜神楽 スケジュール 2026」「宮崎 神楽」のような今年の年の検索と合わなかった。SEO-20261220-3)。
+ * 開催がなければ今年。
+ */
+export function titleYears(starts, now) {
+  const ys = new Set(starts.map((s) => s.slice(0, 4))), first = starts.map((s) => s.slice(0, 10)).sort()[0], ty = now.slice(0, 4);
+  if (first && +now.slice(5, 7) >= 10 && +first.slice(0, 4) === +ty + 1 && +first.slice(5, 7) <= 3) ys.add(ty);
+  const y = ys.size ? [...ys].sort() : [ty];
+  return y.length > 1 ? `${y[0]}〜${y[y.length - 1]}年` : `${y[0]}年`;
+}
