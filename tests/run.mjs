@@ -14,6 +14,7 @@ import { stayPlanningTests } from './stay-planning.mjs';
 import { adFallbackTests } from './ad-fallback.mjs';
 import { upcomingSummaryTests } from './upcoming-summary.mjs';
 import { pastEventsTests } from './past-events.mjs';
+import { annualDateTests } from './annual-date.mjs';
 import { reservationTests } from './reservation.mjs';
 import { execFileSync, spawnSync } from "node:child_process";
 import { readFileSync, existsSync, readdirSync, statSync, rmSync } from "node:fs";
@@ -383,6 +384,7 @@ const TESTS = [
   ["eventSeo", async () => { eventSeoTests({ ok, section, build }); }],
   ["kaguraNames", async () => { kaguraNamesTests({ ok, section, build }); }],
   ["pastEvents", async () => { await pastEventsTests({ ok, section, build }); }],
+  ["annualDate", async () => { annualDateTests({ ok, section, build }); }],
   ["identity", async () => { identityTests({ ok, section, OUT, build }); }],
   ["home", async () => { await homeTests({ ok, section, OUT, build }); }],
   ["sources", async () => { sourcesTests({ ok, section }); }],

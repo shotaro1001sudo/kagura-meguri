@@ -3,8 +3,10 @@
 // short: 短い形(要点の枠で注意書きが長くならないように)。開催ページのリンクの文字は「Googleカレンダーに追加」だけにし、仮の時刻であることは予定の題(suffix)と説明(text)で伝える
 export function calendarNotice(event) {
   if (event.timeUnknown) {
-    const text = '開始・終了時刻は未確認です。日付のみの予定であり、終日開催や終日の観覧を意味しません。';
-    return { suffix: '(時刻未確認・日付のみ)', text, short: text };
+    // 例年の日程(dateBasis: annual): その年の日付も公式の発表前。予定の題と説明で、日付も仮だと分かるようにする
+    const annual = event.dateBasis === 'annual' ? '例年の日程による仮の日付です。その年の日程は公式の発表をご確認ください。' : '';
+    const text = annual + '開始・終了時刻は未確認です。日付のみの予定であり、終日開催や終日の観覧を意味しません。';
+    return { suffix: annual ? '(例年の日程・時刻未確認)' : '(時刻未確認・日付のみ)', text, short: text };
   }
   if (!event.end) {
     const sessions = event.sessions?.length ? `開始は${event.sessions.join('・')}の${event.sessions.length}回です。この予定は初回の開始を仮登録します。` : '';
