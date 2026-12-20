@@ -18,6 +18,10 @@ export function weeklyReviewTests({ ok, section }) {
   ok(m.listing.upcoming14 === 2 && m.listing.upcoming30 === 2 && m.listing.upcoming60 === 3, "掲載中の今後14/30/60日を数え、保留中・終わった開催は数えない", JSON.stringify(m.listing));
   ok(m.listing.byRegion30["中国"] === 1 && m.listing.byRegion30["九州・沖縄"] === 1 && m.listing.emptyRegions30.includes("四国"), "地方別に数え、0件の地方を挙げる");
   ok(m.listing.timeUnknown14.join() === "2026-11-20 b", "2週間以内で開始時刻が未定(00:00)のものを挙げる");
+  {
+    const m2 = reviewMetrics({ events: [ev("midnight", "2026-11-15T00:00", "福岡県", { end: "2026-11-15T02:00" }), ev("flag", "2026-11-18T00:00", "埼玉県", { timeUnknown: true }), ev("b2", "2026-11-20T00:00")], summary, posted, info, sources: [], todayJst: "2026-11-09", baseUrl: "https://kagurameguri.jp" });
+    ok(m2.listing.timeUnknown14.join() === "2026-11-18 flag,2026-11-20 b2", "timeUnknown の開催は挙げ、0時からの奉納(終了時刻あり)は未定として挙げない", JSON.stringify(m2.listing.timeUnknown14));
+  }
   ok(m.social.last7.reading === 1 && m.social.missedEvents.join() === "2026-11-06 missed", "過去7日のSNS予約と、紹介できずに開催日を迎えた開催を数える(予約を始める前の開催は除く)", JSON.stringify(m.social));
   ok(m.social.readingsUnposted === 1 && m.collect.sourcesEnabled === 1 && m.collect.sourcesDisabled === 1, "読み物の残り(案内ページを除く)と、収集元の稼働数を数える");
   ok(reviewMetrics({ events, posted: [], todayJst: "2026-11-09" }).social.missedEvents.length === 0, "SNSの記録が空なら、取りこぼしを数えない");
