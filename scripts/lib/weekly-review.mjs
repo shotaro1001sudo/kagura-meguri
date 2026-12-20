@@ -55,7 +55,7 @@ export function reviewMetrics({ events = [], summary = {}, posted = [], info = {
       upcoming60: up(60).length,
       byRegion30,
       emptyRegions30: Object.entries(byRegion30).filter(([, n]) => n === 0).map(([r]) => r),
-      timeUnknown14: up(14).filter((e) => e.start.endsWith("T00:00")).sort((a, b) => a.start.localeCompare(b.start)).map((e) => `${e.start.slice(0, 10)} ${e.name}`),
+      timeUnknown14: up(14).filter((e) => e.timeUnknown || (e.start.endsWith("T00:00") && !e.end)) /* 0時からの奉納(終了時刻あり)は未定ではない(2026-12-21: 京築神楽の元旦0時の奉納を誤って挙げていた) */.sort((a, b) => a.start.localeCompare(b.start)).map((e) => `${e.start.slice(0, 10)} ${e.name}`),
     },
     collect: {
       date: summary.date ?? "",
