@@ -8,7 +8,7 @@ export function palettes(css = readFileSync("scripts/style.css", "utf8")) {
   const dark = { ...light, ...vars(css.match(/prefers-color-scheme:dark\)\{:root\{([^}]*)\}/)[1]) };
   return { light, dark };
 }
-export const PAIRS = [["fg", "bg"], ["fg", "card"], ["mut", "bg"], ["mut", "card"], ["ac", "bg"], ["ac", "card"], ["ac2", "bg"], ["ac2", "card"], ["onac", "ac"]];
+export const PAIRS = [["fg", "bg"], ["fg", "card"], ["mut", "bg"], ["mut", "card"], ["ac", "bg"], ["ac", "card"], ["ac2", "bg"], ["ac2", "card"], ["onac", "ac"], ["onac", "ac2"]];
 if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, "/")}`) {
   for (const [n, t] of Object.entries(palettes())) {
     console.log(`[${n}]`);

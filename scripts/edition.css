@@ -200,7 +200,7 @@ html[lang=ja] .front .home-hero .copy::before { content:none }
 .programme-heading a:hover { text-decoration:underline }
 .finder .regions button { border-color:transparent; border-radius:2px; background:transparent; font-size:.91rem; min-height:42px; padding:7px 12px }
 .finder .regions button:hover { background:var(--tint); color:var(--ac) }
-.finder .regions button[aria-pressed=true] { background:var(--ac); border-color:var(--ac); color:var(--onac) }
+.finder .regions button[aria-pressed=true] { background:var(--fg); border-color:var(--fg); color:var(--bg) }
 .card:not(.cardgrid > *) {
   margin:0; gap:20px; border:0; border-bottom:1px solid var(--line); border-radius:0; box-shadow:none;
   padding:22px 36px 22px 8px; background:transparent; align-items:flex-start;
@@ -217,7 +217,7 @@ html[lang=ja] .front .home-hero .copy::before { content:none }
 .card .tag { margin:9px 6px 0 0; font:500 .8rem/1.6 var(--sans); padding:2px 8px; border-color:var(--line); border-radius:2px; background:var(--card) }
 .results .pr-strip.inlist { margin:18px 0; box-shadow:none }
 /* 「旅の手配」は、予約先と操作を一つのリンク名で表示する。 */
-.strip-card[data-affiliate-category="rental"] b { line-height:1.85; color:var(--ac); text-decoration:underline; text-underline-offset:4px }
+.strip-card[data-affiliate-category="rental"] b { line-height:1.85; color:var(--ad); text-decoration:underline; text-underline-offset:4px }
 @media (hover:hover) { .card:has(.date):hover { background:var(--card) } }
 .almanac { background:var(--card); border:1px solid var(--line); border-top:2px solid var(--ac); padding:18px 16px 14px; position:relative }
 .month-switch:not([hidden]) { display:flex; position:absolute; inset:13px 14px auto; justify-content:space-between }
@@ -282,9 +282,10 @@ html[lang=ja] .hero:not(.home-hero) p { font-size:1rem; color:var(--mut) }
 .index-links { display:flex; align-items:stretch; gap:12px; margin:0 0 22px }
 .index-links a {
   display:flex; align-items:center; justify-content:center; gap:10px; min-height:52px; font:500 .97rem/1.6 var(--sans);
-  padding:11px 18px; text-decoration:none; color:var(--ac); border:1px solid var(--line); background:var(--card); border-radius:3px;
+  padding:11px 18px; text-decoration:none; color:var(--fg); border:1px solid var(--line); background:var(--card); border-radius:3px;
 }
-.index-links a:hover { border-color:var(--ac); background:var(--tint) }
+.index-links a:hover { border-color:var(--ac); color:var(--ac) }
+.index-links a .ink-icon { color:var(--ac) }
 .keyinfo,.aff,.stay,.finder { border-radius:3px; background:var(--card); border:1px solid var(--line); box-shadow:none }
 .keyinfo { border-top:2px solid var(--fg) }
 .keyinfo .tocal > span { display:inline-block; max-width:100% }
@@ -298,10 +299,10 @@ html[lang=ja] .hero:not(.home-hero) p { font-size:1rem; color:var(--mut) }
 .stay .stay-lead { font-size:.91rem; color:var(--mut); line-height:1.75; margin:10px 0 16px }
 .trip-option:has([hidden]),.trip-jalan[hidden]+small { display:none }
 .trip-option > :is(a,span:not([hidden])) { display:block; margin-top:13px }
-.trip-option a { text-decoration:none; text-align:left; font-size:.95rem; font-weight:500; line-height:1.6; border:1px solid var(--ac); color:var(--ac); background:var(--tint); border-radius:3px }
+.trip-option a { text-decoration:none; text-align:left; font-size:.95rem; font-weight:500; line-height:1.6; border:1px solid var(--ad); color:var(--ad); background:var(--ad-tint); border-radius:3px }
 .trip-option > a,.trip-option > span > a { display:flex; align-items:center; padding:12px 14px; min-height:49px }
 .trip-option a::after { content:"↗"; flex:none; margin-left:auto; padding-left:7px }
-.trip-option a:hover { color:var(--onac); background:var(--ac) }
+.trip-option a:hover { color:var(--onac); background:var(--ad) }
 .trip-option small { display:block; color:var(--mut); padding:4px 0; font-size:.84rem; letter-spacing:.01em }
 [data-aff-box] .trip-hint { margin:14px 0 6px; color:var(--mut); font-size:.84rem; line-height:1.6 }
 .stay .stay-note summary { min-height:40px; padding-block:8px }
@@ -475,3 +476,14 @@ main .kagura-summary { margin-top:24px }
 /* 種類のページ: 「〇〇とは」の見出しの罫と開閉の欄の罫を、下の「歴史」などの欄と同じ幅にそろえる。文は読みやすい幅のまま(2026-12-20) */
 main .about.kagura-summary { max-width:none }
 main .kagura-summary > :is(p,.en-link) { max-width:680px }
+
+/* ボタンの色の意味(2026-12-20 運営者の決定。DESIGN.md「ボタンの色」)
+   朱の塗り = そのページでいちばん押してほしい操作。墨の塗り = 選んでいるもの・今いる場所。灰の枠 = そのほかの操作。
+   金茶(--ad) = 押すと当サイトに報酬が入るもの(宿・レンタカー・体験・商品・ふるさと納税・協賛)。広告でない押せるものには金茶を使わない */
+main a[rel~="sponsored"],.sponsor-slot a { color:var(--ad); text-decoration-color:currentColor }
+.btn[rel~="sponsored"] { background:var(--ad-tint); border-color:var(--ad); color:var(--ad) }
+.btn[rel~="sponsored"]:hover { background:var(--ad); border-color:var(--ad); color:var(--onac); opacity:1 }
+.strip-card small { color:var(--ad) }
+@media (hover:hover) { .pr-strip-one > .strip-banner.strip-card:hover { border-color:var(--ad) } }
+.pick a,.pick.has-img a { color:var(--ad) }
+.planning-banner[rel~="sponsored"] { color:var(--ad) }

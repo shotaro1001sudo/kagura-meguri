@@ -1,6 +1,7 @@
 // ページ間のそろい方のテスト(総点検で決めた決まり)
 //  - 日付のある開催の一覧の見出しは「開催予定」
-//  - 開催ページ・定期公演ページの並び: 地図・経路 → 出典 → 宿の案内 → あわせて観たい神楽 → 広告
+//  - 開催ページ・定期公演ページの並び: 地図・経路 → あわせて観たい神楽 → 旅の準備(宿の案内) → 出典 → 広告
+//  - ボタンの色: 朱の塗り=いちばん大事な操作、墨の塗り=選択中、灰の枠=そのほか、金茶=報酬が入るもの
 //  - 件数の要約(「開催予定 3件 ・ 定期公演 1件」。0件は出さない)
 //  - 見出しの階層(トップと月別の開催名は h3)
 //  - 押しやすさ・折り返し(フッター・同意のチェックボックス)、使われなくなった CSS がない
@@ -48,6 +49,19 @@ export function consistencyTests({ ok, section, OUT, build }) {
   ok(!/\.datenav|\.filters\{/.test(css) && !/\.card h3\b/.test(css.replace(/:is\(h3,h4\)/g, "")), "使われなくなった CSS(.datenav・.filters)が残っていない");
   ok(/@media\(max-width:560px\)\{\.home-hero:before\{inset:-40px 0 auto\}/.test(css), "スマホでは、トップの背景の光を画面の幅に収める");
   ok(page("404.html")('main a[href="/"]').text() === "開催予定を見る", "404 のボタンは、メニューの名前(開催予定)にそろえる");
+
+  // ボタンの色の意味(2026-12-20 運営者の決定。DESIGN.md「ボタンの色」): 朱の塗り=いちばん大事な操作、墨の塗り=選択中、灰の枠=そのほか、金茶=報酬が入るもの
+  section("そろい方: ボタンの色の意味");
+  const editionHref = home('link[rel="stylesheet"][href^="/edition-"]').attr("href");
+  const ed = read(join(OUT, editionHref)).replace(/\/\*[\s\S]*?\*\//g, "");
+  const both = css + "\n" + ed;
+  const decl = (src, sel) => [...src.matchAll(new RegExp(`(?:^|[}\\n])\\s*${sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*\\{([^}]*)\\}`, "g"))].map((m) => m[1]).join(";");
+  ok(/--ad:var\(--ac2\)/.test(css) && /\.trip-option a \{[^}]*border:1px solid var\(--ad\);[^}]*color:var\(--ad\)/.test(ed) && /\.trip-option a:hover \{[^}]*background:var\(--ad\)/.test(ed), "宿の広告のボタンは金茶(--ad)の枠と文字。押したときも金茶");
+  ok(/main a\[rel~="sponsored"\],\.sponsor-slot a \{[^}]*color:var\(--ad\)/.test(ed) && /\.btn\[rel~="sponsored"\] \{[^}]*border-color:var\(--ad\)/.test(ed) && /\.strip-card small \{[^}]*color:var\(--ad\)/.test(ed) && /\.pick a,\.pick\.has-img a \{[^}]*color:var\(--ad\)/.test(ed), "報酬が入るリンク(rel=sponsored・協賛枠・PR帯・ふるさと納税の商品)は金茶");
+  const plain = [".info .tomap,.info .tocal", "sup.cite a", ".planning-nearby .nearby-sub>.nearby-more,.planning-nearby .nearby-sub>.pc-more>summary"].map((sel) => decl(both, sel));
+  ok(plain.every((d) => /color:var\(--ac\)/.test(d) && !/--ac2|--ad/.test(d)), "広告でないリンク(地図・カレンダー・出典の番号・ほかの都道府県から探す)に金茶を使わない");
+  ok(/\.finder \.regions button\[aria-pressed=true\] \{ background:var\(--fg\)/.test(ed) && /:is\(\.guide,\.history\) \.gnav a\[aria-current\]\{background:var\(--fg\)/.test(css), "選んでいる項目・今いる場所は墨の塗り(朱の塗りは主ボタンだけ)");
+  ok(/\.btn\.ghost\{background:var\(--card\)/.test(css) && /\.index-links a \{[^}]*color:var\(--fg\)/.test(ed), "線だけのボタンは、チップと同じ面の地・墨の文字");
   const disc = page("disclaimer.html")("main").text();
   ok(disc.includes("自動で作る一覧・検索・フィード") && disc.includes("日付・会場・キーワードでの検索") && !disc.includes("月別のページ、カレンダー、"), "免責事項: 自動で作るものの名前が、今の機能(日付・場所での検索)に合っている");
   section("そろい方: 面・チップ・角の丸みの基準(全ページ共通)");
