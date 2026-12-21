@@ -6407,29 +6407,5 @@
     "status": "published",
     "lat": 34.39616,
     "lng": 132.4644
-  },
-  {
-    "id": "npo-hiroshima-b62e854fa9",
-    "name": "年末石見神楽 特別上演 石見神楽佐野神楽社中",
-    "kagura": "石見神楽",
-    "prefecture": "島根県",
-    "city": "",
-    "venue": "浜田ニューキャッスルホテル(島根県浜田市殿町83-124)",
-    "start": "2026-12-27T00:00",
-    "timeUnknown": true,
-    "fee": "昼の部・夜の部:各2,000円(税サ込)",
-    "url": "https://www.npo-hiroshima.jp/cgi-bin/schedule2/sche14.cgi?year=2026&mon=12#491",
-    "description": "",
-    "auto": true,
-    "sourceId": "npo-hiroshima",
-    "source": "NPO広島神楽芸術研究所(神楽日程表)",
-    "sourceUrl": "https://www.npo-hiroshima.jp/cgi-bin/schedule2/sche14.cgi",
-    "firstSeen": "2026-12-21",
-    "lastSeen": "2026-12-21",
-    "misses": 0,
-    "status": "pending",
-    "holdReasons": [
-      "緯度経度を確認できないため保留。会場の位置を確認してください"
-    ]
   }
 ]
