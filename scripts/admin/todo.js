@@ -71,8 +71,8 @@ async function setProposal(p, status, quiet) {
 // ---------- カード ----------
 const pendCard = (e, past) => h("article", { class: "card" },
   h("div", { class: "card-h" }, h("h3", null, e.name), badge(past ? "mut" : "info", past ? "開催日が過ぎた保留" : "保留")),
-  h("p", { class: "mut" }, `${when(e)} ・ ${e.prefecture}${e.city || ""} ${e.venue || "(会場が未確認)"}${e.kagura ? " ・ " + e.kagura : " ・ 神楽の種類が空"}`),
-  (e.holdReasons || []).length ? h("ul", { class: "reasons" }, e.holdReasons.map((r) => h("li", null, r))) : h("p", { class: "mut small" }, "保留になった理由の記録はありません。"),
+  h("p", { class: "mut small" }, `${when(e)} ・ ${e.prefecture}${e.city || ""} ${e.venue || "(会場が未確認)"}`),
+  (e.holdReasons || []).length ? h("p", { class: "small" }, "保留の理由: ", e.holdReasons.join(" / ")) : "",
   h("div", { class: "bar" },
     past ? "" : h("button", { class: "btn tonal", onclick: () => openEditor({ ...e, checked: S.today }, null, { approve: true }) }, "内容を確かめて掲載する"),
     h("button", { class: "btn", onclick: () => rejectEvent(e) }, past ? "却下して片付ける" : "却下する"),
@@ -147,7 +147,7 @@ ${d.claudeActs.map((a) => `- ${a.text}`).join("\n")}
       body: () => [eventDrafts().map(eventDraftCard), eventWaitingNote()] },
     { id: "sales", title: "営業の相手に連絡する", n: sales.reduce((a, r) => a + (r.count ?? r.n), 0), clear: S.pipeline ? "営業で、いま連絡することはありません。" : null, lead: "協賛・有料プランの提案先とのやりとりです。「営業」で行います。",
       body: () => linkRows(sales) },
-    { id: "claude", title: "Claude に頼む", n: d.openAdv.length + (d.claudeActs.length ? 1 : 0), clear: "いま Claude に頼めることはありません。",
+    { id: "claude", fold: true, title: "Claude に頼む", n: d.openAdv.length + (d.claudeActs.length ? 1 : 0), clear: "いま Claude に頼めることはありません。",
       lead: "Claude が進められる作業です。やるものは「頼む文をコピー」を押して、Claude に貼り付けます。終わったら「済みにする」、やらないものは「見送る」。",
       help: "毎週月曜の分析が、営業の候補・文案、掲載の穴、目標の見直し、記事の題材などを、週に5件まで出します。見送ると、同じ助言は出なくなります。この記録はこのPCだけに残ります。",
       body: () => [reviewCard, d.openAdv.map((a) => adviceCard(a, d, false))] },
@@ -155,7 +155,7 @@ ${d.claudeActs.map((a) => `- ${a.text}`).join("\n")}
       lead: "毎週月曜の振り返りで出た、人が行う項目です。リンク先で確かめ、終えたら、GitHub の振り返りのページでチェックを入れます(チェックを入れると、ここから消えます)。",
       body: () => [h("ul", { class: "acts card" }, d.actions.map((a) => h("li", null, a.text, actLinks[a.key] && S.repo ? [" ", ext(...actLinks[a.key])] : ""))),
         S.repo ? h("p", { class: "small" }, ext(`${S.repo}/issues?q=is%3Aopen+週次の振り返り`, "振り返りのページ(GitHub)を開く")) : ""] },
-    { id: "props", title: "検索・計測の改善案を決める", n: d.openProps.length, clear: d.proposals.length ? "決めていない改善案はありません。" : null, missing: d.proposals.length ? null : "検索・アクセスの分析が、まだこのPCにありません(毎週月曜 9:00 の分析が作ります)。",
+    { id: "props", fold: true, title: "検索・計測の改善案を決める", n: d.openProps.length, clear: d.proposals.length ? "決めていない改善案はありません。" : null, missing: d.proposals.length ? null : "検索・アクセスの分析が、まだこのPCにありません(毎週月曜 9:00 の分析が作ります)。",
       lead: "検索で見つけてもらいやすくする案と、数字を測れるようにする案です。やるものは「頼む文をコピー」を押して、Claude に貼り付けます。やらないものは「見送る」。",
       help: "毎週月曜の分析が出します。Claude が作業を終えると「実施済み(作業の記録あり)」になり、効果は翌週からの分析が確かめます。見送ると、同じ案は出なくなります。この記録はこのPCだけに残ります。",
       body: () => d.openProps.map((p) => proposalCard(p, d, false)) },
@@ -182,15 +182,15 @@ function signalTiles() {
     site = text(a, "表示も公開も、正常です"); auto = text(b, "すべて予定どおりです");
   }
   const wait = (label) => h("div", { class: "sigtile s-unknown" }, h("span", { class: "st-l" }, label), loading("確かめています…"));
-  return h("div", { class: "sigtiles", "aria-label": "いまの状況" },
-    site ? t("サイト", ...site) : wait("サイト"),
-    auto ? t("自動の仕組み", ...auto) : wait("自動の仕組み"),
-    t("サイトへの反映", unpub ? "warn" : "ok", unpub ? "まだ送っていない変更があります" : "すべて反映済みです"));
+  const tiles = [["サイト", site], ["自動の仕組み", auto], ["サイトへの反映", unpub ? ["warn", "まだ送っていない変更があります"] : ["ok", "すべて反映済みです"]]];
+  // すべて正常なら1行だけ。問題のあるものだけを、札で出す(必要な情報だけを見る)
+  if (tiles.every(([, x]) => x?.[0] === "ok")) return h("a", { class: "sigline", href: "#/status", onclick: goLink("status") }, sigMark("ok"), "サイト・自動の仕組み・反映は、すべて正常です");
+  return h("div", { class: "sigtiles", "aria-label": "いまの状況" }, tiles.filter(([, x]) => !x || x[0] !== "ok").map(([label, x]) => (x ? t(label, ...x) : wait(label))));
 }
 
 export function todoView() {
   const d = decisions();
-  const groups = todoGroups(), open = groups.filter((g) => g.n), rest = groups.filter((g) => !g.n);
+  const groups = todoGroups(), open = groups.filter((g) => g.n);
   const total = open.reduce((a, g) => a + g.n, 0);
   const stale = staleEvents().length;
   // 例年の日程で載せていて、開催が30日以内に近づいたもの(公式の発表が出ていないか確かめる。件数には数えない)
@@ -201,16 +201,15 @@ export function todoView() {
   const closedN = closed.reduce((a, g) => a + g.closed.length, 0) + d.reviewDone.length;
   return [
     signalTiles(),
-    total ? h("p", { class: "hero" }, h("b", null, `やることが ${total} 件あります。`), "上から順に進めてください。")
-      : h("div", { class: "empty big" }, icon("check"), h("p", { class: "empty-t" }, "いま、やることはありません"), h("p", { class: "mut" }, "新しいものが出ると、ここに並びます。毎週月曜の朝に、まとめて増えます。")),
+    total ? h("p", { class: "hero" }, h("b", null, `やることが ${total} 件あります`))
+      : h("div", { class: "empty big" }, icon("check"), h("p", { class: "empty-t" }, "いま、やることはありません")),
+    // 必要な情報だけ: 見出し・件数・操作を出し、説明は「説明」に畳む。Claude に頼むものと改善案は、中身も畳む
     open.map((g, i) => h("section", { class: "todo", "aria-labelledby": "todo-" + g.id },
-      h("div", { class: "todo-h" }, h("span", { class: "step", "aria-hidden": "true" }, String(i + 1)), h("h2", { id: "todo-" + g.id }, g.title), count(g.n)),
-      g.lead ? h("p", { class: "lead" }, g.lead) : "",
-      g.help ? more("この項目について", h("p", { class: "mut" }, g.help)) : "",
-      g.body())),
+      h("div", { class: "todo-h" }, h("span", { class: "step", "aria-hidden": "true" }, String(i + 1)), h("h2", { id: "todo-" + g.id }, g.title), count(g.n),
+        g.lead || g.help ? h("details", { class: "more hint" }, h("summary", null, "説明"), h("div", { class: "more-b" }, g.lead ? h("p", { class: "mut" }, g.lead) : "", g.help ? h("p", { class: "mut" }, g.help) : "")) : ""),
+      g.fold ? h("details", { class: "more" }, h("summary", null, `中身を見る(${g.n}件)`), h("div", { class: "more-b" }, g.body())) : g.body())),
     soft.length ? h("section", { class: "todo soft", "aria-labelledby": "todo-soft" }, h("div", { class: "todo-h" }, h("h2", { id: "todo-soft" }, "余裕があるときに")),
       linkRows(soft)) : "",
-    rest.length && total ? h("section", { class: "todo done", "aria-label": "いま決めることがないもの" }, rest.map((g) => g.missing ? h("p", { class: "mut small" }, g.missing) : g.clear ? allClear(g.clear) : "")) : "",
     closedN ? h("section", { class: "todo done" }, h("details", { class: "more" }, h("summary", null, `済み・見送りにしたもの(${closedN}件)`),
       h("p", { class: "mut small" }, "見送ったものは、ここから戻せます。"),
       d.reviewDone.length ? h("article", { class: "card" }, h("div", { class: "card-h" }, h("h3", null, `週次の振り返り(${S.review?.updated || ""})で、チェックを付けた項目`), badge("ok", "済み")),
