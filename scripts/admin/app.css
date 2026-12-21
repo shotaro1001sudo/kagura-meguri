@@ -310,3 +310,8 @@ dialog::backdrop{background:rgb(10 14 22/.55)}
   .invoice-sheet{border:0;max-width:none;padding:0}
   @page{size:A4;margin:18mm}
 }
+/* やること: すべて正常のときの1行と、見出しの横の「説明」(必要な情報だけを見る) */
+.sigline{display:flex;align-items:center;gap:8px;color:var(--mut);text-decoration:none;font-size:.9rem}
+.sigline:hover{color:var(--ac)}
+.todo-h .hint{margin-left:auto}.todo-h .hint summary{font-size:.85rem}
+.todo-h .hint[open]{flex-basis:100%;margin-left:0}
