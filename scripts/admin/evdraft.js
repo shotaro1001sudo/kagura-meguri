@@ -14,7 +14,7 @@ export const eventWaiting = () => {
     .sort((a, b) => rank(a) - rank(b) || (rank(a) === 2 ? b.start.localeCompare(a.start) : a.start.localeCompare(b.start)));
 };
 
-const RESERVATION = { required: "事前予約が必要", recommended: "事前予約を推奨", not_required: "事前申込不要" };
+export const RESERVATION = { required: "事前予約が必要", recommended: "事前予約を推奨", not_required: "事前申込不要" };
 const hm = (dt) => (dt ? `${+dt.slice(5, 7)}/${+dt.slice(8, 10)} ${dt.slice(11, 16)}` : "");
 const sec = (title, ...kids) => h("section", { class: "kd-sec" }, h("h4", null, title), kids);
 

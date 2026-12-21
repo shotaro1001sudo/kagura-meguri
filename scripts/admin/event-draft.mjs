@@ -14,7 +14,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync, renameSync } from "
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadEvents, saveEvents, paths } from "./store.mjs";
-import { reservationLabel } from "../lib/reservation.mjs";
+import { reservationLabel, RESERVATION } from "../lib/reservation.mjs";
 
 const readJson = (f, fallback) => (existsSync(f) ? JSON.parse(readFileSync(f, "utf8").replace(/^﻿/, "")) : fallback);
 const writeJson = (f, v) => { writeFileSync(f + ".tmp", JSON.stringify(v, null, 2)); renameSync(f + ".tmp", f); };
@@ -25,7 +25,7 @@ export function saveEventDrafts(root, drafts) { const dir = join(root, ".admin")
 
 const str = (v) => typeof v === "string" && v.trim().length > 0;
 const DT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
-export const RESERVATION = { required: "事前予約が必要", recommended: "事前予約を推奨", not_required: "事前申込不要" };
+export { RESERVATION };
 /** 開催ページで「未確認」と出る項目(下書きで埋めてよいもの) */
 const unknowns = (e) => ({ fee: !str(e.fee), end: !e.end && !e.timeUnknown, reservationStatus: reservationLabel(e) === "要確認" });
 

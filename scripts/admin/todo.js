@@ -1,8 +1,8 @@
 // やること: 人が決めること・対応することを、全部のメニューから集めて、上から順に並べる(最初に開く画面)。
 // ここで決められるもの: 保留の開催(掲載・却下)、Claude に頼むこと、振り返りで自分が行うこと、検索・計測の改善案。
 // ほかのメニューで行うもの(受信箱・営業・目標・収益・動いているか)は、件数と行き先を出す
-import { h, S, view, render, call, toast, undoToast, fail, askReason, badge, chip, count, more, allClear, kv, icon, ext, jpDate, when, addMonth, curMonth, monthLabel, goLink, copyPrompt, promptBox, inboxOpen, loading } from "./ui.js";
-import { ended, openEditor, rejectEvent, staleEvents } from "./events.js";
+import { h, S, view, render, call, toast, undoToast, fail, askReason, badge, chip, count, more, allClear, kv, icon, ext, jpDate, when, addMonth, curMonth, monthLabel, goLink, daysSince, copyPrompt, promptBox, inboxOpen, loading } from "./ui.js";
+import { ended, openEditor, rejectEvent, staleEvents, annualEvents } from "./events.js";
 import { planOpen } from "./goal.js";
 import { salesTodos } from "./sales.js";
 import { overview, sigMark } from "./dash.js";
@@ -193,6 +193,10 @@ export function todoView() {
   const groups = todoGroups(), open = groups.filter((g) => g.n), rest = groups.filter((g) => !g.n);
   const total = open.reduce((a, g) => a + g.n, 0);
   const stale = staleEvents().length;
+  // 例年の日程で載せていて、開催が30日以内に近づいたもの(公式の発表が出ていないか確かめる。件数には数えない)
+  const annualSoon = annualEvents().filter((e) => daysSince(e.start.slice(0, 10)) >= -30).length;
+  const soft = [stale ? { n: stale, label: "確認日から60日を過ぎた開催", note: "公式情報で、変更がないかを確かめ直します", go: ["events", { evFilter: "stale" }] } : null,
+    annualSoon ? { n: annualSoon, label: "例年の日程で載せていて、30日以内に近づいた開催", note: "その年の日程が公式に出ていれば、日付・時刻を直して「例年の日程」の印を外します", go: ["events", { evFilter: "annual" }] } : null].filter(Boolean);
   const closed = groups.filter((g) => g.closed.length);
   const closedN = closed.reduce((a, g) => a + g.closed.length, 0) + d.reviewDone.length;
   return [
@@ -204,8 +208,8 @@ export function todoView() {
       g.lead ? h("p", { class: "lead" }, g.lead) : "",
       g.help ? more("この項目について", h("p", { class: "mut" }, g.help)) : "",
       g.body())),
-    stale ? h("section", { class: "todo soft", "aria-labelledby": "todo-soft" }, h("div", { class: "todo-h" }, h("h2", { id: "todo-soft" }, "余裕があるときに")),
-      linkRows([{ n: stale, label: "確認日から60日を過ぎた開催", note: "公式情報で、変更がないかを確かめ直します", go: ["events", { evFilter: "stale" }] }])) : "",
+    soft.length ? h("section", { class: "todo soft", "aria-labelledby": "todo-soft" }, h("div", { class: "todo-h" }, h("h2", { id: "todo-soft" }, "余裕があるときに")),
+      linkRows(soft)) : "",
     rest.length && total ? h("section", { class: "todo done", "aria-label": "いま決めることがないもの" }, rest.map((g) => g.missing ? h("p", { class: "mut small" }, g.missing) : g.clear ? allClear(g.clear) : "")) : "",
     closedN ? h("section", { class: "todo done" }, h("details", { class: "more" }, h("summary", null, `済み・見送りにしたもの(${closedN}件)`),
       h("p", { class: "mut small" }, "見送ったものは、ここから戻せます。"),

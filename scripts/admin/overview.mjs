@@ -182,7 +182,9 @@ export function listingSection({ events = [], regular = [], collect = null, more
   let expiring = [];
   try { expiring = affiliateCoverage({ events: [], affiliate, planning: planning ?? {}, more, today }).expiring; } catch { expiring = []; }
   return {
-    upcoming: live.length, next7: within(7), next30: within(30), regular: regular.length,
+    // 定期公演: サイトと同じく、期間(until)が終わったものは数えない
+    upcoming: live.length, next7: within(7), next30: within(30), regular: regular.filter((r) => !r.until || r.until >= today).length,
+    annual: live.filter((e) => e.dateBasis === "annual").length,
     pending: events.filter((e) => e.status === "pending").length, withdrawn: events.filter((e) => e.status === "withdrawn").length,
     stale: stale.length, noGeo: live.filter((e) => e.lat == null || e.lng == null).length,
     timeUnknown14: live.filter((e) => e.timeUnknown && e.start.slice(0, 10) <= addDays(today, 14)).length,
