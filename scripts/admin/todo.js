@@ -171,7 +171,8 @@ export const todoCount = () => todoGroups().reduce((a, g) => a + g.n, 0);
 // 上の3つの信号: サイト・自動の仕組み・サイトへの反映。くわしくは「動いているか」
 function signalTiles() {
   const O = overview();
-  const unpub = !!(S.pending && (S.pending.uncommitted || S.pending.unpushed));
+  const Q = S.publishQueue || {}, queued = Q.count > 0 || Q.running; // まとめて送る予定のものは、問題ではない
+  const unpub = !queued && !!(S.pending && (S.pending.uncommitted || S.pending.unpushed));
   const worst = (list) => ["stop", "warn", "unknown", "ok"].find((k) => list.some((x) => x.state === k)) || "ok";
   const t = (label, state, text) => h("a", { class: "sigtile s-" + state, href: "#/status", onclick: goLink("status") }, h("span", { class: "st-l" }, label), sigMark(state), h("span", { class: "st-t" }, text));
   let site, auto;
@@ -182,7 +183,7 @@ function signalTiles() {
     site = text(a, "表示も公開も、正常です"); auto = text(b, "すべて予定どおりです");
   }
   const wait = (label) => h("div", { class: "sigtile s-unknown" }, h("span", { class: "st-l" }, label), loading("確かめています…"));
-  const tiles = [["サイト", site], ["自動の仕組み", auto], ["サイトへの反映", unpub ? ["warn", "まだ送っていない変更があります"] : ["ok", "すべて反映済みです"]]];
+  const tiles = [["サイト", site], ["自動の仕組み", auto], ["サイトへの反映", unpub ? ["warn", "まだ送っていない変更があります"] : ["ok", queued ? "まもなく、まとめて送ります" : "すべて反映済みです"]]];
   // すべて正常なら1行だけ。問題のあるものだけを、札で出す(必要な情報だけを見る)
   if (tiles.every(([, x]) => x?.[0] === "ok")) return h("a", { class: "sigline", href: "#/status", onclick: goLink("status") }, sigMark("ok"), "サイト・自動の仕組み・反映は、すべて正常です");
   return h("div", { class: "sigtiles", "aria-label": "いまの状況" }, tiles.filter(([, x]) => !x || x[0] !== "ok").map(([label, x]) => (x ? t(label, ...x) : wait(label))));

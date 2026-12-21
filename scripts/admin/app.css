@@ -315,3 +315,4 @@ dialog::backdrop{background:rgb(10 14 22/.55)}
 .sigline:hover{color:var(--ac)}
 .todo-h .hint{margin-left:auto}.todo-h .hint summary{font-size:.85rem}
 .todo-h .hint[open]{flex-basis:100%;margin-left:0}
+pre.log{white-space:pre-wrap;font-size:.8rem;background:var(--sunken);padding:8px;border-radius:var(--r-s);max-height:12em;overflow:auto;margin:6px 0 0}

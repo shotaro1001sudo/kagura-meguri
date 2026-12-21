@@ -4,7 +4,7 @@
 import { h, $, S, setState, view, hooks, render, call, toast, fail, typing, at, inboxOpen, note, busy, TOKEN } from "./ui.js";
 import { loadOverview } from "./dash.js";
 import { todoView, todoCount } from "./todo.js";
-import { eventsView, republish } from "./events.js";
+import { eventsView, republish, pubWhen } from "./events.js";
 import { inboxView } from "./inbox.js";
 import { salesView, salesCount } from "./sales.js";
 import { goalView, planOpen } from "./goal.js";
@@ -37,12 +37,18 @@ hooks.render = () => {
   setCount("goal", goalN);
   setCount("status", statusN);
   setCount("more", goalN + statusN);
-  // まだサイトに送っていない変更(保存はできている)は、どの画面でも上に出す
-  const unpublished = !!(S.pending && (S.pending.uncommitted || S.pending.unpushed));
+  // まだサイトに送っていない変更(保存はできている)は、どの画面でも上に出す。まとめて送る予定のものは、予定の時刻と「いますぐ送る」
+  const Q = S.publishQueue || {}, queued = Q.count > 0 || Q.running;
+  const unpublished = !queued && !!(S.pending && (S.pending.uncommitted || S.pending.unpushed));
+  const lastBad = Q.last && !Q.last.ok;
+  pollPublish(Q);
   $("#banner").replaceChildren(
     ...(S.codeChanged ? [note("warn", "管理者用ページのプログラムが新しくなりました。いまは古いプログラムのまま動いているので、開き直してください。 ",
       S.canRestart ? h("button", { class: "btn sm", onclick: restartAdmin }, "開き直す") : "黒い画面(Kagura Meguri Admin)を閉じて、デスクトップのショートカットから開きます。")] : []),
-    ...(unpublished ? [note("warn", "サイトに送っていない変更があります(保存はできています)。 ", h("button", { class: "btn sm", onclick: republish }, "もう一度公開する"))] : []));
+    ...(queued ? [note("info", Q.running ? "保存した変更を、サイトに送っています…(数十秒)" : `保存した変更 ${Q.count} 件を、${pubWhen(Q.dueAt)}にまとめてサイトに送ります。 `,
+      Q.running ? "" : h("button", { class: "btn sm", onclick: republish }, "いますぐ送る"))] : []),
+    ...(unpublished ? [note("warn", lastBad ? `サイトに送れませんでした(${PUB_STEP[Q.last.step] || Q.last.step || "理由は不明"})。保存はできています。 ` : "サイトに送っていない変更があります(保存はできています)。 ",
+      h("button", { class: "btn sm", onclick: republish }, "もう一度公開する"), lastBad && Q.last.log ? h("details", { class: "more" }, h("summary", null, "くわしく"), h("pre", { class: "log" }, Q.last.log.split("\n").slice(-8).join("\n"))) : "")] : []));
   $("#loaded").textContent = view.loadedAt ? `${at(view.loadedAt)} の状況` : "";
   // 描き直しても、キーボードの位置(フォーカス)を失わない: 同じボタンがあればそこへ、なくなっていれば本文の先頭へ
   const a = document.activeElement, keep = main.contains(a) && a !== main;
@@ -51,6 +57,21 @@ hooks.render = () => {
   main.replaceChildren(...[page()].flat(Infinity).filter((x) => x != null && x !== "" && x !== false));
   if (keep) ([...main.querySelectorAll(a.tagName)].filter(same)[nth] || main).focus({ preventScroll: true });
 };
+
+// ---------- まとめて送る変更の見守り ----------
+// 送る予定の時刻を過ぎたら、状況を読み直して、送り終えたか(失敗したか)を知らせる。送っている間は10秒おき
+const PUB_STEP = { build: "サイトを作る確認で、問題が見つかりました", test: "開催データの検査で、問題が見つかりました", geo: "地図の位置が見つからない開催があります", commit: "記録(コミット)に失敗しました", push: "GitHub に送れませんでした" };
+function pollPublish(Q) {
+  clearTimeout(pollPublish.t);
+  if (Q.last?.at && Q.last.at !== view.pubSeen) {
+    if (view.pubSeen !== undefined && Q.last.count) toast(Q.last.ok ? `保存した変更 ${Q.last.count} 件を、サイトに送りました(数分後に表示が変わります)` : `保存した変更を、サイトに送れませんでした。${PUB_STEP[Q.last.step] || ""}。画面の上の「もう一度公開する」で、やり直せます。`, Q.last.ok ? {} : { bad: true, keep: true });
+    view.pubSeen = Q.last.at;
+  }
+  if (view.pubSeen === undefined) view.pubSeen = Q.last?.at ?? null;
+  if (!(Q.count > 0 || Q.running)) return;
+  const wait = Q.running ? 10e3 : Math.max(5e3, Date.parse(Q.dueAt) - Date.now() + 5e3);
+  pollPublish.t = setTimeout(reload, Math.min(wait, 10 * 60e3));
+}
 
 // ---------- メニュー(アドレスの # で、いまの画面を覚える。戻るボタンでも戻れる) ----------
 const tabFromHash = () => location.hash.replace(/^#\/?/, "") || "todo";
@@ -74,7 +95,7 @@ async function restartAdmin(ev) {
   // 止まってから、新しいサーバーが応答するまで待って、画面を読み込み直す(新しい合言葉の画面になる)
   const t0 = Date.now();
   await new Promise((r) => setTimeout(r, 2500));
-  while (Date.now() - t0 < 60e3) {
+  while (Date.now() - t0 < 180e3) { // まとめて送る変更があれば、送り終えてから開き直すので、長めに待つ
     try { const r = await fetch("/", { cache: "no-store" }); if (r.ok && !(await r.text()).includes(TOKEN)) { location.reload(); return; } } catch {}
     await new Promise((r) => setTimeout(r, 1000));
   }
