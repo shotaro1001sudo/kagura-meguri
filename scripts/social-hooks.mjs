@@ -37,7 +37,7 @@ function main() {
   const info = postableInfo(readJson("data/kagura-info.json", {}), cfg.social);
   const hooks = readJson(file, {});
   const today = process.env.POST_NOW || jstToday();
-  const cands = readingCandidates(info, cfg.baseUrl, today, hooks);
+  const cands = readingCandidates(info, cfg.baseUrl, today, hooks, { urls: cfg.social?.urls !== false });
   const events = readJson("data/events.json", []);
   if (cmd === "set") {
     // 開催のお知らせにも書き出しを付けられる(2026-12-03 から。開催のIDで書く)

@@ -60,7 +60,8 @@
     "firstSlot": "11:00",
     "intervalHours": 4,
     "perDay": 1,
-    "eventSlots": [0],
+    "eventSlots": [],
+    "urls": false,
     "bufferChannelId": "",
     "bufferKeyExpires": "2027-11-07",
     "pauseKinds": []

@@ -83,7 +83,7 @@ export function weeklyReviewTests({ ok, section }) {
   ok(capActs.some((a) => a.key === "social-capacity" && a.text.includes("週 14 本") && a.text.includes("予約の失敗ではありません")) && !capActs.some((a) => a.key === "social-missed"), "枠をほぼ使い切っていて紹介できなかった開催は、予約の失敗ではなく「枠より開催が多い」と知らせる", JSON.stringify(capActs.map((a) => a.key)));
   const failActs = decideActions(reviewMetrics({ ...base, events: lateEv, posted: evPosts.slice(0, 3), eventsPerDay: 2 }), null);
   ok(failActs.some((a) => a.key === "social-missed") && !failActs.some((a) => a.key === "social-capacity"), "枠が余っているのに紹介できなかった開催は、予約の失敗として確認を頼む");
-  const oneActs = decideActions(reviewMetrics({ ...base, events: lateEv, posted: evPosts, perDay: 1, eventsPerDay: 1 }), null);
+  const oneActs = decideActions(reviewMetrics({ ...base, events: lateEv, posted: evPosts, perDay: 1, eventsPerDay: 0 }), null);
   ok(!oneActs.some((a) => ["social-capacity", "social-missed"].includes(a.key)), "1日1本のときは、紹介しきれない開催を「やること」に出さない(決めたとおりなので)", JSON.stringify(oneActs.map((a) => a.key)));
   const noMet = reviewMetrics({ ...base, performance: { status: "no_metrics", reason: "送信済みの 9 件に、表示回数・反応の数字が付いていない", samples: 0, themes: {} } });
   ok(decideActions(noMet, null).some((a) => a.key === "social-no-metrics" && a.owner === "人") && renderReview(noMet, null, [], []).includes("投稿はあるのに、反応の数字を評価できませんでした"), "投稿はあるのに反応を評価できないときは、「まだ投稿がない」と分けて、人に確認を頼む");
