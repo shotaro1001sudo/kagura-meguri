@@ -57,10 +57,10 @@
   "x": { "handle": "kagurameguri" },
   "line": { "basicId": "" },
   "social": {
-    "firstSlot": "07:00",
+    "firstSlot": "11:00",
     "intervalHours": 4,
-    "perDay": 6,
-    "eventSlots": [0, 1, 3],
+    "perDay": 1,
+    "eventSlots": [0],
     "bufferChannelId": "",
     "bufferKeyExpires": "2027-11-07",
     "pauseKinds": []

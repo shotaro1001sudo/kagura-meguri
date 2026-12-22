@@ -15,7 +15,7 @@ export const TARGETS = {
   socialMinRatio: 0.7,  // 過去7日のSNS予約が、予定の本数のこの割合を切ると「予約が足りない」
   staleWeeks: 3         // 同じ「やること」がこの週数つづいたら、目立たせる
 };
-const READING_SLOTS_PER_DAY = 4; // 6枠のうち、開催のお知らせ(2枠)以外
+const READING_SLOTS_PER_DAY = 4; // 1日の本数が分からないときの、読み物の枠の数(分かるときは、開催のお知らせ以外の枠。少なくとも1)
 
 const dayNum = (ymd) => Math.floor(Date.parse(`${ymd}T00:00:00Z`) / 86400e3);
 const addDays = (ymd, n) => new Date((dayNum(ymd) + n) * 86400e3).toISOString().slice(0, 10);
@@ -75,9 +75,11 @@ export function reviewMetrics({ events = [], summary = {}, posted = [], info = {
       expected7: perDay && postedDays >= 7 ? perDay * 7 : null,
       // 開催のお知らせの枠(1日の本数 × 7日)。紹介できなかった開催が「予約の失敗」か「枠が足りない」かを分ける
       eventCapacity7: eventsPerDay ? eventsPerDay * 7 : null,
+      // 1日1本(2026-12-23 運営者の判断)では、紹介しきれない開催が出るのは決めたとおりなので、やることに出さない(予約の失敗は expected7 で分かる)
+      onePerDay: perDay === 1,
       missedEvents: missed.map((e) => `${e.start.slice(0, 10)} ${e.name}`),
       readingsUnposted: unposted,
-      readingDaysLeft: Math.floor(unposted / READING_SLOTS_PER_DAY),
+      readingDaysLeft: Math.floor(unposted / (perDay ? Math.max(1, perDay - (eventsPerDay ?? 0)) : READING_SLOTS_PER_DAY)),
       // 反応の評価(scripts/social-metrics.mjs)。実数はなく、テーマ別の相対値だけ
       performance: { status: performance?.status ?? "none", reason: performance?.reason ?? "", samples: performance?.samples ?? 0, themes: performance?.themes ?? {} },
     },
@@ -116,7 +118,8 @@ export function decideActions(m, prev) {
   if (l.timeUnknown14.length) add("time-unknown", "Claude", `2週間以内で開始時刻が未定の開催が ${l.timeUnknown14.length} 件(いちばん近いのは ${l.timeUnknown14[0].slice(0, 10)})。開催日の前に、公式の最新情報で時刻を確かめる`);
   // 枠をほぼ使い切っているのに紹介できなかった開催があるなら、失敗ではなく、枠より開催が多い(決めるのは運営者)
   const full = s.eventCapacity7 != null && s.last7.event >= s.eventCapacity7 * 0.8;
-  if (s.missedEvents.length && full) add("social-capacity", "人", `開催のお知らせの枠(週 ${s.eventCapacity7} 本)より、紹介の時期に入る開催が多く、${s.missedEvents.length} 件を紹介できませんでした(予約の失敗ではありません)。枠を増やす(config.json の social.eventSlots)か、金曜の「今週末の神楽」のまとめ投稿に任せるかを決める`);
+  if (s.onePerDay) { /* 紹介しきれない開催は、知らせない */ }
+  else if (s.missedEvents.length && full) add("social-capacity", "人", `開催のお知らせの枠(週 ${s.eventCapacity7} 本)より、紹介の時期に入る開催が多く、${s.missedEvents.length} 件を紹介できませんでした(予約の失敗ではありません)。枠を増やす(config.json の social.eventSlots)か、金曜の「今週末の神楽」のまとめ投稿に任せるかを決める`);
   else if (s.missedEvents.length) add("social-missed", "人", `SNSで紹介できないまま開催日を迎えたものが ${s.missedEvents.length} 件(過去7日の開催のお知らせは ${s.last7.event} 本)。Buffer の予約と post-social の実行を確認する`);
   if (s.expected7 != null && s.last7.event + s.last7.reading < s.expected7 * TARGETS.socialMinRatio) add("social-short", "人", `過去7日のSNS予約が ${s.last7.event + s.last7.reading} 本(予定は約 ${s.expected7} 本)。Buffer の予約の上限と、post-social の実行記録を確認する`);
   if (s.readingDaysLeft < TARGETS.readingDaysMin) add("readings-low", "Claude", `SNSの読み物の未投稿が、あと約 ${s.readingDaysLeft} 日分。data/kagura-info.json に出典つきの演目・見どころを足す`);

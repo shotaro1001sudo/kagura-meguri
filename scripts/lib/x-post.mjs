@@ -6,6 +6,7 @@ export const WINDOW_MAX = 14;  // 開催の2週間前から、紹介する(SEO.m
 // 1日に紹介する開催の件数の上限(連投を避ける)。実際の件数は config.json の social.eventSlots の枠の数まで。
 // 2026-11-24 運営者の判断で、枠を 7時・19時 の2本から 7時・11時・19時 の3本に(秋の山場で、紹介しきれない開催が週に10件前後出ていたため)。
 // 紹介する開催が無い日は、その枠に読み物が入る
+// 2026-12-23 運営者の判断で、投稿そのものを1日1本(11時)に。今の本数は config.json の social
 export const MAX_PER_RUN = 3;
 export const DEFAULT_EVENT_SLOTS = [0, 3]; // eventSlots が無いとき(7時・19時)
 export const RERUN_GAP_DAYS = 30; // 読み物を出し切ったあと、同じものを再投稿するまでの最短の日数
@@ -320,14 +321,20 @@ export function planDay({ events, info, posted, todayJst, baseUrl, social = {}, 
   const open = slots.filter((s) => !taken.has(s) && Date.parse(s) > now + 10 * 60e3); // 予約済み・過ぎた枠は使わない
   // 開催のお知らせは、決めた枠(朝・夕方)だけに入れる。その枠が過ぎていたら、翌日に回す(夜中に出さない)
   const prefer = (social.eventSlots ?? DEFAULT_EVENT_SLOTS).map((i) => slots[i]).filter((s) => open.includes(s));
-  const evs = pickEvents(events, posted, todayJst, Math.min(MAX_PER_RUN, prefer.length));
-  const evSlots = prefer.slice(0, evs.length);
-  const readSlots = open.filter((s) => !evSlots.includes(s));
   // その日のいちばん遅い枠の時刻で判断する(どの枠に入っても、終わった直後の神楽を紹介しない)
   const over = justOverKagura(events, Date.parse(slots[slots.length - 1]));
   const long = premiumOn(social, todayJst);
   const cands = readingCandidates(info, baseUrl, todayJst, hooks, { long, events }).filter((c) => !(c.kagura && over.has(c.kagura)));
-  const reads = pickReadings(cands, posted, todayJst, readSlots.length, weights);
+  // 読み物だけの枠がない日(1日1本など)は、時期もののページ(今週末の神楽・お正月の神楽など)でまだ出していないものを、開催のお知らせより先に入れる。
+  // そうしないと、紹介する開催がある限り、時期もののページが一度も出ない(2026-12-23 運営者の判断で1日1本に)
+  const done = new Set(posted.map((p) => p.id));
+  const timely = prefer.length && slots.length <= (social.eventSlots ?? DEFAULT_EVENT_SLOTS).length
+    ? pickReadings(cands.filter((c) => c.timely && !done.has(c.id)), posted, todayJst, prefer.length, weights) : [];
+  const evs = pickEvents(events, posted, todayJst, Math.min(MAX_PER_RUN, prefer.length - timely.length));
+  const evSlots = prefer.slice(timely.length, timely.length + evs.length);
+  const readSlots = open.filter((s) => !evSlots.includes(s));
+  const reads = timely.length ? [...timely, ...pickReadings(cands.filter((c) => !timely.includes(c)), posted, todayJst, readSlots.length - timely.length, weights)]
+    : pickReadings(cands, posted, todayJst, readSlots.length, weights);
   const plan = [
     ...evs.map((e, i) => eventPost(e, { baseUrl, info, social, date: todayJst, dueAt: evSlots[i], hooks })),
     ...reads.map((r, i) => readingPost(r, { social, date: todayJst, dueAt: readSlots[i] })),

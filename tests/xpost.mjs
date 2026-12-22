@@ -71,6 +71,20 @@ export function xpostTests({ ok, section }) {
     ok(p1.length === 6 && p1.filter((p) => p.type === "event").map((p) => p.dueAt).join() === d[0] && p1.find((p) => p.dueAt === d[1])?.type === "reading", "紹介する開催が少ない日は、空いた11時の枠に読み物が入る", p1.map((p) => `${p.type}@${p.dueAt}`).join());
     ok(planDay({ events, info, posted: [], todayJst: "2026-11-01", baseUrl: base, now: at, social: { eventSlots: [0, 1, 2, 3, 4] } }).filter((p) => p.type === "event").length === 3, "枠をいくつ指定しても、開催のお知らせは1日3件まで(連投を避ける)"); }
 
+  // 2026-12-23 運営者の判断: 1日1本(config.json の social)。時期もののページ → 開催のお知らせ → 読み物の順
+  { const one = { firstSlot: "11:00", perDay: 1, eventSlots: [0] };
+    const run = (day, o = {}) => planDays({ days: 1, events, info, posted: [], todayJst: day, baseUrl: base, now: Date.parse(`${day}T00:00:00+09:00`), social: one, ...o });
+    const e1 = run("2026-11-02");
+    ok(e1.length === 1 && e1[0].type === "event" && e1[0].dueAt === "2026-11-02T02:00:00.000Z", "1日1本: 11時に、開催のお知らせを1本だけ", e1.map((p) => `${p.id}@${p.dueAt}`).join());
+    const fri = run("2026-11-06");
+    ok(fri.length === 1 && fri[0].id === "r:page:weekend:2026-11-06", "1日1本: 金曜は、紹介する開催があっても「今週末の神楽」を出す", fri.map((p) => p.id).join());
+    const fri2 = run("2026-11-06", { posted: [{ id: "r:page:weekend:2026-11-06", date: "2026-11-06" }] });
+    ok(fri2.length === 1 && fri2[0].type === "event", "1日1本: 時期もののページを出したあとは、開催のお知らせに戻る", fri2.map((p) => p.id).join());
+    const none = run("2026-11-02", { events: [] });
+    ok(none.length === 1 && none[0].type === "reading", "1日1本: 時期もののページも開催もない日は、読み物を1本", none.map((p) => p.id).join());
+    const two = planDays({ days: 2, events, info, posted: [], todayJst: "2026-11-02", baseUrl: base, now: Date.parse("2026-11-02T00:00:00+09:00"), social: one });
+    ok(two.length === 2 && new Set(two.map((p) => p.id)).size === 2 && run("2026-11-02", { posted: e1 }).length === 0, "1日1本: 2日分でも1日1本ずつで、2回動いても増えない", two.map((p) => p.id).join()); }
+
   // 前の晩(21:15)に、今日の残りと翌日の枠をまとめて決める
   const eve = planDays({ events, info, posted: [], todayJst: "2026-11-01", baseUrl: base, now: Date.parse("2026-11-01T21:15:00+09:00") });
   const tomorrow = eve.filter((p) => p.date === "2026-11-02");
