@@ -6,6 +6,7 @@ export const WINDOW_MAX = 14;  // 開催の2週間前から、紹介する(SEO.m
 // 1日に紹介する開催の件数の上限(連投を避ける)。実際の件数は config.json の social.eventSlots の枠の数まで。
 // 2026-11-24 運営者の判断で、枠を 7時・19時 の2本から 7時・11時・19時 の3本に(秋の山場で、紹介しきれない開催が週に10件前後出ていたため)。
 // 紹介する開催が無い日は、その枠に読み物が入る
+// 2026-12-23 運営者の判断で、投稿そのものを1日1本(11時)・読み物中心に(config.json の social.eventSlots は空 = 開催のお知らせは出さない)
 export const MAX_PER_RUN = 3;
 export const DEFAULT_EVENT_SLOTS = [0, 3]; // eventSlots が無いとき(7時・19時)
 export const RERUN_GAP_DAYS = 30; // 読み物を出し切ったあと、同じものを再投稿するまでの最短の日数
@@ -156,6 +157,8 @@ export const THEMES = {
   page: "神楽めぐり",
 };
 const DAY_THEME = ["page", "program", "kind", "history", "feature", "page", "viewing"]; // 日〜土(金曜は「今週末の神楽」から)
+// URLを付けないとき(config.json の social.urls: false。2026-12-23 運営者の判断)は、URLで案内するためのページ紹介を出さず、日・金も読み物にする
+const DAY_THEME_NO_URL = DAY_THEME.map((t, i) => (t !== "page" ? t : i === 0 ? "feature" : "program"));
 
 /** 読み物の候補。data/kagura-info.json(出典つきの紹介文)と、サイトの案内ページから作る */
 /**
@@ -177,13 +180,13 @@ export function readingExtras(k, x, { id = "", theme, current = "", events = [],
   return [about, ...middle, upcoming].filter(Boolean);
 }
 
-export function readingCandidates(info, baseUrl, todayJst, hooks = {}, { long = false, events = [] } = {}) {
+export function readingCandidates(info, baseUrl, todayJst, hooks = {}, { long = false, events = [], urls = true } = {}) {
   const out = [];
   const kindUrl = (k) => `${baseUrl}${encodeURI(`/kagura/${k}.html`)}?${UTM}`;
   for (const [k, x] of Object.entries(info)) {
     if (!x?.source) continue; // 出典のないものは出さない
     // 演目・歴史などの読み物にはURLを付けない(本文だけで読み切る)。種類のページは pageUrl に残す(手で使うとき用。長い投稿では最後に付ける)
-    const base = { title: k, url: "", pageUrl: kindUrl(k), tags: `#神楽 ${tag(k)}`, kagura: k, info: x };
+    const base = { title: k, url: "", pageUrl: urls ? kindUrl(k) : "", tags: `#神楽 ${tag(k)}`, kagura: k, info: x };
     if (x.intro) out.push({ ...base, id: `r:kind:${k}`, theme: "kind", body: x.intro });
     // 演目名に読みがなの括弧があるときは、括弧を重ねない(「山の神舞(やまのかみまい)(岩手の神楽)」→「…(やまのかみまい)・岩手の神楽」)
     (x.programs ?? []).forEach((p, i) => out.push({ ...base, id: `r:program:${k}:${i}`, theme: "program", title: /[)）]$/.test(p.name) ? `${p.name}・${k}` : `${p.name}(${k})`, program: p.name, body: p.text }));
@@ -215,7 +218,7 @@ export function readingCandidates(info, baseUrl, todayJst, hooks = {}, { long = 
     [...per].filter(([, n]) => n >= 3).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 3)
       .forEach(([pref, n]) => page(`pref:${pref}:${wk}`, `${pref}の神楽`, `この先30日、${pref}では${n}件の神楽が観られます。日程と会場を、県のページにまとめています。`, encodeURI(`/pref/${pref}.html`)));
   }
-  return out.map(({ info: x, program, ...c }) => {
+  return out.filter((c) => urls || c.theme !== "page").map(({ info: x, program, ...c }) => {
     const hook = validHook(hooks?.[c.id]) ? hooks[c.id].trim() : "";
     // 280字の枠で本文が短いときに足す節: 同じ神楽の紹介(紹介文の投稿でなければ)と、見学の最初の一文
     const fill = x ? [c.theme !== "kind" && x.intro ? `▼${c.kagura}とは\n${x.intro}` : "", c.theme !== "viewing" && x.viewing?.[0] ? `▼見に行くなら\n${x.viewing[0]}` : ""] : [];
@@ -226,7 +229,7 @@ export function readingCandidates(info, baseUrl, todayJst, hooks = {}, { long = 
       const text = extra ? composeReading({ label: THEMES[c.theme], ...c, hook, extra, tailUrl: c.pageUrl }) : shortText;
       const isLong = text !== shortText;
       // link: "tail" = 長い投稿の最後(見える部分の外)にだけURLがある。反応の比べ合わせで、URLあり・なしと分ける
-      return { format: isLong ? format : "short", link: c.url ? true : isLong && text.includes(c.pageUrl) ? "tail" : false, long: isLong, text };
+      return { format: isLong ? format : "short", link: c.url ? true : isLong && c.pageUrl && text.includes(c.pageUrl) ? "tail" : false, long: isLong, text };
     };
     const formats = { long: variant("long"), medium: variant("medium"), short: { format: "short", link: !!c.url, long: false, text: shortText } };
     return { ...c, label: THEMES[c.theme], style: hook ? "hook" : "label", ...formats.long, shortText, formats };
@@ -255,14 +258,14 @@ export function validHook(h) {
 const hash = (s) => { let h = 2166136261; for (const ch of s) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 
 /** 読み物を n 件選ぶ。未投稿を優先し、出し切ったら、最後に出してから RERUN_GAP_DAYS 日以上たったものを古い順に */
-export function pickReadings(candidates, posted, todayJst, n, weights = {}) {
+export function pickReadings(candidates, posted, todayJst, n, weights = {}, { urls = true } = {}) {
   const last = new Map();
   for (const p of posted) if (p.id?.startsWith("r:")) last.set(p.id, p.date > (last.get(p.id) ?? "") ? p.date : last.get(p.id));
   const fresh = candidates.filter((c) => !last.has(c.id)).sort((a, b) => (b.timely ? 1 : 0) - (a.timely ? 1 : 0) || hash(a.id) - hash(b.id));
   const reruns = candidates
     .filter((c) => last.has(c.id) && dayNum(todayJst) - dayNum(last.get(c.id)) >= RERUN_GAP_DAYS)
     .sort((a, b) => last.get(a.id).localeCompare(last.get(b.id)) || hash(a.id) - hash(b.id));
-  const first = DAY_THEME[weekday(todayJst)];
+  const first = (urls ? DAY_THEME : DAY_THEME_NO_URL)[weekday(todayJst)];
   // 曜日のテーマを先頭に、残りは反応のよい順(週次の振り返りが data/social-performance.json から渡す。評価がなければ 1 = 元の順)
   const w = (t) => weights[t] ?? 1;
   const order = [first, ...Object.keys(THEMES).filter((t) => t !== first).sort((a, b) => w(b) - w(a))];
@@ -326,8 +329,9 @@ export function planDay({ events, info, posted, todayJst, baseUrl, social = {}, 
   // その日のいちばん遅い枠の時刻で判断する(どの枠に入っても、終わった直後の神楽を紹介しない)
   const over = justOverKagura(events, Date.parse(slots[slots.length - 1]));
   const long = premiumOn(social, todayJst);
-  const cands = readingCandidates(info, baseUrl, todayJst, hooks, { long, events }).filter((c) => !(c.kagura && over.has(c.kagura)));
-  const reads = pickReadings(cands, posted, todayJst, readSlots.length, weights);
+  const urls = social.urls !== false;
+  const cands = readingCandidates(info, baseUrl, todayJst, hooks, { long, events, urls }).filter((c) => !(c.kagura && over.has(c.kagura)));
+  const reads = pickReadings(cands, posted, todayJst, readSlots.length, weights, { urls });
   const plan = [
     ...evs.map((e, i) => eventPost(e, { baseUrl, info, social, date: todayJst, dueAt: evSlots[i], hooks })),
     ...reads.map((r, i) => readingPost(r, { social, date: todayJst, dueAt: readSlots[i] })),
@@ -358,7 +362,7 @@ function eventPost(e, { baseUrl, info, social, date, dueAt, hooks = {} }) {
 export function composeById({ id, date, dueAt = "", events, info, baseUrl, social = {}, hooks = {} }) {
   const long = premiumOn(social, date);
   if (id.startsWith("r:")) {
-    const c = readingCandidates(info, baseUrl, date, hooks, { long, events }).find((x) => x.id === id);
+    const c = readingCandidates(info, baseUrl, date, hooks, { long, events, urls: social.urls !== false }).find((x) => x.id === id);
     return c ? readingPost(c, { social, date, dueAt }) : null;
   }
   const e = (events ?? []).find((x) => x.id === id && x.status === "published");
