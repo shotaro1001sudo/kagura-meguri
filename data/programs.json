@@ -1,0 +1,436 @@
+{
+  "plays": {
+    "四神": {
+      "title": "四神",
+      "kana": "よじん",
+      "titleEn": "Yojin (The Four Dancers)",
+      "story": "4人で舞う儀式の舞です。物語はなく、狩衣(かりぎぬ)姿の舞い手が、小さな幣と鈴、扇を持って舞います。始め・中・三と段が進むごとに、歌も舞も囃子も変わっていきます。",
+      "storyEn": "A ceremonial dance for four, with no story to follow. The dancers wear kariginu robes and carry small paper wands, bells and fans. The song, the steps and the music change with each of the three sections.",
+      "look": "4人の息が合い、狩衣の袖がいっせいにひるがえるところ。",
+      "lookEn": "The moment all four sleeves sweep through the air together.",
+      "refs": [
+        {
+          "name": "石見神楽公式サイト「四神」",
+          "url": "https://iwamikagura.jp/enmoku/shishin/"
+        }
+      ]
+    },
+    "八幡": {
+      "title": "八幡",
+      "kana": "はちまん",
+      "titleEn": "Hachiman",
+      "story": "武勇の神・八幡麻呂(やはたまろ)が、異国から飛んできて人々を襲う「第六天の悪魔王」を、神の弓矢で退治します。善い神が悪い鬼を倒す、石見神楽らしい筋立てです。",
+      "storyEn": "Yahatamaro, a god of martial valour, hears that a demon king has flown in from a foreign land and is killing people. He defeats it with his sacred bow and arrow. Good god against evil demon is the classic Iwami Kagura plot.",
+      "look": "神が手にした弓矢と、鬼の面。鬼は般若の面が多い演目です。",
+      "lookEn": "The god's bow and arrow, and the demon's mask, which is often a horned hannya.",
+      "refs": [
+        {
+          "name": "石見神楽公式サイト「八幡」",
+          "url": "https://iwamikagura.jp/enmoku/hachiman/"
+        }
+      ]
+    },
+    "天神": {
+      "title": "天神",
+      "kana": "てんじん",
+      "titleEn": "Tenjin",
+      "story": "学問の神様として知られる菅原道真(すがわらのみちざね)は、才能をねたんだ藤原時平(ふじわらのときひら)の告げ口で、太宰府へ追いやられます。神楽では、その道真が時平と戦います。",
+      "storyEn": "Sugawara no Michizane, now revered as the god of learning, was exiled to Dazaifu after his jealous rival Fujiwara no Tokihira slandered him. In the kagura version, Michizane takes up the sword against Tokihira.",
+      "look": "衣裳の早変わりと、激しい刀の立ち会い。",
+      "lookEn": "The quick costume change and the fierce sword fight.",
+      "refs": [
+        {
+          "name": "石見神楽公式サイト「天神」",
+          "url": "https://iwamikagura.jp/enmoku/tenjin/"
+        }
+      ]
+    },
+    "有明": {
+      "title": "有明",
+      "kana": "ありあけ",
+      "titleEn": "Ariake (The Ghost Cat of Nabeshima)",
+      "story": "佐賀の鍋島藩に伝わる「化け猫騒動」を神楽にした創作演目です。殿様の鍋島勝茂(なべしまかつしげ)が毎夜の悪夢で弱っていきます。家臣の2人は、側室のお豊の方に怪猫が乗り移っていると見破り、戦って退治します。",
+      "storyEn": "A newer piece based on the ghost-cat legend of the Nabeshima domain in Saga. The lord wastes away from nightly nightmares. Two retainers discover that a monster cat has possessed his favourite consort, Otoyo, and they fight it to the end.",
+      "look": "お豊の方の正体が見破られ、怪猫との戦いに変わるところ。",
+      "lookEn": "The moment Otoyo is unmasked and the fight with the monster cat begins.",
+      "refs": [
+        {
+          "name": "石見神楽公式サイト「有明」",
+          "url": "https://iwamikagura.jp/enmoku/ariake/"
+        }
+      ]
+    },
+    "大蛇": {
+      "title": "大蛇",
+      "kana": "おろち",
+      "titleEn": "Orochi (The Great Serpent)",
+      "story": "須佐之男命(すさのおのみこと)は、娘を大蛇に食べられてしまうと嘆く老夫婦に出会います。命は毒の酒を用意させ、飲んで酔った大蛇を退治し、奇稲田姫(くしいなだひめ)と結ばれます。大蛇の尾から出た剣は、三種の神器の一つになりました。",
+      "storyEn": "The god Susanoo meets an old couple whose daughter is about to be eaten by a giant serpent. He has them brew poisoned sake, slays the serpent once it is drunk, and marries the daughter, Kushiinada-hime. The sword found in its tail becomes one of Japan's three sacred treasures.",
+      "look": "大きな胴をうねらせ、火を噴いて暴れる大蛇。ふつうは4頭ですが、大きな会場では8頭以上になることもあります。",
+      "lookEn": "The serpents coiling their huge bodies and breathing fire. There are usually four, but large venues may have eight or more.",
+      "refs": [
+        {
+          "name": "石見神楽公式サイト「大蛇」",
+          "url": "https://iwamikagura.jp/enmoku/orochi/"
+        }
+      ]
+    },
+    "羯鼓・切目": {
+      "title": "羯鼓・切目",
+      "kana": "かっこ・きりめ",
+      "titleEn": "Kakko and Kirime",
+      "story": "続けて舞われる一連の演目です。「羯鼓」では、神に仕える神禰宜(かんねぎ)が、宝物の太鼓を神様の気に入る場所に置こうと、何度も置き直します。「切目」では、その太鼓の前で切目王子(きりめのおうじ)と介添えが問答をし、王子が太鼓を打ち鳴らして舞い納めます。",
+      "storyEn": "Two pieces performed as one. In Kakko, a priest keeps moving a sacred drum, trying to find a spot that pleases his god. In Kirime, Prince Kirime and his attendant exchange questions and answers before that drum, and the prince ends the dance by beating it.",
+      "look": "太鼓の置き場所に悩む、神禰宜のおかしなしぐさ。後半は一転して、きりりとした舞になります。",
+      "lookEn": "The priest's comic fussing over where to put the drum. The mood then turns dignified in the second half.",
+      "refs": [
+        {
+          "name": "石見神楽公式サイト「かっ鼓」",
+          "url": "https://iwamikagura.jp/enmoku/kakko/"
+        },
+        {
+          "name": "石見神楽公式サイト「切目」",
+          "url": "https://iwamikagura.jp/enmoku/kirime/"
+        }
+      ]
+    },
+    "道返し": {
+      "title": "道返し",
+      "kana": "ちがえし",
+      "titleEn": "Chigaeshi (Turning Back the Demon)",
+      "story": "鹿島神宮の神・武甕槌命(たけみかづちのみこと)が、世界を荒らし回ってきた大悪鬼と戦い、降参させます。命乞いをした鬼は許され、人ではなく米を食べて生きるように命じられます。「鬼がえし」とも呼ばれます。",
+      "storyEn": "Takemikazuchi, the god of Kashima Shrine, fights a great demon that has ravaged the world and makes it surrender. The demon begs for its life and is spared, on condition that it eats rice instead of people.",
+      "look": "鬼が退治されずに許される、石見神楽では珍しい結末。幕を挟んだ神と鬼の掛け合いも聞きどころです。",
+      "lookEn": "The ending. It is rare in Iwami Kagura for a demon to be forgiven. Listen, too, for the god and demon trading words through the curtain.",
+      "refs": [
+        {
+          "name": "石見神楽公式サイト「道がえし(鬼がえし)」",
+          "url": "https://iwamikagura.jp/enmoku/chigaeshi/"
+        }
+      ]
+    },
+    "塵輪": {
+      "title": "塵輪",
+      "kana": "じんりん",
+      "titleEn": "Jinrin (The Winged Demon)",
+      "story": "異国から攻めてきた大軍の中に、翼を持ち、黒雲に乗って人々を襲う鬼「塵輪」がいました。帯中津日子(たらしなかつひこ。のちの仲哀天皇)が、高麻呂(たかまろ)を従え、神の弓矢で退治します。",
+      "storyEn": "Among an invading army is Jinrin, a winged demon that rides black clouds and attacks the people. The emperor Tarashinakatsuhiko (later known as Emperor Chuai) sets out with his retainer Takamaro and defeats it with a sacred bow and arrows.",
+      "look": "神2人と鬼2人が、舞台いっぱいに入り乱れる立ち回り。鬼の背中に翼が描かれているかも見てください。",
+      "lookEn": "Two gods and two demons filling the whole stage. Look for wings on the backs of the demons' costumes.",
+      "refs": [
+        {
+          "name": "石見神楽公式サイト「塵輪」",
+          "url": "https://iwamikagura.jp/enmoku/jinrin/"
+        }
+      ]
+    },
+    "加藤清正": {
+      "title": "加藤清正",
+      "kana": "かとうきよまさ",
+      "titleEn": "Kato Kiyomasa (The Tiger Hunt)",
+      "story": "長澤社中が受け継ぐ創作演目です。豊臣秀吉の命で朝鮮に渡った武将・加藤清正は、家臣が虎に襲われたため、三又の槍を手に虎退治に向かいます。虎を倒して味方の士気は上がり、明の大軍との戦いに挑みます。",
+      "storyEn": "A newer piece kept by the Nagasawa troupe. The warlord Kato Kiyomasa is on campaign in Korea when a tiger attacks his men. He hunts it down with his three-pronged spear, and his heartened troops go on to face the Ming army.",
+      "look": "三又の槍を構えた清正と、虎との一騎打ち。",
+      "lookEn": "Kiyomasa and his three-pronged spear, face to face with the tiger.",
+      "refs": [
+        {
+          "name": "石見神楽公式サイト「加藤清正」",
+          "url": "https://iwamikagura.jp/enmoku/katou/"
+        }
+      ]
+    },
+    "鐘馗": {
+      "title": "鐘馗",
+      "kana": "しょうき",
+      "titleEn": "Shoki (The Demon Queller)",
+      "story": "鐘馗という神が、病をはやらせる疫神(えきしん)を退治します。左右の手に持つのは、茅(ち)の輪と宝剣。中国の鐘馗の話と、須佐之男命の「茅の輪」の言い伝えなどが合わさった演目といわれます。",
+      "storyEn": "The god Shoki defeats the demon that spreads disease, armed with a ring of woven reeds and a sacred sword. The piece is said to blend the Chinese legend of Zhong Kui with the Japanese tale of Susanoo's protective reed ring.",
+      "look": "ずっしりと重みのある舞と、豪華な衣裳。石見神楽の花形とされ、ベテランが舞うことの多い演目です。",
+      "lookEn": "The slow, weighty dancing and lavish costumes. This is a star role in Iwami Kagura, usually given to a veteran.",
+      "refs": [
+        {
+          "name": "石見神楽公式サイト「鍾馗」",
+          "url": "https://iwamikagura.jp/enmoku/shouki/"
+        }
+      ]
+    },
+    "大江山": {
+      "title": "大江山",
+      "kana": "おおえやま",
+      "titleEn": "Oeyama (The Demon of Mount Oe)",
+      "story": "丹波の国の大江山に、酒呑童子(しゅてんどうじ)という鬼が手下を従えて立てこもり、都の人々を苦しめていました。帝の命を受けた源頼光(みなもとのらいこう)、渡辺綱、坂田金時らが、山伏に姿を変えて山に入り、退治します。",
+      "storyEn": "The demon Shuten-doji and his followers hold Mount Oe and terrorise the capital. On the emperor's orders, Minamoto no Raiko and his men, including Watanabe no Tsuna and Sakata no Kintoki, climb the mountain disguised as ascetics and defeat him.",
+      "look": "山伏に化けた頼光たちが、鬼のすみかに入り込むところ。",
+      "lookEn": "Raiko and his men, disguised as mountain ascetics, entering the demons' lair.",
+      "refs": [
+        {
+          "name": "石見神楽公式サイト「大江山」",
+          "url": "https://iwamikagura.jp/enmoku/ooeyama/"
+        }
+      ]
+    },
+    "神降し": {
+      "title": "神降し",
+      "kana": "かみおろし",
+      "titleEn": "Kamioroshi (Calling Down the Gods)",
+      "story": "神楽の始まりに、神様をお招きする儀式の舞です。榊や剣で場を祓い清め、ござを敷き、お供えをする所作の一つ一つを、神楽歌に合わせて舞で表します。",
+      "storyEn": "A ceremonial dance that invites the gods before kagura begins. To the sound of sacred song, the dancing acts out each step of the preparation: purifying the space with sakaki branches and a sword, laying clean mats and setting out offerings.",
+      "look": "場を清め、神様を迎える支度をする、静かでおごそかな所作。",
+      "lookEn": "The quiet, solemn gestures that make the stage ready for the gods.",
+      "refs": [
+        {
+          "name": "高井神楽団「神降ろし」",
+          "url": "https://www.takaikagura.org/en_kami.html"
+        }
+      ]
+    },
+    "塵倫": {
+      "title": "塵倫",
+      "kana": "じんりん",
+      "titleEn": "Jinrin (The Winged Demon)",
+      "story": "翼を持ち、空を自在に飛び回る鬼「塵倫」が異国から現れ、人々を苦しめます。帯中津日子命(たらしなかつひこのみこと。仲哀天皇)は高丸に門を守らせて待ち受け、黒雲に乗って現れた塵倫を、神々の加護を受けた弓矢で退治します。",
+      "storyEn": "Jinrin, a demon with wings who can fly wherever it likes, comes from a foreign land to torment the people. The emperor Tarashinakatsuhiko posts his retainer Takamaru at the gate and waits. When the demon arrives on a black cloud, he defeats it with a bow and arrows blessed by the gods.",
+      "look": "黒雲に乗って現れる、翼のある鬼と、弓矢で迎え撃つ神の戦い。",
+      "lookEn": "The winged demon arriving on its black cloud, and the god who meets it with bow and arrow.",
+      "refs": [
+        {
+          "name": "高井神楽団「塵倫」",
+          "url": "https://www.takaikagura.org/en_jin.html"
+        }
+      ]
+    },
+    "八岐大蛇": {
+      "title": "八岐大蛇",
+      "kana": "やまたのおろち",
+      "titleEn": "Yamata no Orochi (The Eight-Headed Serpent)",
+      "story": "出雲の国の老夫婦は、8人の娘のうち7人を大蛇に飲まれ、最後の奇稲田姫(くしいなだひめ)も奪われようとしていました。通りかかった須佐之男命(すさのおのみこと)は毒の酒を造らせ、酒に映る姫の影ごと飲み干して酔った大蛇を、激しい戦いの末に退治します。",
+      "storyEn": "An old couple in Izumo have lost seven of their eight daughters to a giant serpent, and the last, Kushiinada-hime, is next. The god Susanoo has them brew poisoned sake. The serpent drinks it down along with the princess's reflection, grows drunk, and is slain after a fierce battle.",
+      "look": "酒に映った姫の影を飲もうとする大蛇が、酔って暴れ、やがて伏していくところ。",
+      "lookEn": "The serpent drinking the princess's reflection, then thrashing about and sinking into a drunken sleep.",
+      "refs": [
+        {
+          "name": "広島県観光連盟「ひろしま神楽 演目紹介」",
+          "url": "https://www.hiroshima-kagura.jp/Kagura-Plays.html"
+        }
+      ]
+    },
+    "滝夜叉姫": {
+      "title": "滝夜叉姫",
+      "kana": "たきやしゃひめ",
+      "titleEn": "Princess Takiyasha",
+      "story": "平将門(たいらのまさかど)の娘・五月姫(さつきひめ)は、討たれた父の無念を晴らそうと貴舟の社に願をかけ、妖術を授かります。滝夜叉姫と名を改めて反乱を企てますが、朝廷の命を受けた陰陽師・大宅光圀(おおやのみつくに)らと戦い、敗れます。",
+      "storyEn": "Princess Satsuki prays at Kifune Shrine for the power to avenge her father, the rebel Taira no Masakado, and is granted sorcery. Renaming herself Takiyasha, she raises a revolt, but is defeated by the court's onmyoji (master of divination) Oya no Mitsukuni and his men.",
+      "look": "姫の妖術と、光圀の陰陽の術とのぶつかり合い。",
+      "lookEn": "The clash between the princess's sorcery and Mitsukuni's onmyodo magic.",
+      "refs": [
+        {
+          "name": "広島県観光連盟「ひろしま神楽 演目紹介」",
+          "url": "https://www.hiroshima-kagura.jp/Kagura-Plays.html"
+        }
+      ]
+    },
+    "日本武尊": {
+      "title": "日本武尊",
+      "kana": "やまとたけるのみこと",
+      "titleEn": "Yamato Takeru",
+      "story": "景行天皇の皇子が、九州で人々を苦しめる川上梟師(かわかみたける)の征伐に向かいます。館で新築祝いの宴が開かれていると知った皇子は、女性に姿を変えて入り込み、酔った梟師を討ちます。梟師は死の間際に皇子の強さをたたえ、「日本武尊」の名を贈ります。",
+      "storyEn": "The emperor's son is sent to Kyushu to subdue Kawakami Takeru, a chieftain who torments the people. Learning of a housewarming feast at the chieftain's hall, he slips in disguised as a woman and strikes once his enemy is drunk. The dying chieftain praises his strength and gives him the name Yamato Takeru.",
+      "look": "女性の姿で宴に入った皇子が、太刀を抜いて正体を現すところ。",
+      "lookEn": "The prince, dressed as a woman at the feast, drawing his sword and revealing who he is.",
+      "refs": [
+        {
+          "name": "高井神楽団「日本武尊」",
+          "url": "https://www.takaikagura.org/en_yamato.html"
+        },
+        {
+          "name": "県立広島大学「吉田高校神楽部 紫苑祭公演『日本武尊』」(PDF)",
+          "url": "https://www.pu-hiroshima.ac.jp/uploaded/attachment/2440.pdf"
+        }
+      ]
+    },
+    "義経東下り": {
+      "title": "義経東下り",
+      "titleEn": "Yoshitsune Azuma-kudari (literally, “Yoshitsune Goes East”)",
+      "refs": []
+    },
+    "土蜘蛛": {
+      "title": "土蜘蛛",
+      "kana": "つちぐも",
+      "titleEn": "Tsuchigumo (The Earth Spider)",
+      "story": "葛城山に住む土蜘蛛の精が、侍女の胡蝶(こちょう)に化け、源頼光(みなもとのらいこう)に毒を盛ります。頼光は名刀「髭切り丸」で斬りつけ、土蜘蛛は糸を吐いて逃げます。刀は「蜘蛛切り丸」と名を改めて四天王に授けられ、四天王が葛城山で土蜘蛛を退治します。",
+      "storyEn": "The spirit of an earth spider from Mount Katsuragi takes the form of the maid Kocho and poisons Minamoto no Raiko. He wounds it with his famous sword and it flees, spitting threads. Raiko renames the sword “Spider Cutter” and entrusts it to his four best warriors, who hunt the spider to its cave.",
+      "look": "侍女の胡蝶が、土蜘蛛の正体を現すところ。逃げながら吐く糸にも注目です。",
+      "lookEn": "The moment the maid Kocho turns out to be the spider, and the threads it spits as it flees.",
+      "refs": [
+        {
+          "name": "広島県観光連盟「ひろしま神楽 演目紹介」",
+          "url": "https://www.hiroshima-kagura.jp/Kagura-Plays.html"
+        }
+      ]
+    },
+    "紅葉狩": {
+      "title": "紅葉狩",
+      "kana": "もみじがり",
+      "titleEn": "Momijigari (The Maple Viewing)",
+      "story": "秋の戸隠山で道に迷った平維茂(たいらのこれもち)の一行は、紅葉狩の宴を開く美しい女性たちに誘われます。その正体は、維茂の命を狙う鬼女でした。酒と妖術で倒れた維茂は、夢に現れた八幡大菩薩から神剣を授かり、目を覚まして鬼女を退治します。",
+      "storyEn": "Lost on Mount Togakushi in autumn, Taira no Koremochi and his men are invited to a maple-viewing feast by beautiful women, who are really demons out to kill him. Sake and sorcery bring him down, but the god Hachiman appears in his dream with a sacred sword. He wakes and defeats the demons.",
+      "look": "美しい女性たちが、鬼女に変わるところ。",
+      "lookEn": "The beautiful women turning into demons.",
+      "refs": [
+        {
+          "name": "広島県観光連盟「ひろしま神楽 演目紹介」",
+          "url": "https://www.hiroshima-kagura.jp/Kagura-Plays.html"
+        }
+      ]
+    }
+  },
+  "programs": [
+    {
+      "event": "hamada-nihon-iwami-kagura-taikai-2027",
+      "nameEn": "Nihon Iwami Kagura Taikai (Iwami Kagura Festival)",
+      "venueEn": "Sekio Bunka Hall, Hamada, Shimane",
+      "checked": "2026-12-23",
+      "refs": [
+        {
+          "name": "石見神楽公式サイト「日本石見神楽大会」",
+          "url": "https://iwamikagura.jp/info/5183/"
+        }
+      ],
+      "rules": "ビデオの撮影はできません。写真は撮れますが、ストロボは使えません。",
+      "rulesEn": "No video recording. Photos are allowed, but without flash.",
+      "after": "終演後に、恵比須(えびす)の餅まきがあります。",
+      "afterEn": "After the last piece, rice cakes are thrown to the audience by Ebisu, the god of good fortune.",
+      "items": [
+        {
+          "play": "四神",
+          "group": "周布青少年神楽保存会",
+          "groupEn": "Sufu"
+        },
+        {
+          "play": "八幡",
+          "group": "美川西神楽保存会",
+          "groupEn": "Mikawanishi"
+        },
+        {
+          "play": "天神",
+          "group": "浜田市職員石見神楽同好会",
+          "groupEn": "Hamada City Staff Kagura Club"
+        },
+        {
+          "play": "有明",
+          "group": "佐野神楽社中",
+          "groupEn": "Sano"
+        },
+        {
+          "play": "大蛇",
+          "group": "大尾谷社中",
+          "groupEn": "Odani"
+        },
+        {
+          "play": "羯鼓・切目",
+          "group": "長浜社中",
+          "groupEn": "Nagahama"
+        },
+        {
+          "play": "道返し",
+          "group": "西村神楽社中",
+          "groupEn": "Nishimura"
+        },
+        {
+          "play": "塵輪",
+          "group": "後野神楽社中",
+          "groupEn": "Ushirono"
+        },
+        {
+          "play": "加藤清正",
+          "group": "長澤社中",
+          "groupEn": "Nagasawa"
+        },
+        {
+          "play": "鐘馗",
+          "group": "上府社中",
+          "groupEn": "Kamiko"
+        },
+        {
+          "play": "大江山",
+          "group": "亀山社中",
+          "groupEn": "Kameyama"
+        }
+      ]
+    },
+    {
+      "event": "rcc-soshun-kagura-2027-02-28",
+      "nameEn": "RCC Early Spring Kagura Festival 2027",
+      "venueEn": "Hiroshima Bunka Gakuen HBG Hall, Hiroshima",
+      "checked": "2026-12-23",
+      "refs": [
+        {
+          "name": "RCC文化センター「2027年RCC早春神楽共演大会」",
+          "url": "https://www.rccbc.co.jp/event/news/20261109.html"
+        }
+      ],
+      "rules": "ホールの中での飲食、撮影、録画、録音はできません。",
+      "rulesEn": "No eating, drinking, photography, video or sound recording inside the hall.",
+      "items": [
+        {
+          "play": "神降し",
+          "group": "桑田天使神楽団",
+          "town": "安芸高田市",
+          "townEn": "Akitakata",
+          "part": "第一部 原点を見つめる",
+          "partEn": "Part 1: Looking to the origins"
+        },
+        {
+          "play": "塵倫",
+          "group": "松原神楽団",
+          "town": "安芸太田町",
+          "townEn": "Akiota",
+          "part": "第二部 伝統を受け継ぐ",
+          "partEn": "Part 2: Carrying on tradition"
+        },
+        {
+          "play": "八岐大蛇",
+          "group": "大塚神楽団",
+          "town": "北広島町",
+          "townEn": "Kitahiroshima"
+        },
+        {
+          "play": "滝夜叉姫",
+          "group": "原田神楽団",
+          "town": "安芸高田市",
+          "townEn": "Akitakata",
+          "part": "第三部 新たなる神楽への挑戦",
+          "partEn": "Part 3: New directions in kagura"
+        },
+        {
+          "play": "日本武尊",
+          "group": "琴庄神楽団",
+          "groupEn": "Kinsho",
+          "town": "北広島町",
+          "townEn": "Kitahiroshima"
+        },
+        {
+          "play": "義経東下り",
+          "group": "宮乃木神楽団",
+          "groupEn": "Miyanoki",
+          "town": "広島市",
+          "townEn": "Hiroshima"
+        },
+        {
+          "play": "土蜘蛛",
+          "group": "中川戸神楽団",
+          "groupEn": "Nakakawado",
+          "town": "北広島町",
+          "townEn": "Kitahiroshima"
+        },
+        {
+          "play": "紅葉狩",
+          "group": "山王神楽団",
+          "groupEn": "Sanno",
+          "town": "北広島町",
+          "townEn": "Kitahiroshima"
+        }
+      ]
+    }
+  ]
+}

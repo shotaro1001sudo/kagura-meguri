@@ -15,6 +15,7 @@ import { adFallbackTests } from './ad-fallback.mjs';
 import { upcomingSummaryTests } from './upcoming-summary.mjs';
 import { pastEventsTests } from './past-events.mjs';
 import { annualDateTests } from './annual-date.mjs';
+import { programTests } from './program.mjs';
 import { reservationTests } from './reservation.mjs';
 import { execFileSync, spawnSync } from "node:child_process";
 import { readFileSync, existsSync, readdirSync, statSync, rmSync } from "node:fs";
@@ -384,6 +385,7 @@ const TESTS = [
   ["eventSeo", async () => { eventSeoTests({ ok, section, build }); }],
   ["kaguraNames", async () => { kaguraNamesTests({ ok, section, build }); }],
   ["pastEvents", async () => { await pastEventsTests({ ok, section, build }); }],
+  ["program", async () => { programTests({ ok, section, build }); }],
   ["annualDate", async () => { annualDateTests({ ok, section, build }); }],
   ["identity", async () => { identityTests({ ok, section, OUT, build }); }],
   ["home", async () => { await homeTests({ ok, section, OUT, build }); }],
@@ -415,7 +417,7 @@ const TESTS = [
 
 // おおよその時間(秒)。TEST_TIMING=1 node tests/run.mjs で測れる。ここにないテストは1秒とみなす。
 // 測り直さなくても結果は正しい(配り方が少し偏るだけ)。
-const SECONDS = { admin: 15, policy: 11, collect: 10, seo: 10, extra: 9, core: 5, sideEffect: 4, editorial: 3, quiz: 3, visitorPlanning: 3, home: 3, valuecommerceIssued: 3, goatcounterPause: 3, notify: 2, motion: 2, analyticsSync: 2, weekend: 2, lineDigest: 2, guide: 2, sponsor: 2, ux: 2, affiliateCoverage: 2 };
+const SECONDS = { admin: 15, policy: 11, collect: 10, seo: 10, extra: 9, core: 5, sideEffect: 4, editorial: 3, quiz: 3, visitorPlanning: 3, home: 3, valuecommerceIssued: 3, goatcounterPause: 3, notify: 2, motion: 2, analyticsSync: 2, weekend: 2, lineDigest: 2, program: 2, guide: 2, sponsor: 2, ux: 2, affiliateCoverage: 2 };
 // 時間のかかる順に、いちばん空いているグループへ配る(どのプロセスでも同じ結果になる)
 const groupOf = (() => {
   const memo = new Map();
