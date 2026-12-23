@@ -161,9 +161,17 @@ export function affiliateTests({ ok, section, OUT, build }) {
           for (const x of seq) { if ($$(x).is(".card")) n++; else at.push(n); }
           return !(strips.length === inlistCount(n, STRIP_EVERY) && at.every((c, k) => c === (k + 1) * STRIP_EVERY && c < n) && strips.toArray().every((x, k) => { const s = $$(x), o = s.find(".pr-strip-one > *"); return !s.is(".w") && o.length === 1 && s.find("p.pr-strip-h").text() === inlistTheme("/pref/", k).h && (o.is(".strip-land") || o.is(".strip-card") || o.is(".strip-sp")) && !o.is(".sq") && s.find("[data-vc-ad]").length === 0; }));
         }).map(([p]) => p));
+        // 同じ月の同じ公演を1枚にまとめても、見出しの件数と、カード+「ほかの日」のリンクの数が合う(開催を落とさない)
+        const foldCheck = (d) => ["pref", "kagura"].flatMap((k) => readdirSync(join(d, k)).filter((f) => f.endsWith(".html") && f !== "index.html").map((f) => [f, cheerio.load(readFileSync(join(d, k, f), "utf8"))])).filter(([, $$]) => {
+          const line = $$(".guide-head").text(), want = [...line.matchAll(/(?:開催予定|定期公演) (\d+)件/g)].reduce((n, m) => n + +m[1], 0);
+          if (!want) return false;
+          const cards = $$("main .card:not(.past)").length, days = $$("main .other-dates a[href^='/events/']").toArray();
+          return cards + days.length !== want || days.some((a) => !existsSync(join(d, decodeURI(a.attribs.href)))); }).map(([p]) => p);
+        const badFold = foldCheck(dir);
+        ok(badFold.length === 0, "都道府県・種類のページ: まとめたカードと「ほかの日」のリンクを合わせると、掲載の件数になる", badFold.join(" "));
         listChecks.push(layoutCheck);
         const badList = listChecks[0](dir);
-        ok(badList.length === 0 && readFileSync("scripts/build.mjs", "utf8").includes('stripAfter([...list.map((e) => listItem(e, e.start.slice(0, 10), "event")), ...reg.map((r) => listItem(r, today, "regular"))], "/pref/", {})'), "都道府県のページ(スマホ): 開催予定と定期公演を通して5件ごとに、今週末・今月と同じ横長の帯(何本目かで中身を分ける。両サイドのPR枠が出る画面では出さない)", badList.join(" ")); }
+        ok(badList.length === 0 && readFileSync("scripts/build.mjs", "utf8").includes('stripAfter([...shown.map((e) => listItem(e, e.start.slice(0, 10), "event")), ...reg.map((r) => listItem(r, today, "regular"))], "/pref/", {})'), "都道府県のページ(スマホ): 開催予定と定期公演を通して5件ごとに、今週末・今月と同じ横長の帯(何本目かで中身を分ける。両サイドのPR枠が出る画面では出さない)", badList.join(" ")); }
       // 同日の依頼「トップの両サイドにもPR。月の公演カードの最初の枠に合わせる。スマホは今週末・今月の一覧と同じ」
       { const ids = ($$, s) => $$(`.side-rail-${s} .rail-banner:not(.rail-self)`).toArray().map((x) => $$(x).attr("data-goatcounter-click").replace(/^rail-[a-z]+\//, ""));
         const home = page("index.html");

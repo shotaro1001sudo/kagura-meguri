@@ -1,4 +1,5 @@
 import { reservationLabel } from '../scripts/lib/reservation.mjs';
+import { shortFee } from '../scripts/lib/fee-label.mjs';
 // Revenue UX regression: keep editorial navigation helpful and sponsored links intact.
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -113,7 +114,13 @@ export function monetizationUxTests({ ok, section, OUT, build }) {
   const declarations = ["HTTP_URL", "esc", "jpDate"].map((name) =>
     source.split("\n").find((line) => line.startsWith(`const ${name} =`))).join("\n");
   const factsCode = source.slice(source.indexOf("const cardFacts ="), source.indexOf('const card ='));
-  const facts = (event) => runInNewContext(`${declarations}\n${factsCode}\ncardFacts(event)`, { event, reservationLabel });
+  const facts = (event) => runInNewContext(`${declarations}\n${factsCode}\ncardFacts(event)`, { event, reservationLabel, shortFee });
+  // 一覧のカードの料金: 長いものだけを短くし、金額や言葉の途中では切らない。省いたら「ほか」を付ける
+  ok(shortFee("大人1,000円(小学生以下無料)") === "大人1,000円(小学生以下無料)" && shortFee("") === "", "短い料金は、そのまま出す");
+  const longFee = "全席指定 SS席5,500円・S席5,000円・A席4,000円・B席2,000円(当日は各500円増。3歳未満は膝の上で無料)";
+  ok(shortFee(longFee) === "全席指定 SS席5,500円・S席5,000円・A席4,000円・B席2,000円 ほか", "長い料金は、かっこ書きを外して「ほか」を付ける", shortFee(longFee));
+  const cutFee = shortFee("前売 高校生以上2,000円・小中学生1,000円/当日 高校生以上2,500円・小中学生1,300円(障がい者割引で各300円引き)");
+  ok(cutFee.endsWith("円 ほか") && cutFee.length <= 48, "かっこを外しても長い料金は、金額の区切りで切る", cutFee);
   const missing = cheerio.load(facts({}));
   ok(missing(".event-facts").text() === "会場:未確認" && !/無料|不要|確認日/.test(missing(".event-facts").text()),
     "未登録を無料・予約不要・確認済みに置き換えず、分からない料金・予約は出さない");

@@ -65,6 +65,11 @@ export const KAGURA_EN = [
   { key: "椎葉神楽", name: "Shiiba Kagura", slug: "shiiba-kagura" },
   { key: "巫女神楽", name: "Miko Kagura", slug: "miko-kagura" },
   { key: "平戸神楽", name: "Hirado Kagura", slug: "hirado-kagura" },
+  { key: "天の岩戸神楽", name: "Ama-no-Iwato Kagura", slug: "ama-no-iwato-kagura" },
+  { key: "天龍村の霜月神楽", name: "Shimotsuki Kagura of Tenryu Village", slug: "tenryu-shimotsuki-kagura" },
+  { key: "宮城の神楽", name: "Kagura of Miyagi", slug: "miyagi-kagura" },
+  { key: "敢国神社の獅子神楽", name: "Shishi Kagura of Aekuni Shrine", slug: "aekuni-shishi-kagura" },
+  { key: "河口の稚児の舞", name: "Kawaguchi no Chigo no Mai", slug: "kawaguchi-chigo-no-mai" },
 ];
 
 const kEntry = (jp) => KAGURA_EN.find((k) => k.key === jp);

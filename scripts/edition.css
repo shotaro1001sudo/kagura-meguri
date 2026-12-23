@@ -374,7 +374,7 @@ html[lang=ja] .hero:not(.home-hero) p { font-size:1rem; color:var(--mut) }
 
 .trip-cities { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr)); gap:0 14px; margin-bottom:12px }
 .trip-cities:not(:has(.trip-option > a,.trip-jalan:not([hidden]))) { display:none }
-html[lang=ja] #cc-main { --cc-font-family:var(--sans); --cc-bg:var(--card); --cc-primary-color:var(--fg); --cc-secondary-color:var(--mut); --cc-btn-primary-bg:var(--fg); --cc-btn-primary-hover-bg:var(--ac); --cc-btn-primary-border-color:var(--fg); --cc-btn-primary-color:var(--bg); --cc-btn-secondary-bg:var(--bg); --cc-btn-secondary-color:var(--fg); --cc-btn-secondary-border-color:var(--line); --cc-modal-border-radius:4px }
+html[lang=ja] #cc-main { --cc-font-family:var(--sans); --cc-bg:var(--card); --cc-primary-color:var(--fg); --cc-footer-bg:var(--bg); --cc-footer-border-color:var(--line); --cc-secondary-color:var(--mut); --cc-btn-primary-bg:var(--fg); --cc-btn-primary-hover-bg:var(--ac); --cc-btn-primary-border-color:var(--fg); --cc-btn-primary-color:var(--bg); --cc-btn-secondary-bg:var(--bg); --cc-btn-secondary-color:var(--fg); --cc-btn-secondary-border-color:var(--line); --cc-modal-border-radius:4px }
 html[lang=ja] #cc-main .cm :is(.cm__btn,.cm__footer) { border-radius:2px }
 @media (max-width:640px) {
   html[lang=ja] #cc-main .cm .cm__btns { display:grid; grid-template-columns:1fr; padding:10px 15px }

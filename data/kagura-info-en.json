@@ -1395,5 +1395,192 @@
       "At festivals of other shrines, the number of plays danced matches the rank of the festival. If there is a play you want to see, it is best to check the shrine's information beforehand.",
       "The signature play 'Niken' is a tense dance using real swords. If it is performed, be sure to watch it closely."
     ]
+  },
+  "天の岩戸神楽": {
+    "checked": "2026-12-23",
+    "basis": "d1e62952f45d",
+    "area": "Tsurugi, Tokushima Prefecture",
+    "tagline": "The myth of the Heavenly Rock Cave, danced as New Year's Day begins",
+    "naming": "'Ama-no-Iwato Kagura' is the name of the kagura handed down at Matsuo Shrine in the town of Tsurugi, Tokushima Prefecture. It is not the same as the 'Iwato' plays found in other kagura.",
+    "intro": "This kagura is offered every year at Matsuo Shrine in Tsurugi, Tokushima Prefecture, as New Year's Day begins. To flutes and drums, it dances the myth in which the sun goddess Amaterasu hides in the Heavenly Rock Cave and is drawn out by the prayers, music and dance of the gods. According to the town of Tsurugi, kagura danced in masks is rare even within Tokushima Prefecture.",
+    "history": [
+      "According to the town of Tsurugi, it began in the early Edo period. It is said to have first been danced on a single large flat rock called the 'Kagura-ishi' (kagura stone). From around 1892 (Meiji 25), elements of Ise and Izumo kagura were added to the original kagura.",
+      "It was interrupted by the Second World War, but was revived in 1987 (Showa 62) by the Ama-no-Iwato Kagura Preservation Society. In 2012 it was also performed at the 'Tsurugi no Sato' cultural festival, part of the National Cultural Festival held in Tokushima Prefecture."
+    ],
+    "features": [
+      "It is based on the myth in which Amaterasu hides in the Heavenly Rock Cave and is then drawn out by the prayers, music and dance of the gods.",
+      "The dancers wear masks and dance to the sound of flutes and drums.",
+      "It took its present form when Ise and Izumo kagura were added to the kagura that was already there."
+    ],
+    "programs": [
+      {
+        "name": "The dance of the Heavenly Rock Cave",
+        "text": "It dances the story of how the gods draw Amaterasu out of the rock cave with prayer, music and dance. The town of Tsurugi introduces it as song and dance offered to the shrine, based on this myth."
+      }
+    ],
+    "viewing": [
+      "The offering begins every year as New Year's Day begins. Plan to arrive during the night of New Year's Eve.",
+      "Many people come for both the first shrine visit of the year and the kagura. A local group, Kyohoku Wakaren, also serves about 300 bowls of New Year's Eve soba noodles and sacred sake.",
+      "It is outdoors in the middle of a winter night. Dress warmly, and check that year's event on the town of Tsurugi's website."
+    ]
+  },
+  "天龍村の霜月神楽": {
+    "checked": "2026-12-23",
+    "basis": "805496ab2efa",
+    "area": "Tenryu, Nagano Prefecture",
+    "tagline": "Yudate kagura danced over three nights of the New Year in three villages",
+    "naming": "'Shimotsuki Kagura of Tenryu Village' is the name of the Important Intangible Folk Cultural Property of Japan that covers three festivals: the Okiyome Festival of Mukagata, the Winter Festival of Sakanbe, and the annual festival of Ikeo Shrine in Okochi. It is a different festival from the 'Toyama no Shimotsuki Matsuri' of Iida City.",
+    "intro": "This is a yudate (boiling water) kagura performed through the night from 3 to 5 January in three villages of Tenryu, Nagano Prefecture. Water boiled in a cauldron is offered to the gods, and people dance around the cauldron to pray for a good harvest and good health in the new year. It was designated an Important Intangible Folk Cultural Property of Japan in 1978.",
+    "history": [
+      "This kagura was originally performed through the night around the winter solstice, in the 11th month (Shimotsuki) of the old calendar. The solstice was seen as a turning point that brings to mind the death and rebirth of the sun, and the kagura, in which water is boiled and showered on people, carries a wish for life to be renewed. It was designated an Important Intangible Folk Cultural Property of Japan in 1978 (Showa 53).",
+      "A Nagano Prefecture document says that the Winter Festival of Sakanbe began in 1428 (Shocho 1). The Okiyome Festival of Mukagata was originally a special festival held on occasions such as celebrations, but it is now held on 3 January every year, combined with the dances of the annual festival."
+    ],
+    "features": [
+      "A hearth is built and water is brought to the boil. It is offered to the gods and then sprinkled on people to purify them, while sacred songs are sung and dances are danced. Its features are said to be that the boiling-water rite is repeated many times with great solemnity, and that the whole village takes part, not only people with set roles.",
+      "The kagura of Mukagata uses no masks. People dance with fans, 'yachigo', swords and other objects in hand, and many of the dances are shared with the 'Mikawa Dai-kagura', which is also said to be the original form of the Hanamatsuri of Oku-Mikawa.",
+      "Of the three, the Winter Festival of Sakanbe is especially rich in content, including masked dances. Near dawn comes 'Taikiri-men', in which a pine torch held up by a shrine attendant is cut with a broad axe.",
+      "At the festival of Okochi, people dance through the night, changing fans, swords and other objects, and close with the 'Shizume no Mai' (calming dance)."
+    ],
+    "programs": [
+      {
+        "name": "Hana-no-yotome no Mai and Hibuse (Mukagata)",
+        "text": "Danced without masks, holding fans, 'yachigo', swords and other objects. Mukagata also has dances such as 'Yotsu-mai', 'Koden no Mai', 'Tsurugi no Mai' and 'Mitsu-mai'."
+      },
+      {
+        "name": "Taikiri-men (Sakanbe)",
+        "text": "A masked demon uses a broad axe to cut a pine torch held up by a shrine attendant. It takes place around daybreak."
+      },
+      {
+        "name": "Mitsu-mai and Yotsu-mai of the sword (Okochi)",
+        "text": "Danced with swords and other objects from early in the evening."
+      },
+      {
+        "name": "Shizume no Mai (Okochi)",
+        "text": "A solemn dance performed by experienced dancers at the end of the festival."
+      }
+    ],
+    "viewing": [
+      "Mukagata is on 3 January, Sakanbe on 4 January and Okochi on 5 January. The rites begin between early afternoon and evening, and those of Sakanbe and Okochi go on until the next morning.",
+      "There is a shuttle bus from Hiraoka Station on the JR Iida Line to each venue. For 2027, it must be booked by 24 December.",
+      "You will be spending the night in the mountains in midwinter. Prepare for the cold, and take care not to get in the way of the rites."
+    ]
+  },
+  "宮城の神楽": {
+    "checked": "2026-12-23",
+    "basis": "0493fa817447",
+    "area": "Miyagi Prefecture",
+    "tagline": "Kagura of different lines: Hoin Kagura, Nanbu Kagura, Noh Kagura and more",
+    "naming": "'Kagura of Miyagi' is the name this site uses to group together kagura of different lines in Miyagi Prefecture. It is not the name of a single school.",
+    "intro": "Miyagi Prefecture has kagura of different lines, such as Hoin Kagura, handed down by mountain ascetics (shugenja), Nanbu Kagura, which spread in the north of the prefecture, and the Noh Kagura of Osaki Hachimangu Shrine in Sendai. Ogatsu Hoin Kagura in Ishinomaki is an Important Intangible Folk Cultural Property of Japan, and is danced on temporary stages built for the festivals of seaside shrines.",
+    "history": [
+      "Hoin Kagura was danced by mountain ascetics (yamabushi), known locally as 'Hoin-san'. When their temples were abolished after the Meiji Restoration, local parishioners took over the kagura. Ogatsu Hoin Kagura is thought to have been handed down in the Edo period by a group of nearby ascetics called the 'Ten Hoin of Mono'.",
+      "Many Nanbu Kagura groups say that their kagura came from the Iwate side. Nakano Kagura in Kurihara is said to have been taught in the early Meiji era by a person who had learned Yamaya Kagura of Ichinoseki, and to have begun in 1872 (Meiji 5). Sekine Kagura in Misato is said to have begun when a young man from Kurihara passed on Nanbu Kagura at the end of the Edo period."
+    ],
+    "features": [
+      "Hoin Kagura keeps traces of the ascetics' prayer rites, such as forming mudras (hand signs) and a special way of stamping. A Miyagi Prefecture document divides it into three schools: 'Hama Kagura', 'Miwa-ryu Kagura' and 'Nagare Kagura'.",
+      "Ogatsu Hoin Kagura has 28 plays. All are danced in masks, and the dancers exchange words with the drummer or with each other. In plays with demons there are also wild movements, such as climbing onto the crossed beams above the stage and hanging upside down.",
+      "The Noh Kagura of Osaki Hachimangu Shrine is described as 'a variant Hoin Kagura' and has a quiet beauty like that of Noh. Until the Meiji Restoration it received a stipend from the Sendai domain.",
+      "Nanbu Kagura has many plays based on stories such as war tales, and is known for its rhythmic beat and spirited dancing."
+    ],
+    "programs": [
+      {
+        "name": "Iwato-biraki (Ogatsu Hoin Kagura)",
+        "text": "An old man called 'Tsuke' appears first and explains the story, and then the main dance begins."
+      },
+      {
+        "name": "Ubuya (Ogatsu Hoin Kagura)",
+        "text": "A play in which a demon appears. In one scene the dancer climbs onto the two crossed beams above the stage and hangs upside down."
+      },
+      {
+        "name": "Shishi-tori (Noh Kagura of Osaki Hachimangu)",
+        "text": "One of the eight dances handed down, together with Shinpai, Koyumi-asobi, Ryuten, Mao, Santen, Shosoku and Shiten."
+      },
+      {
+        "name": "Tales of Yoshitsune and the Soga brothers (Nanbu Kagura)",
+        "text": "Besides dances such as Torimai and Iwato-iri, Nakano Kagura has story plays such as 'Kosode Soga' and 'Tamura Nidai'."
+      }
+    ],
+    "viewing": [
+      "According to Miyagi Prefecture, the Noh Kagura of Osaki Hachimangu Shrine is performed on the second Saturday of September every year, in the long hall in front of the worship hall.",
+      "Ogatsu Hoin Kagura is danced at the festivals of shrines in the Ogatsu area. Some festivals follow the old calendar, so check the date for the year you plan to visit.",
+      "At Sendai City's 'Minzoku Geino no Tsudoi', you can compare kagura of different lines in an indoor hall. No booking is needed and admission is free (information for 2027)."
+    ]
+  },
+  "敢国神社の獅子神楽": {
+    "checked": "2026-12-23",
+    "basis": "481f4643c968",
+    "area": "Iga, Mie Prefecture",
+    "tagline": "The lion kagura said to be the original form of the lion dances of Iga",
+    "naming": "Documents of Mie Prefecture and Iga City use both 'Lion Dance (shishimai) of Aekuni Shrine' and 'shishi kagura'. This site calls it 'Shishi Kagura of Aekuni Shrine', as a kagura offered at the shrine. It is different from the 'Ise Dai-kagura' of Kuwana City.",
+    "intro": "This is a lion kagura offered at Aekuni Shrine, the 'ichinomiya' (leading shrine) of the old province of Iga, to pray for good harvests and the safety of the home. It is said to be the original form of the lion dances found across Iga, and is designated an Intangible Folk Cultural Property of Mie Prefecture. It is danced at the shrine three times a year, on 3 January, 17 April and 5 December.",
+    "history": [
+      "According to the shrine's own tradition, it began when the feudal lord Todo Takatora gave it generous protection, adding the lion kagura to the shrine's sacred procession and having it danced at Ueno Castle to celebrate the New Year. At first it was a performing art offered to the gods, but it is thought to have gradually become a kagura that visits parishioners' homes to drive away misfortune and invite good luck.",
+      "Around the Meiji era, people from the districts of Nabari learned the lion kagura at Aekuni Shrine and began to dance it in their own districts. After a break during the Pacific War, it was revived in 1950 (Showa 25), and in 1954 (Showa 29) it was designated a cultural property of Mie Prefecture."
+    ],
+    "features": [
+      "The dances fall into two groups: 'ceremonial dances', which are close to a rite, and dances with more of a performing-art character.",
+      "The ceremonial dances are Hiromae, Shiho Kagura, Godan Kagura and Tsurugi no Mai (sword dance).",
+      "The dances with more of a performing-art character are Hanadaka, Kotake no Mai, Aramai and Setsugi-mai."
+    ],
+    "programs": [
+      {
+        "name": "Ceremonial dances",
+        "text": "Dances offered to the gods, made up of Hiromae, Shiho Kagura, Godan Kagura and Tsurugi no Mai."
+      },
+      {
+        "name": "Hanadaka, Kotake no Mai, Aramai and Setsugi-mai",
+        "text": "Dances with more of a performing-art character. The form of this kagura is said to be the origin of the lion dances found across Iga."
+      }
+    ],
+    "viewing": [
+      "It is offered three times a year: at the Maizome-sai on 3 January, the Maiage-sai on 17 April and the On-matsuri on 5 December. The dates are fixed, so the day of the week changes every year.",
+      "There is a bus from Uenoshi Station on the Iga Railway, but services are few. Check the time of your return bus before you go.",
+      "By car, it is about 5 minutes from the Iga-Ichinomiya Interchange on the Meihan National Highway. On 3 January it coincides with New Year shrine visits."
+    ]
+  },
+  "河口の稚児の舞": {
+    "checked": "2026-12-23",
+    "basis": "46749eb29851",
+    "area": "Fujikawaguchiko, Yamanashi Prefecture",
+    "tagline": "Kagura danced by girls at the foot of Mount Fuji",
+    "naming": "'Kawaguchi no Chigo no Mai' is the name under which it was designated an Important Intangible Folk Cultural Property of Japan. The girls who dance were once called 'Oichi-san'.",
+    "intro": "This kagura is offered by local primary-school girls at Kawaguchi Asama Shrine in Fujikawaguchiko, Yamanashi Prefecture. They wear a brocade jinbaori (surcoat) over a scarlet chihaya robe, and dance with a bell in the right hand and a paper wand, fan or sword in the left. It was designated an Important Intangible Folk Cultural Property of Japan in 2017.",
+    "history": [
+      "The shrine says that it began when kagura was offered to calm the deity Asama no Okami at the time of the great eruption of Mount Fuji in 864 (Jogan 6). According to the Agency for Cultural Affairs, it is thought to descend from the shrine-maiden dances in the 'daidai kagura' performed in the Edo period by the oshi (pilgrim guides and priests) of Kawaguchi, as faith in Mount Fuji spread.",
+      "Kawaguchi was an important base for people climbing Mount Fuji. Today, the Kawaguchi no Chigo no Mai Preservation Society spends about a month before the festival teaching the dances to the children."
+    ],
+    "features": [
+      "Five dances are handed down: 'Gohei no Mai', 'Ogi no Mai', 'Tsurugi no Mai', 'Happo no Mai' and 'Miya-meguri'.",
+      "The girls dance with sliding steps, in an old style that is mindful of all directions, with distinctive footwork.",
+      "On their heads they wear a crown with hanging ornaments called yoraku, with a long noshi (folded paper) attached at the back.",
+      "The music is played on a do (tacked drum), a kakko (rope-tightened drum) and a flute."
+    ],
+    "programs": [
+      {
+        "name": "Gohei no Mai (paper wand dance)",
+        "text": "Danced in principle by two girls at a time, with a bell in the right hand and a paper wand in the left."
+      },
+      {
+        "name": "Ogi no Mai (fan dance)",
+        "text": "Danced by three girls at a time, holding a bell and a fan."
+      },
+      {
+        "name": "Tsurugi no Mai (sword dance)",
+        "text": "Danced by one girl, holding a bell and a sword."
+      },
+      {
+        "name": "Happo no Mai (dance of the eight directions)",
+        "text": "A dance similar to Gohei no Mai. It is offered at the Daidai Mikagura Festival on 28 July."
+      },
+      {
+        "name": "Miya-meguri (circling the shrine)",
+        "text": "All the girls, holding bells and fans, go three times around the corridor that joins the worship hall and the main hall. It comes at the end of the Daidai Mikagura Festival."
+      }
+    ],
+    "viewing": [
+      "At the annual grand festival (Magomi-sai) on 25 April, three dances are offered: Gohei no Mai, Ogi no Mai and Tsurugi no Mai. At the Daidai Mikagura Festival (Odaidai) on 28 July, all five are offered.",
+      "To see all five dances, go on 28 July. According to Yamanashi Prefecture, the offering lasts seven hours in total.",
+      "The dancers are local children. Take care that photography or saving places does not get in the way of the rites."
+    ]
   }
 }
