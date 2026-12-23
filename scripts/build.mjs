@@ -8,6 +8,7 @@ import { eventFeeSchema } from './lib/event-fee-schema.mjs';
 import { regularEventsLd, performerOf, performerLd } from './lib/event-ld.mjs';
 import { upcomingSummary, upcomingSummaryDescription } from './lib/upcoming-summary.mjs';
 import { reservationLabel } from './lib/reservation.mjs';
+import { shortFee } from './lib/fee-label.mjs';
 import { flow as flowFig } from './lib/figures.mjs';
 import { glossHtml } from './lib/glossary.mjs';
 import { isKaguraKaikanMonthly, kaguraKaikanTitle, kaguraKaikanDesc } from './lib/kagura-kaikan-seo.mjs';
@@ -186,7 +187,8 @@ const scheduleCell = (s) => sentencesOf(s).map((x) => x.replace(/。$/, "")).map
 }).join("");
 const jpDate = (s) => { const [y, m, d] = s.split("-").map(Number); return `${y}年${m}月${d}日`; };
 // 料金のかっこは、半角の ( ) にそろえる(データの多く(100件ほど)と同じ。全角の（）が数件まじって、一覧の見た目がそろわなかった。2026-12-20)
-const halfParens = (x) => (typeof x.fee === "string" && /[（）]/.test(x.fee) ? { ...x, fee: x.fee.replace(/（/g, "(").replace(/）/g, ")") } : x);
+const HALF_PARENS = ["name", "venue", "fee"];
+const halfParens = (x) => { const out = { ...x }; for (const k of HALF_PARENS) if (typeof x[k] === "string") out[k] = x[k].replace(/（/g, "(").replace(/）/g, ")"); return out; };
 const events = rawEvents.map(halfParens).sort((a, b) => a.start.localeCompare(b.start));
 const upcoming = events.filter(isUpcoming);
 const regular = rawRegular.map(halfParens).filter((r) => !r.until || r.until >= nowJst.slice(0, 10));
@@ -630,7 +632,7 @@ const startTimes = (e) => hm(e.sessions?.length ? e.sessions.map((x) => x.slice(
 const cardFacts = (e, { venueOnly = false } = {}) => {
   const fact = (k, v) => `<div><span class="k">${k}:</span><span>${v ? esc(v) : '<span class="tbd">未確認</span>'}</span></div>`;
   const reservation = reservationLabel(e);
-  return `<div class="meta event-facts">${fact("会場", e.venue)}${!venueOnly && e.fee ? fact("料金", e.fee) : ""}${!venueOnly && reservation !== "要確認" ? fact("予約要否", reservation) : ""}</div>`;
+  return `<div class="meta event-facts">${fact("会場", e.venue)}${!venueOnly && e.fee ? fact("料金", shortFee(e.fee)) : ""}${!venueOnly && reservation !== "要確認" ? fact("予約要否", reservation) : ""}</div>`;
 };
 // 地名と、名前の最後の「(会場名)」は、まとまりの途中で改行しない(.ph)。Safari など文節で折り返せないブラウザ向け
 const ph = (s) => `<span class="ph">${esc(s)}</span>`;
@@ -638,14 +640,30 @@ const placePh = (pref, city) => [pref, city].filter(Boolean).map(ph).join(" ");
 const namePh = (s = "") => { const m = s.match(/^(.+?)([(（][^()（）]+[)）])$/); return m ? esc(m[1]) + ph(m[2]) : esc(s); };
 // 「・」で区切る並び: 区切りは各項目の前に置き、行の頭に来たものは枠の外に隠す(行頭・行末に「・」だけが残らない)
 const sepList = (items) => { const xs = items.filter(Boolean); return xs.length ? `<span class="sl"><span class="sl-in">${xs.map((x) => `<span>${x}</span>`).join("")}</span></span>` : ""; };
+// 県・種類のページの一覧: 同じ月に同じ公演(名称・会場・時刻・料金が同じ)が3回以上あるときは、最初の日のカード1枚にまとめ、
+// ほかの日は日付のリンクで並べる(同じ内容のカードが10枚以上続き、ほかの公演にたどり着けなかったため)。件数・構造化データは元の開催の数のまま
+const SERIES_FOLD = 3;
+const seriesOthers = new Map();
+const foldSeries = (list) => {
+  const key = (e) => [seriesKey(e), e.start.slice(0, 7), e.timeUnknown ? "" : startTimes(e), e.fee ?? "", reservationLabel(e)].join("|");
+  const groups = new Map();
+  for (const e of list) groups.set(key(e), [...(groups.get(key(e)) ?? []), e]);
+  return list.filter((e) => {
+    const g = groups.get(key(e));
+    if (g.length < SERIES_FOLD) return true;
+    if (g[0] === e) seriesOthers.set(e.id, g.slice(1));
+    return g[0] === e;
+  });
+};
+const otherDates = (e, others) => (others.length ? `<div class="meta other-dates"><span class="k">同じ月のほかの日:</span><ul>${others.map((x) => { const p = parts(x.start); return `<li><a href="/events/${x.id}.html" aria-label="${p.mo}月${p.d}日(${WD[p.wd]})の${esc(e.name)}">${p.mo}/${p.d}(${WD[p.wd]})</a></li>`; }).join("")}</ul></div>` : "");
 // withTag: 種類のページでは false(どのカードも同じ種類なので、種類の札をくり返さない)
 // past: 終わった開催(「これまでの開催」)。会場だけを出し、年と終了を書き添える(検索の「終了した開催」と同じ書き方)
-const card = (e, h = "h3", withFacts = true, withTag = true, { past = false, compact = false } = {}) => {
+const card = (e, h = "h3", withFacts = true, withTag = true, { past = false, compact = false, others = [] } = {}) => {
   const p = parts(e.start);
   return `<div class="card${past ? " past" : ""}"><div class="date"><small>${p.mo}月</small><b>${p.d}</b><small>${WD[p.wd]}曜</small></div><div>
 <${h}><a href="/events/${e.id}.html">${namePh(e.name)}</a></${h}>
-<div class="meta">${sepList([sameSeries(e).length ? '<span class="rep">定例開催</span>' : "", isAnnual(e) ? ANNUAL : "", e.timeUnknown ? TIME_UNKNOWN : nobr(startTimes(e)), placePh(e.prefecture, e.city), !withFacts && e.fee ? esc(e.fee) : ""])}</div>
-${withFacts ? cardFacts(e, { venueOnly: past || compact }) : ""}${past ? `<p class="meta past-note">${+e.start.slice(0, 4)}年の開催(終了)</p>` : ""}${withTag ? kaguraTag(e.kagura) : ""}</div></div>`;
+<div class="meta">${sepList([sameSeries(e).length ? '<span class="rep">定例開催</span>' : "", isAnnual(e) ? ANNUAL : "", e.timeUnknown ? TIME_UNKNOWN : nobr(startTimes(e)), placePh(e.prefecture, e.city), !withFacts && e.fee ? esc(shortFee(e.fee)) : ""])}</div>
+${withFacts ? cardFacts(e, { venueOnly: past || compact }) : ""}${otherDates(e, others)}${past ? `<p class="meta past-note">${+e.start.slice(0, 4)}年の開催(終了)</p>` : ""}${withTag ? kaguraTag(e.kagura) : ""}</div></div>`;
 };
 // 休演の時期(秋祭りの間など)は、曜日の決まりだけを見せると、いつでも観られると誤解されるため、「休演中」と次の公演日を出す
 // 県・種類のページの一覧: 月が変わるところに、月の区切りを入れる(2か月以上にまたがるときだけ)。「いつ」を拾いやすくする。
@@ -654,7 +672,7 @@ ${withFacts ? cardFacts(e, { venueOnly: past || compact }) : ""}${past ? `<p cla
 const cardsByMonth = (list, withTag = true, after = () => "") => {
   const multi = new Set(list.map((e) => e.start.slice(0, 7))).size > 1;
   let prev = "";
-  return list.map((e, i) => { const k = e.start.slice(0, 7); const head = multi && k !== prev ? `<p class="mhead">${k.slice(0, 4) === nowJst.slice(0, 4) ? `${+k.slice(5, 7)}月` : `${+k.slice(0, 4)}年${+k.slice(5, 7)}月`}</p>` : ""; prev = k; return head + card(e, "h3", true, withTag) + after(i); }).join("");
+  return list.map((e, i) => { const k = e.start.slice(0, 7); const head = multi && k !== prev ? `<p class="mhead">${k.slice(0, 4) === nowJst.slice(0, 4) ? `${+k.slice(5, 7)}月` : `${+k.slice(0, 4)}年${+k.slice(5, 7)}月`}</p>` : ""; prev = k; return head + card(e, "h3", true, withTag, { others: seriesOthers.get(e.id) ?? [] }) + after(i); }).join("");
 };
 const regPause = (r) => { const st = regularStatus(r, today); return st.paused ? `休演中・${st.next ? `次の公演は${mdLabel(st.next)}` : "次の公演日は未定"}` : ""; };
 const regCard = (r, { withTag = true } = {}) => { const pause = regPause(r); return `<div class="card reg${pause ? " paused" : ""}"><div class="date"><small>定期</small><b>${pause ? "休演中" : esc(r.badge || "毎")}</b></div><div>
@@ -1202,18 +1220,18 @@ for (const k of kaguras) {
   const kAll = events.filter((e) => e.kagura === k), season = seasonLabel(seasonYear(kAll, list)), townNames = townGroups.map(([t]) => t).join("・") || first.city;
   const title = seo.title ? seo.title.replace("{years}", yearsOf(list).replace(/年$/, "")).replace("{season}", season).replace("{towns}", townNames) : `${k}の日程【${yearsOf(list)}】公演・開催情報`;
   // 一覧の途中の帯(スマホなど、両サイドのPR枠が出ない画面だけ。都道府県のページと同じく、開催予定と定期公演を通して5件ごと。2026-11-15 の監査)
-  const kOrder = grouped ? townGroups.flatMap(([, xs]) => xs) : list;
+  const kOrder = grouped ? townGroups.flatMap(([, xs]) => xs) : foldSeries(list);
   const kAfter = stripAfter([...kOrder.map((e) => listItem(e, e.start.slice(0, 10), "event")), ...reg.map((r) => listItem(r, today, "regular"))], "/kagura/", {});
   // 「神楽の町を応援する」(ふるさと納税)は、都道府県のページと同じく、一覧の途中の最初の月の変わり目(町ごとに分ける神楽は、最初の町のあと)。
   // 月が1つだけなら開催予定の一覧の後、開催予定がなく定期公演だけならその一覧の後(2026-11-15 運営者の依頼「各神楽のページも県のページと同じ並びに」)
   const kFurusato = list.length + reg.length ? furusatoBlock(moreOffers, { prefecture: homePref, towns: [...list, ...reg].map((x) => x.city) }, today, "kagura_furusato") : "";
-  const kBoundary = grouped ? (townGroups.length > 1 ? townGroups[0][1].length - 1 : -1) : list.findIndex((e, i) => i + 1 < list.length && list[i + 1].start.slice(0, 7) !== e.start.slice(0, 7));
-  const kFurusatoAt = kBoundary >= 0 ? kBoundary : list.length ? list.length - 1 : list.length + reg.length - 1;
+  const kBoundary = grouped ? (townGroups.length > 1 ? townGroups[0][1].length - 1 : -1) : kOrder.findIndex((e, i) => i + 1 < kOrder.length && kOrder[i + 1].start.slice(0, 7) !== e.start.slice(0, 7));
+  const kFurusatoAt = kBoundary >= 0 ? kBoundary : kOrder.length ? kOrder.length - 1 : reg.length - 1;
   const kFurusatoTop = FURUSATO_FIRST_KAGURA.has(k);
   const kAt = (i) => kAfter(i) + (i === kFurusatoAt && !kFurusatoTop ? kFurusato : "");
   const listHtml = grouped
     ? townGroups.map(([t, xs]) => `<section class="town-group" aria-labelledby="town-${esc(t)}"><h3 id="town-${esc(t)}">${esc(t)}の${esc(k)}</h3>${xs.map((e) => card(e, "h4", true, false) + kAt(kOrder.indexOf(e))).join("")}</section>`).join("")
-    : list.length ? cardsByMonth(list, false, kAt) : "";
+    : list.length ? cardsByMonth(kOrder, false, kAt) : "";
   // 日程の一覧は県のページが受け持つ神楽(seo.scheduleHub): 開催予定の欄の先頭に、県のスケジュールへの入口
   const hubHtml = hub ? `<section class="schedule-hub" aria-label="公演スケジュール"><p>${esc(hub)}の神楽の公演は、月別のスケジュールで探せます。会場・料金・予約の要否もまとめています。</p><a class="btn" href="${prefHref(hub)}">${esc(hub)}の神楽スケジュールを見る</a></section>` : "";
   // 冒頭の要約: 「〇〇とは」と概要(3行ほど)。その下に折り畳みの5つの欄(kaguraFolds)
@@ -1274,18 +1292,19 @@ for (const p of prefPageSet) {
   // 「開催月から探す」の目次と「観覧前に確認」の案内は、2026-11-15 運営者の依頼で削除した(月別の見出しのまとまりは残す)
   const monthKeys = [...new Set(list.map((e) => e.start.slice(0, 7)))];
   // 一覧の途中の帯(スマホなど、両サイドのPR枠が出ない画面だけ。2026-11-15 運営者の依頼「ほかのページに合わせて」)。開催予定と定期公演を通して5件ごと
-  const stripAt = stripAfter([...list.map((e) => listItem(e, e.start.slice(0, 10), "event")), ...reg.map((r) => listItem(r, today, "regular"))], "/pref/", {});
+  const shown = foldSeries(list);
+  const stripAt = stripAfter([...shown.map((e) => listItem(e, e.start.slice(0, 10), "event")), ...reg.map((r) => listItem(r, today, "regular"))], "/pref/", {});
   // 「神楽の町を応援する」(ふるさと納税)は、一覧の途中の最初の月の変わり目に置く(2026-11-15 運営者の依頼「一覧の途中(月をまたぐ間)に」)。
   // 月が1つだけなら、開催予定の一覧のすぐ後(定期公演の前)。開催予定がなく定期公演だけなら、その一覧の後
   const furusato = list.length + reg.length ? furusatoBlock(moreOffers, { prefecture: p, towns: [...list, ...reg].map((x) => x.city) }, today, "pref_furusato") : "";
-  const boundary = list.findIndex((e, i) => i + 1 < list.length && list[i + 1].start.slice(0, 7) !== e.start.slice(0, 7));
-  const furusatoAt = boundary >= 0 ? boundary : list.length ? list.length - 1 : list.length + reg.length - 1;
+  const boundary = shown.findIndex((e, i) => i + 1 < shown.length && shown[i + 1].start.slice(0, 7) !== e.start.slice(0, 7));
+  const furusatoAt = boundary >= 0 ? boundary : shown.length ? shown.length - 1 : reg.length - 1;
   const after = (i) => stripAt(i) + (i === furusatoAt ? furusato : "");
   const scheduleHtml = isHiroshima && list.length
-    ? monthKeys.map((key) => `<section class="pref-month" aria-labelledby="hiroshima-${key}"><h2 id="hiroshima-${key}">${esc(monthLabel(key))}の開催予定</h2><p class="meta"><a class="textlink" href="/month/${key}.html">${esc(monthLabel(key))}の全国日程を見る</a></p>${list.filter((e) => e.start.startsWith(key)).map((e) => { const i = list.indexOf(e); return card(e, "h3", true) + stripAt(i); }).join("")}</section>${list[furusatoAt]?.start.startsWith(key) ? furusato : ""}`).join("")
-    : list.length ? `<h2 id="pref-dates">開催予定</h2>${cardsByMonth(list, true, after)}` : "";
+    ? monthKeys.map((key) => `<section class="pref-month" aria-labelledby="hiroshima-${key}"><h2 id="hiroshima-${key}">${esc(monthLabel(key))}の開催予定</h2><p class="meta"><a class="textlink" href="/month/${key}.html">${esc(monthLabel(key))}の全国日程を見る</a></p>${shown.filter((e) => e.start.startsWith(key)).map((e) => card(e, "h3", true, true, { others: seriesOthers.get(e.id) ?? [] }) + stripAt(shown.indexOf(e))).join("")}</section>${shown[furusatoAt]?.start.startsWith(key) ? furusato : ""}`).join("")
+    : list.length ? `<h2 id="pref-dates">開催予定</h2>${cardsByMonth(shown, true, after)}` : "";
   const regularId = isHiroshima ? "hiroshima-regular" : "pref-regular";
-  const regHtml = reg.length ? `<h2 id="${regularId}">毎週・毎晩の定期公演</h2>${reg.map((r, j) => regCard(r) + after(list.length + j)).join("")}` : "";
+  const regHtml = reg.length ? `<h2 id="${regularId}">毎週・毎晩の定期公演</h2>${reg.map((r, j) => regCard(r) + after(shown.length + j)).join("")}` : "";
   // 広島県の説明文の先頭: 今月・来月の開催の件数と、無料の公演の件数(「広島 神楽 スケジュール」「神楽 広島 無料」で探す人に、最初に答える)。
   // 「広島神楽」は系統の名前ではないので、題は「広島県の神楽」と書く(2026-11-26。県や観光連盟の総称「ひろしま神楽」は、説明文にかっこで添える)
   const thisKey = nowJst.slice(0, 7), nextKey = new Date(Date.UTC(+thisKey.slice(0, 4), +thisKey.slice(5, 7), 1)).toISOString().slice(0, 7);
@@ -1474,7 +1493,7 @@ for (const e of eventRecords.filter((x) => x.status === "withdrawn" && x.cancell
   const notice = `${date}に予定されていた「${e.name}」は中止になりました。`;
   const prefLink = upcoming.some((x) => x.prefecture === e.prefecture) || rawRegular.some((x) => x.prefecture === e.prefecture);
   write(`dist${path}`, layout({
-    title: `【開催中止】${e.name} | ${cfg.siteName}`, desc: notice, path, noindex: true,
+    title: `【開催中止】${e.name}(${jpDate(e.start.slice(0, 10))}) | ${cfg.siteName}`, desc: notice, path, noindex: true,
     body: `${hero(esc(e.name), "開催中止")}<p class="lead"><strong>${esc(notice)}</strong></p>
 <p class="actions"><a class="btn" data-official-link href="${esc(e.url)}" rel="noopener" target="_blank">公式の中止案内を見る</a></p>
 <p><a href="${prefLink ? prefHref(e.prefecture) : "/calendar.html"}">${esc(prefLink ? `${e.prefecture}で次に観られる神楽を探す` : "ほかの神楽を探す")}</a></p>`,

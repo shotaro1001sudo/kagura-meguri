@@ -24,7 +24,7 @@ export const SOURCES = [
   { id: "iida", name: "遠山の霜月祭", by: "飯田市", url: "https://www.city.iida.lg.jp/site/bunkazai/shimotsukimatsuri.html" },
   { id: "aichinow", name: "花祭(東栄町)", by: "愛知県公式観光サイト Aichi Now", url: "https://aichinow.pref.aichi.jp/events/detail/1643/" },
   { id: "mext-120", name: "学制百二十年史「文化財保護法の改正」", by: "文部科学省", url: "https://www.mext.go.jp/b_menu/hakusho/html/others/detail/1318555.htm" },
-  { id: "miyazaki-kyogikai", name: "全国神楽継承・振興協議会設立総会について(報告)", by: "宮崎県", url: "https://www.pref.miyazaki.lg.jp/documents/73060/73060_20221206151009-1.pdf" },
+  { id: "miyazaki-kyogikai", name: "神楽をユネスコ遺産に！文化の力で地域を支える 文化継承・活用応援プロジェクト", by: "宮崎県", url: "https://www.pref.miyazaki.lg.jp/documents/93925/93925_20241224115325-1.pdf" },
   { id: "bunka-unesco-r7", name: "報道発表「令和7年度におけるユネスコ無形文化遺産への提案を決定」", by: "文化庁", url: "https://www.bunka.go.jp/koho_hodo_oshirase/hodohappyo/94297901.html" },
   { id: "kyogikai", name: "全国神楽継承・振興協議会", by: "全国神楽継承・振興協議会", url: "https://www.miyazaki-archive.jp/kagura/" },
   { id: "tosa", name: "土佐の神楽", by: "文化庁 文化遺産オンライン", url: "https://online.bunka.go.jp/db/heritages/detail/170195/4" },
@@ -281,7 +281,7 @@ ${figure(flow([
 <p>その後も各地の神楽が相次いで指定され、国指定の神楽は、2025年の時点で40件とされています。${cite("kotobank")}</p>
 
 <h2 id="today">現代の神楽</h2>
-<p>全国に4,000を超えるといわれる神楽ですが、少子高齢化や過疎化によって、存続も継承も難しくなっています。${cite("kyogikai")}2022年10月11日には、神楽を守り盛り上げるために、全国神楽継承・振興協議会の設立総会が開かれました。${cite("miyazaki-kyogikai")}そして2025年11月28日、文化審議会の無形文化遺産部会が、神楽をユネスコ無形文化遺産への新しい提案の候補に選びました。2028年12月ごろに審議される見込みです。${cite("bunka-unesco-r7")}</p>
+<p>全国に4,000を超えるといわれる神楽ですが、少子高齢化や過疎化によって、存続も継承も難しくなっています。${cite("kyogikai")}2022年10月には、宮崎県を事務局に「全国神楽継承・振興協議会」が設立されました。${cite("miyazaki-kyogikai")}そして2025年11月28日、文化審議会の無形文化遺産部会が、神楽をユネスコ無形文化遺産への新しい提案の候補に選びました。2028年12月ごろに審議される見込みです。${cite("bunka-unesco-r7")}</p>
 <p>神楽は、いまも各地で舞い継がれています。<a href="/calendar.html">日付・会場・キーワードから探す</a>や<a href="/kagura/">種類で探す</a>から、近くで観られる神楽を探してみてください。</p>
 
 <div class="hnav"><a class="prev" href="/history/kinsei.html"><small>前へ</small>‹ 近世の神楽</a><a class="next" href="/history/"><small>最初へ</small>年表にもどる ›</a></div>
