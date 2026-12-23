@@ -1,31 +1,31 @@
 {
- "updated": "2026-12-17",
+ "updated": "2026-12-23",
  "window": 28,
  "search": {
-  "from": "2026-11-17",
-  "to": "2026-12-14",
-  "impressions": 45000,
-  "clicks": 3800,
-  "impressions7": 12000,
-  "clicks7": 1000
+  "from": "2026-11-23",
+  "to": "2026-12-20",
+  "impressions": 46000,
+  "clicks": 3600,
+  "impressions7": 10000,
+  "clicks7": 740
  },
  "analytics": {
-  "from": "2026-11-17",
-  "to": "2026-12-16",
-  "pageviews": 5300,
-  "users": 2000
+  "from": "2026-11-23",
+  "to": "2026-12-22",
+  "pageviews": 5000,
+  "users": 1900
  },
  "total": {
   "from": "2026-10-19",
-  "to": "2026-12-16",
-  "pageviews": 8400
+  "to": "2026-12-22",
+  "pageviews": 9100
  },
  "topPages": [
   "/pref/広島県.html",
   "/events/hamada-nihon-iwami-kagura-taikai-2027.html",
   "/kagura/花祭.html",
   "/kagura/石見神楽.html",
-  "/events/shiromi-kagura-2026.html",
-  "/pref/大分県.html"
+  "/events/rcc-soshun-kagura-2027-02-28.html",
+  "/events/shiromi-kagura-2026.html"
  ]
 }
