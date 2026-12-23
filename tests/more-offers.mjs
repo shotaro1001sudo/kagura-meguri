@@ -62,8 +62,8 @@ export function moreOffersTests({ ok, section }) {
   }
   // 本・DVD(learn)は運営者の判断で止めている(2026-10-30)。照合の決まりは、カテゴリを有効にした写しで確かめる
   ok(data.categories.learn.enabled === false && !moreOffersFor(data, "learn", { kagura: "石見神楽" }, today).length, "本番データ: 本・DVDの広告は止めている(運営者の判断)");
-  // ふるさと納税は、年末の寄付の時期に合わせて出し(MON-4、2026-11-08)、年が明けたら止める(2026-12-19 運営者の判断)。照合の決まりは、カテゴリを有効にした写しで確かめる
-  ok(data.categories.furusato.enabled === false && !moreOffersFor(data, "furusato", { prefecture: "広島県", city: "山県郡北広島町" }, dataToday).length && moreOffersFor({ ...data, categories: { ...data.categories, furusato: { enabled: true } } }, "furusato", { prefecture: "広島県", city: "山県郡北広島町" }, dataToday).length > 0, "本番データ: ふるさと納税の広告は止めている(年末で終了。商品データは残す)");
+  // ふるさと納税は、年末の寄付の時期に合わせて出す(MON-4、2026-11-08 運営者の判断)。期限は年末まで
+  ok(data.categories.furusato.enabled === true && moreOffersFor(data, "furusato", { prefecture: "広島県", city: "山県郡北広島町" }, dataToday).length > 0 && data.offers.filter((o) => o.category === "furusato" && o.enabled).every((o) => o.expiresAt <= "2026-12-31"), "本番データ: ふるさと納税の広告は出し、期限は年末まで(MON-4)");
   const learnOn = { ...data, categories: { ...data.categories, learn: { enabled: true } } };
   for (const kagura of ["石見神楽", "出雲神楽", "隠岐神楽", "伯耆神楽"]) {
     ok(moreOffersFor(learnOn, "learn", { kagura }, today).some(o => o.id === "sanin-kagura-photobook"), `山陰写真集を掲載対象の種類に出す(有効にしたとき): ${kagura}`);
