@@ -41,6 +41,7 @@ import { overnightKagura } from "./lib/overnight.mjs";
 import { loadHotels, hotelCardsHtml } from "./lib/nearby-hotels.mjs";
 import { createMoreOfferIndex, learnBlock, furusatoBlock, furusatoNationalBlock } from "./lib/more-offers.mjs";
 import { questions, features, traditions, quizEngine, QUIZ_CHECKED, evidenceWeight, evidenceText } from './lib/quiz.mjs';
+import { loadPrograms, programBody, programLink, programPath, PROGRAM_CSS } from "./lib/program.mjs";
 import { CHECKED as PLANNING_CHECKED, offersFor, offerCards, experienceDirectory, planningLinks, rentalSearch, transportSection, rentalStripItems } from './lib/visitor-planning.mjs';
 
 // テスト用の切り替え: EVENTS_FILE / REGULAR_FILE(データ)/ OUT_DIR(出力先)/ BUILD_NOW(日本時間の現在 "YYYY-MM-DDTHH:mm")
@@ -1390,6 +1391,9 @@ function performanceAside(x, type) {
 }
 
 // 開催ごとの注意事項と定期公演の予約手順・出演表だけを差し替える。
+// 客席で開くページ(演目の順番・あらすじ)。演目が発表された公演だけ。中身は scripts/lib/program.mjs、データは data/programs.json
+const programs = loadPrograms(readJson("data/programs.json"), events);
+const programOf = new Map(programs.map((p) => [p.event.id, p]));
 function performancePage(x, type) {
   const regular = type === "regular", ended = !regular && !isUpcoming(x);
   const path = `/${regular ? "regular" : "events"}/${x.id}.html`;
@@ -1404,7 +1408,7 @@ function performancePage(x, type) {
 <div class="dpage"><div class="d-top">
 ${ended ? endedNote(x) : regular ? nextProgramHtml(x) : ""}${performanceInfo(x, status)}
 ${regular ? bookingFlowHtml(x) : noteBlock(x)}
-${regular ? programTable(x) : dates}
+${regular ? programTable(x) : programLink(programOf.get(x.id)) + dates}
 ${shareBlock(path, x.name)}${lineFollow()}
 ${ended ? "" : related(x)}</div>
 ${ended ? "" : performanceAside(x, type)}<div class="d-rest">
@@ -1485,6 +1489,18 @@ for (const e of events) {
     railCar: isUpcoming(e) ? transportSection(visitorPlanning,e,today,'event_rental',{rail:true}) : "",
   }));
 }
+
+// 客席で開くページ: 試作のあいだは検索に出さない(検索で上位にある開催ページと取り合わないように)。入口は開催ページと共有リンク
+for (const p of programs) {
+  const e = p.event, path = programPath(e.id), crumbs = [["ホーム", "/"], [e.name, `/events/${e.id}.html`], ["演目の順番とあらすじ"]];
+  write(`dist${path}`, layout({
+    title: `${e.name} 演目の順番とあらすじ(${jpDate(e.start.slice(0, 10))}) | ${cfg.siteName}`,
+    desc: `${e.name}(${jpDate(e.start.slice(0, 10))}、${e.venue})の演目の順番と、あらすじ・見どころを、客席で読めるように日本語と英語でまとめました。全${p.items.length}演目を、出典とあわせて載せています。`,
+    path, noindex: true, ogType: "article", head: `<style>${PROGRAM_CSS}</style>`, ld: crumbsLd(crumbs),
+    body: programBody(p, { crumbs: crumbNav(crumbs), dateJa: dayLabel(e.start.slice(0, 10)), share: shareBlock(path, e.name), script: clientJs("program") }),
+  }));
+}
+write("dist/program/sw.js", lf(readFileSync("scripts/client/program-sw.js", "utf8")));
 
 // 中止が公式に確認できた開催は、開催一覧には載せず、共有済みURLで中止を案内する。
 for (const e of eventRecords.filter((x) => x.status === "withdrawn" && x.cancellationConfirmed === true)) {
