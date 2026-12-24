@@ -842,5 +842,38 @@
         "url": "https://takachiho-kanko.info/kagura/yokagura/schedule/"
       }
     ]
+  },
+  {
+    "ids": [
+      "tamatsukuri-iwami-kagura-2027-01-09",
+      "tamatsukuri-iwami-kagura-2027-01-10",
+      "tamatsukuri-iwami-kagura-2027-01-16",
+      "tamatsukuri-iwami-kagura-2027-01-17",
+      "tamatsukuri-iwami-kagura-2027-01-23",
+      "tamatsukuri-iwami-kagura-2027-01-24",
+      "tamatsukuri-iwami-kagura-2027-01-30",
+      "tamatsukuri-iwami-kagura-2027-01-31",
+      "tamatsukuri-iwami-kagura-2027-02-06",
+      "tamatsukuri-iwami-kagura-2027-02-07",
+      "tamatsukuri-iwami-kagura-2027-02-13",
+      "tamatsukuri-iwami-kagura-2027-02-14",
+      "tamatsukuri-iwami-kagura-2027-02-20",
+      "tamatsukuri-iwami-kagura-2027-02-21"
+    ],
+    "paras": [
+      "松江市の玉造温泉で、冬の土曜・日曜の夜に開かれる石見神楽の公演です。2027年は1月9日から2月21日までの全14回で、江津市の都治神楽社中が出演します。"
+    ],
+    "points": [
+      "各回20:30から21:30まで。演目は「恵比須」と「大蛇」です。温泉に入ったあとでも観に行ける時間です。",
+      "玉造温泉の旅館に泊まる人は大人1,000円・小学生500円(旅館のフロントで販売)、それ以外は大人2,000円・小学生1,000円(玉造温泉ゆ〜ゆ1階の売店で販売)。小学生未満は無料で、当日券もあります。",
+      "チケットは電話でも予約できます。問い合わせは玉造温泉旅館協同組合事務局(0852-62-0634、平日9時〜17時)です。",
+      "玉造温泉ゆ〜ゆの駐車場は使えません。日帰り観光客専用の無料駐車場か、出雲玉作資料館の下の駐車場を使ってください。"
+    ],
+    "refs": [
+      {
+        "name": "しまね観光ナビ「石見神楽 in 玉造温泉」",
+        "url": "https://www.kankou-shimane.com/events/39691"
+      }
+    ]
   }
 ]
