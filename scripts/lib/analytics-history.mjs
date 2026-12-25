@@ -129,6 +129,8 @@ const KINDS = {
   "GA4/official_page": {},
   // MEAS-20261123-1: 広告の置き場所×広告主の合計(ページを分けないので、1000行で打ち切られない)
   "GA4/aff_placement": {},
+  // MEAS-20261226-1: 常連の人数(初めて / 2回目以降、28日で N 回以上来た人の累計)
+  "GA4/user_type": {}, "GA4/visit_count": {},
 };
 
 /**
