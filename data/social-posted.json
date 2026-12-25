@@ -3161,5 +3161,17 @@
     "bufferId": "6b2d692b9b795f9a8dba8b51",
     "date": "2026-12-26",
     "hash": "f99370b6dff9f13c"
+  },
+  {
+    "id": "r:feature:敢国神社の獅子神楽:0",
+    "type": "reading",
+    "style": "label",
+    "link": false,
+    "long": false,
+    "format": "short",
+    "dueAt": "2026-12-27T02:00:00.000Z",
+    "bufferId": "6b2eb9cb9150bd720a5b3537",
+    "date": "2026-12-27",
+    "hash": "62db2fdc8714dcd2"
   }
 ]
