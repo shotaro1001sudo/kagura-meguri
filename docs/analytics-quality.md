@@ -588,3 +588,45 @@ Claude デスクトップアプリで、次の予定タスクを登録する(毎
 
 - 抜けを知らせる文には、次にやること(「実行数」を見る、承認が切れていないかを確かめる、`dailyKaguraAnalyticsSync` を手で1回実行する。1日2回まで)が入っている。
 - PC やアプリが閉じている日は、この点検も動かない。その日は Apps Script 側の点検が (1) だけを知らせる。
+
+## 2026-12-26: 常連(くり返し来る人)の人数を取る(MEAS-20261226-1、2026-12-26 に実GASへ反映)
+
+### 何が足りなかったか
+
+- 台帳にあったのは訪問の「回数」(sessions、イベント first_visit・session_start)だけで、くり返し来ている「人」が何人いるかは分かりませんでした。サイトに会員登録・ログインはありません。
+
+### 足したこと
+
+`scripts/apps-script/analytics-sheet-sync.gs` に、直近28日の内訳を2つ足しました。
+
+| 13_計測内訳のsource / breakdown | dimension列 | metrics_json | 分かること | 取り方 |
+|---|---|---|---|---|
+| GA4 / user_type | `new` / `returning` / `(not set)` / `(blank)` | `[activeUsers,sessions]` | 初めての人と、前にも来たことがある人の数 | Data API(v1beta)の `newVsReturning` |
+| GA4 / visit_count | `visits>=01` 〜 `visits>=10` | `[activeUsers]` | 28日で N 回以上来た人の数(**累計**。`visits>=03` は 3回以上の全員) | Data API(v1alpha)の `runFunnelReport`。`session_start` を10段くり返す、閉じたファネル |
+
+- 常連の目安は `visits>=03`(28日で3回以上)。ちょうど3回の人は `visits>=03` − `visits>=04`。
+- `returning` は28日より前に来た人の再訪も含むので、`visits>=02` より多くなります。`new` と `returning` は同じ人が両方に入ることがあり、足して合計にしません。
+- GA4 の API には「1人あたりの訪問回数」の内訳がないため、ファネルで数えています。N 段目まで進めるのは、`session_start` が別々に N 回あった人だけです。
+- v1alpha は正式版の前なので、仕様が変わることがあります。どちらも任意の内訳で、失敗しても GA4・GSC の成功は変えず、`14_計測実行` の notes に `visit_count: unavailable (原因コード)` と残します。
+- 応答の段の抜け・重なり、段が進むと人数が増える応答は保存しません。人・端末・訪問の ID は要求しません。
+
+### 読み方の注意
+
+- 数えるのは、解析に同意した訪問だけです。運営者の端末も、除外の設定(`?analytics=off`)をしていなければ入ります。
+- 「人」はブラウザ(Cookie)ごとです。スマホと PC の両方で見る人は2人になります。Safari では、7日あけて来た人が初めての人に戻ることがあります。どちらも常連を少なく見せるので、実際の人数の下限に近い目安です。
+- 1日に2回来た人も2回と数えます(30分以上あくと別の訪問)。
+- 人数は足し算できません。ページごと・日ごとの人数を足して28日の人数にしません。
+
+### API予算(19 → 21要求)
+
+- 日次: GA4 10 → 12、GSC 4。期間snapshot 5。**全部未取得の1実行は最大21要求**。最悪の場合は合計42要求/日。
+- 新しいキー・有料サービス・OAuthスコープ・トリガーの追加はありません(既存の `analytics.readonly` と `script.external_request` の範囲)。
+
+### 反映の記録(2026-12-26)
+
+- 貼り替える前の実のファイルは、リポジトリの dceb487 の版と、末尾の点検の関数の字下げだけが違っていました(中身は同じ。12/19 の当日点検のコードも反映ずみだった)。
+- 貼り替え後の内容は、リポジトリの版と一致(SHA-256 の先頭 d6e8bed7f7d4a18f)。ほかのファイル・トリガーは触っていません。
+- 手動用の `syncKaguraRepeatVisitors` を1回実行し、2つの内訳14行が `13_計測内訳` に入ったことを、シートを読み直して確かめました。N 回以上の人数の合計は、`session_start` の回数と矛盾しません。
+- 毎朝の取得での動作は 2026-12-27 の朝から。確かめ方: `14_計測実行` の `<日付>-GA4` の notes に `user_type:` と `visit_count:` が出ていること。
+
+一次資料: https://developers.google.com/analytics/devguides/reporting/data/v1/rest/v1alpha/properties/runFunnelReport / https://support.google.com/analytics/answer/11397207
