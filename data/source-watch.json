@@ -2,20 +2,20 @@
   "otaru-matsumae": {
     "sourceId": "otaru-matsumae",
     "url": "https://otaru.gr.jp/event/matsumae-kagura-2026",
-    "digest": "c3b4ae6b7991ee4c2d9b138d5209bff0182318c9f41678d62ba5ed18ba3a1df5",
-    "checked": "2026-12-21",
-    "changed": "2026-12-21",
+    "digest": "2cf2b9ccfbbb90be4590977210ea0ed34e43d6316da2083f7577db00d404eb84",
+    "checked": "2026-12-28",
+    "changed": "2026-12-28",
     "reviewedDigest": "c3b4ae6b7991ee4c2d9b138d5209bff0182318c9f41678d62ba5ed18ba3a1df5",
-    "pending": false,
+    "pending": true,
     "pages": [
       {
         "url": "https://otaru.gr.jp/event/matsumae-kagura-2026",
-        "digest": "75a72ee2637eaac46ac03102c421af47cb19d53112d1753ea2fc9b3a8842d99d",
+        "digest": "849d4e2cb0d98adb965b912111bcb6e207ae3a0f70a913d8f09bb2882e80688c",
         "linkCount": 161
       },
       {
         "url": "https://otaru.gr.jp/category/tourist/ibennto",
-        "digest": "fe69bd1a2f9d86fb86433e2bfee3e557deeb9bc7cdd7a1297df6bbebfa8120f5",
+        "digest": "d9a5bbaf7e4193fdad31d3da0cf0b027e41723b63fb8107b3c6db052b0157581",
         "linkCount": 187
       }
     ],
@@ -25,7 +25,7 @@
     "sourceId": "tanagura-kagura",
     "url": "https://www.town.tanagura.fukushima.jp/kasseika-kannkoubussann/event/page000338.html",
     "digest": "ef8ef95bec7ff13fd5e89318b7df0f45d3b52ba3d8907e5b47d2741ebac009f2",
-    "checked": "2026-12-21",
+    "checked": "2026-12-28",
     "changed": "2026-11-30",
     "reviewedDigest": "ef8ef95bec7ff13fd5e89318b7df0f45d3b52ba3d8907e5b47d2741ebac009f2",
     "pending": false,
@@ -41,15 +41,15 @@
   "chichibu-jinja-kagura": {
     "sourceId": "chichibu-jinja-kagura",
     "url": "https://www.chichibu-jinja.or.jp/kagura/",
-    "digest": "a3a9885b1a7c99f120eb622ef99acd69fb44ce06a26c3b86e25a9f29578511fe",
-    "checked": "2026-12-21",
-    "changed": "2026-12-07",
+    "digest": "977cdf4a7791b2ef04a27fdf87ebc009ddb9e695076f648d4e8624d2966e5fa8",
+    "checked": "2026-12-28",
+    "changed": "2026-12-28",
     "reviewedDigest": "a3a9885b1a7c99f120eb622ef99acd69fb44ce06a26c3b86e25a9f29578511fe",
-    "pending": false,
+    "pending": true,
     "pages": [
       {
         "url": "https://www.chichibu-jinja.or.jp/kagura/",
-        "digest": "a275361b097608410bb572ac675b8fe14f70ea830c35f9e92460f98885110e1a",
+        "digest": "d23d32938f8b5e947c3ab9a112e9a83a3009673a97bb03d5af400c1e7184c972",
         "linkCount": 74
       }
     ],
@@ -59,7 +59,7 @@
     "sourceId": "toei-hanamatsuri",
     "url": "https://www.toeinavi.jp/column/detail/72/",
     "digest": "fdce3e52ec86346c4db8900aaa5dca1de66487edb22967e349e372603176a91d",
-    "checked": "2026-12-21",
+    "checked": "2026-12-28",
     "changed": "2026-12-19",
     "reviewedDigest": "fdce3e52ec86346c4db8900aaa5dca1de66487edb22967e349e372603176a91d",
     "pending": false,
@@ -76,7 +76,7 @@
     "sourceId": "hamamatsu-kawai-hanamai",
     "url": "https://www.city.hamamatsu.shizuoka.jp/bunkazai/shitei/sakuma/sakuma/hanamai.html",
     "digest": "f10138d45b09349365d78e0d26921a956467cf5819040a845082de330f4f4609",
-    "checked": "2026-12-21",
+    "checked": "2026-12-28",
     "changed": "2026-11-23",
     "reviewedDigest": "f10138d45b09349365d78e0d26921a956467cf5819040a845082de330f4f4609",
     "pending": false,
@@ -93,7 +93,7 @@
     "sourceId": "ise-daikagura-kandayu",
     "url": "https://www.kandayuyamamoto.jp/category/kouen/",
     "digest": "592d0b18f302bd406e77b29034b447c13636c737bc5718317aa1a1431ee406cb",
-    "checked": "2026-12-21",
+    "checked": "2026-12-28",
     "changed": "2026-12-07",
     "reviewedDigest": "592d0b18f302bd406e77b29034b447c13636c737bc5718317aa1a1431ee406cb",
     "pending": false,
@@ -110,7 +110,7 @@
     "sourceId": "kitahiroshima-kagura",
     "url": "https://www.town.kitahiroshima.lg.jp/soshiki/11/48450.html",
     "digest": "9e66f222c046a2da8fa88b270c088038117af084eae883d0a35cfaae22a3d94e",
-    "checked": "2026-12-21",
+    "checked": "2026-12-28",
     "changed": "2026-12-19",
     "reviewedDigest": "9e66f222c046a2da8fa88b270c088038117af084eae883d0a35cfaae22a3d94e",
     "pending": false,
@@ -127,7 +127,7 @@
     "sourceId": "iinan-kaguradan",
     "url": "https://iinankagura.jimdofree.com/%E5%85%AC%E6%BC%94%E4%BA%88%E5%AE%9A/",
     "digest": "91c11b3f947a5807e70692de726253cef2e2dde7ba39ae034a21418e784382ef",
-    "checked": "2026-12-21",
+    "checked": "2026-12-28",
     "changed": "2026-12-19",
     "reviewedDigest": "91c11b3f947a5807e70692de726253cef2e2dde7ba39ae034a21418e784382ef",
     "pending": false,
@@ -143,15 +143,15 @@
   "niyodogawa-tosa-kagura": {
     "sourceId": "niyodogawa-tosa-kagura",
     "url": "https://www.niyodogawa.tv/schedule/schedule-22516/",
-    "digest": "09ee6de2f101a8b7c95bbb01208dfb4717e7d1f2cf68a49f77d85dff557352bd",
-    "checked": "2026-12-21",
-    "changed": "2026-12-21",
+    "digest": "55b9b903140556c91311830ac00505c47b92f05d2f023e541c3097ae3fd51daf",
+    "checked": "2026-12-28",
+    "changed": "2026-12-28",
     "reviewedDigest": "09ee6de2f101a8b7c95bbb01208dfb4717e7d1f2cf68a49f77d85dff557352bd",
-    "pending": false,
+    "pending": true,
     "pages": [
       {
         "url": "https://www.niyodogawa.tv/schedule/schedule-22516/",
-        "digest": "53758b88232943fe10692de6b0c3ea130306b8228b27e3571bce73b544bc4e14",
+        "digest": "710456c1c4c8fff5ec141849bb59b8a6efa42614d9d6e63e13ef4fc57b63f7af",
         "linkCount": 162
       }
     ],
@@ -160,11 +160,11 @@
   "yufu-shonai-kagura": {
     "sourceId": "yufu-shonai-kagura",
     "url": "https://yufuin.gr.jp/news/news-6903/",
-    "digest": "52e738f21e2dd1cca81264b8fd6701f859539aae5064bf5537fa1109554b68cd",
-    "checked": "2026-12-21",
-    "changed": "2026-12-19",
+    "digest": "077e71aa24be65a7f32375c7eae346454bb0e1aadaec59cb9b9378e94b41fcab",
+    "checked": "2026-12-28",
+    "changed": "2026-12-28",
     "reviewedDigest": "52e738f21e2dd1cca81264b8fd6701f859539aae5064bf5537fa1109554b68cd",
-    "pending": false,
+    "pending": true,
     "pages": [
       {
         "url": "https://yufuin.gr.jp/news/news-6903/",
@@ -173,7 +173,7 @@
       },
       {
         "url": "https://yufuin.gr.jp/news",
-        "digest": "a376609817a7a8f1a59b838403632c3d8567d2c4b6467563ba537ad638d5485f",
+        "digest": "2d72727abd6505f820df3fb30c0a30a25d0543e625a0bda53829b543a08c9ecb",
         "linkCount": 93
       }
     ],
@@ -182,11 +182,11 @@
   "toyama-shimotsuki": {
     "sourceId": "toyama-shimotsuki",
     "url": "https://tohyamago.com/archives/1203",
-    "digest": "a2fb829a9f8fab6ff55e09a00b482d79816917236fb2028df58244be563ce321",
-    "checked": "2026-12-21",
-    "changed": "2026-12-19",
+    "digest": "82a83e30c12a96968d68adf0251362f98a8866d0f3abe1693de4f178b2bd882b",
+    "checked": "2026-12-28",
+    "changed": "2026-12-28",
     "reviewedDigest": "a2fb829a9f8fab6ff55e09a00b482d79816917236fb2028df58244be563ce321",
-    "pending": false,
+    "pending": true,
     "pages": [
       {
         "url": "https://tohyamago.com/archives/1203",
@@ -195,8 +195,8 @@
       },
       {
         "url": "https://tohyamago.com/archives/category/information",
-        "digest": "f47f2ed3db8628770b4f215ea5510eb518b6727750adb59391a8dcc9e6eb2a07",
-        "linkCount": 93
+        "digest": "74173b0171aec222000974719799dbdd9511b8147184bc6e7b17914da73c622c",
+        "linkCount": 94
       }
     ],
     "reason": "C・年度更新待ち：霜月祭案内と2025年日程を確認。2026年開催日程は未確認。翌日未明の時刻・隔年開催を要確認。"
@@ -205,7 +205,7 @@
     "sourceId": "iwate-hanakitatoono",
     "url": "https://www.pref.iwate.jp/kennan/tono_doboku/1087877/index.html",
     "digest": "33f1a5589f88e5828a6b66ca87675ea23145822a31bbfe9f106b9dc3f9b5733d",
-    "checked": "2026-12-21",
+    "checked": "2026-12-28",
     "changed": "2026-12-07",
     "reviewedDigest": "33f1a5589f88e5828a6b66ca87675ea23145822a31bbfe9f106b9dc3f9b5733d",
     "pending": false,
@@ -222,7 +222,7 @@
     "sourceId": "kanagawa-minzoku-geino",
     "url": "https://www.city.yokohama.lg.jp/kurashi/kyodo-manabi/bunkazai/bunya12000.html",
     "digest": "24402310969d5d30f1da833759880d013442c22dd77541cfadb28ade490e2032",
-    "checked": "2026-12-21",
+    "checked": "2026-12-28",
     "changed": "2026-12-07",
     "reviewedDigest": "24402310969d5d30f1da833759880d013442c22dd77541cfadb28ade490e2032",
     "pending": false,
@@ -239,7 +239,7 @@
     "sourceId": "masuda-yokagura",
     "url": "https://www.city.masuda.lg.jp/soshikikarasagasu/seisakukikakukyoku/hishokouhouka/4_1/1/9467.html",
     "digest": "d033e8e1fb5a68cea1978dac4bc0825d2b5c769ef365bfaf4ba125fe483f9623",
-    "checked": "2026-12-21",
+    "checked": "2026-12-28",
     "changed": "2026-12-19",
     "reviewedDigest": "d033e8e1fb5a68cea1978dac4bc0825d2b5c769ef365bfaf4ba125fe483f9623",
     "pending": false,
@@ -255,15 +255,15 @@
   "tsuwano-yokagura": {
     "sourceId": "tsuwano-yokagura",
     "url": "https://tsuwano-kanko.net/yokagura2026/",
-    "digest": "12919221b395a2fe757c0edc339793811cd28ed9ba8c87438bdfa0bcda9b4252",
-    "checked": "2026-12-21",
-    "changed": "2026-12-19",
+    "digest": "4948581856fc72e69103c9f35495423119dd560d2d8384352ed4a1fd8a4526fd",
+    "checked": "2026-12-28",
+    "changed": "2026-12-28",
     "reviewedDigest": "12919221b395a2fe757c0edc339793811cd28ed9ba8c87438bdfa0bcda9b4252",
-    "pending": false,
+    "pending": true,
     "pages": [
       {
         "url": "https://tsuwano-kanko.net/yokagura2026/",
-        "digest": "43ae1d0523dd0ebe7069d1a50e9c07419c493ff4e234683ff521b22758339dcc",
+        "digest": "5f36ccef67f864a523f6de5a279492c11336c8a7c84110cb676f79fee821cde0",
         "linkCount": 177
       }
     ],

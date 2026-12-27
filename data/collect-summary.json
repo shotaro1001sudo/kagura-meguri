@@ -1,12 +1,18 @@
 {
-  "date": "2026-12-21",
+  "date": "2026-12-28",
   "autoPublish": true,
-  "published": 0,
-  "held": 2,
+  "published": 3,
+  "held": 0,
   "stillPending": 0,
   "withdrawn": 0,
-  "errors": 0,
-  "errorSources": [],
+  "errors": 1,
+  "errorSources": [
+    {
+      "id": "kankomie-kagura",
+      "name": "観光三重(三重県観光連盟) イベント検索「神楽」",
+      "reason": "観光三重の検索結果に、名称に「神楽」を含む催しがありません(構造が変わったか、掲載がない)"
+    }
+  ],
   "inactive": 0,
   "needsAttention": true,
   "sourceReviews": [
@@ -14,106 +20,130 @@
       "id": "otaru-matsumae",
       "url": "https://otaru.gr.jp/event/matsumae-kagura-2026",
       "reason": "B：2026/10/24は終了済み。次回告知の掲載導線を確認。単発ページを将来日程へ流用しない。",
-      "digest": "c3b4ae6b7991ee4c2d9b138d5209bff0182318c9f41678d62ba5ed18ba3a1df5"
+      "digest": "2cf2b9ccfbbb90be4590977210ea0ed34e43d6316da2083f7577db00d404eb84"
+    },
+    {
+      "id": "chichibu-jinja-kagura",
+      "url": "https://www.chichibu-jinja.or.jp/kagura/",
+      "reason": "B：年間の奉納日を掲載。例年日程だけで当年開催を確定せず、当年告知と開始時刻を確認。",
+      "digest": "977cdf4a7791b2ef04a27fdf87ebc009ddb9e695076f648d4e8624d2966e5fa8"
     },
     {
       "id": "niyodogawa-tosa-kagura",
       "url": "https://www.niyodogawa.tv/schedule/schedule-22516/",
       "reason": "B：池川神社秋季大祭。神楽時間未定と12〜16時が同ページ内で不一致のため要確認。稽古日を公演に混入しない。",
-      "digest": "09ee6de2f101a8b7c95bbb01208dfb4717e7d1f2cf68a49f77d85dff557352bd"
+      "digest": "55b9b903140556c91311830ac00505c47b92f05d2f023e541c3097ae3fd51daf"
+    },
+    {
+      "id": "yufu-shonai-kagura",
+      "url": "https://yufuin.gr.jp/news/news-6903/",
+      "reason": "B：庄内神楽定期公演の月別告知。確認した9/19は終了済み。翌年度へ例年規則で自動展開しない。中止告知との照合。",
+      "digest": "077e71aa24be65a7f32375c7eae346454bb0e1aadaec59cb9b9378e94b41fcab"
+    },
+    {
+      "id": "toyama-shimotsuki",
+      "url": "https://tohyamago.com/archives/1203",
+      "reason": "C・年度更新待ち：霜月祭案内と2025年日程を確認。2026年開催日程は未確認。翌日未明の時刻・隔年開催を要確認。",
+      "digest": "82a83e30c12a96968d68adf0251362f98a8866d0f3abe1693de4f178b2bd882b"
+    },
+    {
+      "id": "tsuwano-yokagura",
+      "url": "https://tsuwano-kanko.net/yokagura2026/",
+      "reason": "B：月1回(土曜20:00)の通常公演と出演社中。社中の追記・変更と、2027年度のページ(URLの年)を確認する。",
+      "digest": "4948581856fc72e69103c9f35495423119dd560d2d8384352ed4a1fd8a4526fd"
     }
   ],
   "affiliate": {
     "missingIds": [],
     "expiring": [
       {
-        "id": "rakuten-rental-national",
-        "source": "data/visitor-planning.json",
-        "title": "レンタカーを探す",
-        "expiresAt": "2026-12-31",
-        "days": 10
-      },
-      {
-        "id": "rakuten-carshare-stations",
-        "source": "data/visitor-planning.json",
-        "title": "カーシェアを探す",
-        "expiresAt": "2026-12-31",
-        "days": 10
-      },
-      {
         "id": "misato-iwami-mask",
         "source": "data/more-offers.json",
         "title": "石見神楽面 般若",
         "expiresAt": "2026-12-31",
-        "days": 10
+        "days": 3
       },
       {
         "id": "hamada-kagura-cards",
         "source": "data/more-offers.json",
         "title": "石見神楽バトルカード 8枚セット",
         "expiresAt": "2026-12-31",
-        "days": 10
+        "days": 3
       },
       {
         "id": "kitahiroshima-kagura-mask",
         "source": "data/more-offers.json",
         "title": "広島神楽面《般若(中)》 神楽面師・管沢良典作",
         "expiresAt": "2026-12-31",
-        "days": 10
+        "days": 3
       },
       {
         "id": "takachiho-kagura-mask",
         "source": "data/more-offers.json",
         "title": "高千穂神楽面(手力雄命・白木)",
         "expiresAt": "2026-12-31",
-        "days": 10
+        "days": 3
       },
       {
         "id": "furusato-takachiho-kagura-mask",
         "source": "data/more-offers.json",
         "title": "高千穂神楽面(手力雄命・塗り)",
         "expiresAt": "2026-12-31",
-        "days": 10
+        "days": 3
       },
       {
         "id": "furusato-gotsu-iwami-kagura-plan",
         "source": "data/more-offers.json",
         "title": "石見神楽 体験プラン(神楽衣裳大畑や)",
         "expiresAt": "2026-12-31",
-        "days": 10
+        "days": 3
       },
       {
         "id": "furusato-akitakata-kagura-monzen",
         "source": "data/more-offers.json",
         "title": "神楽門前湯治村 ペア宿泊券",
         "expiresAt": "2026-12-31",
-        "days": 10
+        "days": 3
       },
       {
         "id": "furusato-hamada-donchicchi-aji",
         "source": "data/more-offers.json",
         "title": "浜田のブランド「どんちっちアジ」干物 特大",
         "expiresAt": "2026-12-31",
-        "days": 10
+        "days": 3
       },
       {
         "id": "furusato-iida-ichidagaki",
         "source": "data/more-offers.json",
         "title": "南信州の市田柿(JAみなみ信州)",
         "expiresAt": "2026-12-31",
-        "days": 10
+        "days": 3
       }
     ],
     "counts": {
       "learn_unconfigured": 1,
-      "expired": 6,
-      "learn_unmatched": 1,
-      "furusato_unmatched": 1
+      "category_disabled": 6,
+      "learn_unmatched": 3,
+      "furusato_unmatched": 3
     },
-    "unlinkedTotal": 1,
+    "unlinkedTotal": 3,
     "unlinked": [
       {
-        "id": "npo-hiroshima-b62e854fa9",
+        "id": "hanamaki-hayachine-07263e4ef7",
+        "missing": [
+          "本・グッズ",
+          "ふるさと納税"
+        ]
+      },
+      {
+        "id": "unnan-kagura-02e2cd6e92",
+        "missing": [
+          "本・グッズ",
+          "ふるさと納税"
+        ]
+      },
+      {
+        "id": "unnan-kagura-c2f2e4573f",
         "missing": [
           "本・グッズ",
           "ふるさと納税"
@@ -122,25 +152,30 @@
     ]
   },
   "items": {
-    "published": [],
-    "held": [
+    "published": [
       {
-        "name": "竹あかり DE まちづくり in 安芸高田市 ～Vol.3～",
-        "start": "2027-01-23T00:00",
-        "prefecture": "広島県",
-        "city": "安芸高田市",
-        "url": "https://akitakata-kankou.jp/event/22537/",
-        "reason": "名称に、神楽に関する語が見当たらない(神楽以外の催しの疑い)"
+        "name": "八木巻神楽舞初め",
+        "start": "2027-01-17T00:00",
+        "prefecture": "岩手県",
+        "city": "花巻市",
+        "url": "https://www.kanko-hanamaki.ne.jp/event/event_detail.php?id=479&m=1"
       },
       {
-        "name": "年末石見神楽 特別上演 石見神楽佐野神楽社中",
-        "start": "2026-12-27T00:00",
+        "name": "神話の源流「新春出雲神楽公演」",
+        "start": "2027-01-17T00:00",
         "prefecture": "島根県",
-        "city": "",
-        "url": "https://www.npo-hiroshima.jp/cgi-bin/schedule2/sche14.cgi?year=2026&mon=12#491",
-        "reason": "緯度経度を確認できないため保留。会場の位置を確認してください"
+        "city": "雲南市",
+        "url": "https://www.unnan-kankou.jp/news/kaguraschedule/"
+      },
+      {
+        "name": "第20回雲南神楽フェスティバル",
+        "start": "2027-02-14T10:00",
+        "prefecture": "島根県",
+        "city": "雲南市",
+        "url": "https://www.unnan-kankou.jp/news/kaguraschedule/"
       }
     ],
+    "held": [],
     "stillPending": [],
     "withdrawn": []
   }
