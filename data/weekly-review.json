@@ -1,28 +1,24 @@
 {
-  "updated": "2026-12-21",
+  "updated": "2026-12-28",
   "metrics": {
-    "date": "2026-12-21",
+    "date": "2026-12-28",
     "listing": {
-      "upcoming14": 36,
-      "upcoming30": 61,
-      "upcoming60": 85,
+      "upcoming14": 45,
+      "upcoming30": 64,
+      "upcoming60": 92,
       "byRegion30": {
-        "北海道・東北": 3,
+        "北海道・東北": 5,
         "関東": 2,
         "中部": 8,
-        "近畿": 6,
-        "中国": 25,
+        "近畿": 5,
+        "中国": 26,
         "四国": 3,
-        "九州・沖縄": 14
+        "九州・沖縄": 15
       },
       "emptyRegions30": [],
       "timeUnknown14": [
         "2027-01-01 鷲宮神社 歳旦祭の催馬楽神楽",
         "2027-01-01 天の岩戸神楽(松尾神社)",
-        "2027-01-01 金富神社 元旦祭 神楽奉納（湊金富神楽保存会）",
-        "2027-01-01 石清水八幡神社 新年奉納 神楽（黒土神楽講）",
-        "2027-01-01 角田八幡神社 新春 神楽奉納（中村神楽保存会）",
-        "2027-01-01 八幡古表神社 新年 神楽奉納（吉富神楽講）",
         "2027-01-02 秩父神社 初神楽",
         "2027-01-02 庄内神楽 新春初舞",
         "2027-01-02 藏内邸 新年 神楽奉納（小原神楽講）",
@@ -30,96 +26,87 @@
       ]
     },
     "collect": {
-      "date": "2026-12-21",
+      "date": "2026-12-28",
       "daysAgo": 0,
-      "published": 0,
-      "held": 2,
+      "published": 3,
+      "held": 0,
       "withdrawn": 0,
-      "errors": 0,
-      "heldReasons": {
-        "名称に、神楽に関する語が見当たらない(神楽以外の催しの疑い)": 1,
-        "緯度経度を確認できないため保留。会場の位置を確認してください": 1
-      },
-      "sourceReviews": 2,
+      "errors": 1,
+      "heldReasons": {},
+      "sourceReviews": 6,
       "sourcesEnabled": 22,
       "sourcesDisabled": 7
     },
     "social": {
       "last7": {
-        "event": 20,
-        "reading": 22
+        "event": 12,
+        "reading": 13
       },
-      "expected7": 42,
-      "eventCapacity7": 21,
-      "missedEvents": [
-        "2026-12-17 早池峰神楽（岳神楽）舞納め"
-      ],
-      "readingsUnposted": 321,
-      "readingDaysLeft": 80,
+      "expected7": 7,
+      "eventCapacity7": null,
+      "onePerDay": true,
+      "missedEvents": [],
+      "readingsUnposted": 375,
+      "readingDaysLeft": 375,
       "performance": {
         "status": "ok",
         "reason": "",
-        "samples": 194,
+        "samples": 189,
         "themes": {
           "event": {
-            "n": 85,
+            "n": 90,
             "index": 1,
-            "reach": 1.1
+            "reach": 1
           },
           "feature": {
-            "n": 21,
-            "index": 1,
-            "reach": 0.7
+            "n": 12,
+            "index": 0.9,
+            "reach": 1
           },
           "history": {
-            "n": 24,
-            "index": 1.1,
+            "n": 26,
+            "index": 1,
             "reach": 0.9
           },
           "kind": {
-            "n": 30,
-            "index": 1,
-            "reach": 1
+            "n": 22,
+            "index": 0.9,
+            "reach": 1.4
           },
           "page": {
-            "n": 9,
-            "index": 3,
-            "reach": 0.5
+            "n": 14,
+            "index": 3.1,
+            "reach": 0.6
           },
           "program": {
             "n": 14,
-            "index": 0.8,
-            "reach": 1
+            "index": 1,
+            "reach": 0.9
           },
           "viewing": {
             "n": 11,
-            "index": 0.8,
-            "reach": 0.9
+            "index": 0.6,
+            "reach": 1.1
           }
         }
       }
     },
     "pc": {
-      "analysisDate": "2026-12-17",
-      "analysisDaysAgo": 4,
+      "analysisDate": "2026-12-26",
+      "analysisDaysAgo": 2,
       "noteStatus": "ok",
-      "noteLastPost": "2026-12-19",
-      "noteDaysAgo": 2
+      "noteLastPost": "2026-12-27",
+      "noteDaysAgo": 1
     },
     "quiz": {
       "kinds": 31,
       "checked": "2026-11-15",
-      "checkedDaysAgo": 36,
+      "checkedDaysAgo": 43,
       "reviewed": "2026-11-26",
       "missing": [],
       "changed": [],
       "newKinds": [],
-      "uncovered": [
-        {
-          "kind": "天龍村の霜月神楽",
-          "n": 3
-        }
-      ],
+      "uncovered": [],
       "noShows": [
         "御嶽神楽",
         "遠山の霜月祭",
@@ -136,63 +123,7 @@
         "椎葉神楽",
         "平戸神楽"
       ],
-      "pageGaps": [
-        {
-          "kind": "天龍村の霜月神楽",
-          "fields": [
-            "概要",
-            "歴史",
-            "特徴",
-            "主な演目",
-            "観賞のコツ"
-          ],
-          "n": 3
-        },
-        {
-          "kind": "河口の稚児の舞",
-          "fields": [
-            "概要",
-            "歴史",
-            "特徴",
-            "主な演目",
-            "観賞のコツ"
-          ],
-          "n": 2
-        },
-        {
-          "kind": "敢国神社の獅子神楽",
-          "fields": [
-            "概要",
-            "歴史",
-            "特徴",
-            "主な演目",
-            "観賞のコツ"
-          ],
-          "n": 1
-        },
-        {
-          "kind": "宮城の神楽",
-          "fields": [
-            "概要",
-            "歴史",
-            "特徴",
-            "主な演目",
-            "観賞のコツ"
-          ],
-          "n": 1
-        },
-        {
-          "kind": "天の岩戸神楽",
-          "fields": [
-            "概要",
-            "歴史",
-            "特徴",
-            "主な演目",
-            "観賞のコツ"
-          ],
-          "n": 1
-        }
-      ]
+      "pageGaps": []
     },
     "english": {
       "missing": [],
@@ -203,55 +134,48 @@
   },
   "actions": [
     {
+      "key": "collect-errors",
+      "owner": "人",
+      "text": "収集元で 1 件のエラー。週次収集の Issue のログを確認し、壊れた収集元を直すか止める",
+      "since": "2026-12-28",
+      "weeks": 1
+    },
+    {
       "key": "source-reviews",
       "owner": "Claude",
-      "text": "確認待ちの収集元が 2 件。公式ページを確かめ、自動掲載に回せるものは収集元に加える",
+      "text": "確認待ちの収集元が 6 件。公式ページを確かめ、自動掲載に回せるものは収集元に加える",
       "since": "2026-11-09",
-      "weeks": 7
+      "weeks": 8
     },
     {
       "key": "time-unknown",
       "owner": "Claude",
-      "text": "2週間以内で開始時刻が未定の開催が 10 件(いちばん近いのは 2027-01-01)。開催日の前に、公式の最新情報で時刻を確かめる",
+      "text": "2週間以内で開始時刻が未定の開催が 6 件(いちばん近いのは 2027-01-01)。開催日の前に、公式の最新情報で時刻を確かめる",
       "since": "2026-11-09",
-      "weeks": 7
+      "weeks": 8
     },
     {
-      "key": "social-capacity",
-      "owner": "人",
-      "text": "開催のお知らせの枠(週 21 本)より、紹介の時期に入る開催が多く、1 件を紹介できませんでした(予約の失敗ではありません)。枠を増やす(config.json の social.eventSlots)か、金曜の「今週末の神楽」のまとめ投稿に任せるかを決める",
-      "since": "2026-12-21",
-      "weeks": 1
-    },
-    {
-      "key": "quiz-uncovered",
+      "key": "social-weak-viewing",
       "owner": "Claude",
-      "text": "掲載が多いのに解説がなく、好み診断に入れられない神楽: 天龍村の霜月神楽(3件)。出典つきの解説を data/kagura-info.json に足すと、診断と SNS の読み物に使える",
-      "since": "2026-12-21",
-      "weeks": 1
-    },
-    {
-      "key": "kagura-page-gaps",
-      "owner": "Claude",
-      "text": "種類のページに「情報がありません。」の欄がある神楽が 4 種類: 河口の稚児の舞(概要・歴史・特徴・主な演目・観賞のコツ)、敢国神社の獅子神楽(概要・歴史・特徴・主な演目・観賞のコツ)、宮城の神楽(概要・歴史・特徴・主な演目・観賞のコツ)、天の岩戸神楽(概要・歴史・特徴・主な演目・観賞のコツ)。公式の情報で出典つきに調べ、data/kagura-info.json に足す(紹介文の文を変えたら scripts/lib/quiz.mjs の intro~N も見直す。docs/quiz.md)",
-      "since": "2026-12-21",
+      "text": "SNSの「神楽の見学のコツ」は、反応率が全体の 0.6 倍。投稿の順番は自動で後ろに回しました。文面(最初の一文・切り口)を見直す",
+      "since": "2026-12-28",
       "weeks": 1
     }
   ],
-  "resolved": [],
-  "prevCount": 2,
+  "resolved": [
+    "social-capacity",
+    "quiz-uncovered",
+    "kagura-page-gaps"
+  ],
+  "prevCount": 5,
   "focus": {
     "regions": [
       "関東",
-      "北海道・東北"
+      "四国"
     ],
     "timeUnknown": [
       "2027-01-01 鷲宮神社 歳旦祭の催馬楽神楽",
       "2027-01-01 天の岩戸神楽(松尾神社)",
-      "2027-01-01 金富神社 元旦祭 神楽奉納（湊金富神楽保存会）",
-      "2027-01-01 石清水八幡神社 新年奉納 神楽（黒土神楽講）",
-      "2027-01-01 角田八幡神社 新春 神楽奉納（中村神楽保存会）",
-      "2027-01-01 八幡古表神社 新年 神楽奉納（吉富神楽講）",
       "2027-01-02 秩父神社 初神楽",
       "2027-01-02 庄内神楽 新春初舞",
       "2027-01-02 藏内邸 新年 神楽奉納（小原神楽講）",
@@ -351,6 +275,18 @@
       "socialReadings": 22,
       "actions": 5,
       "resolved": 0
+    },
+    {
+      "date": "2026-12-28",
+      "upcoming14": 45,
+      "upcoming30": 64,
+      "upcoming60": 92,
+      "held": 0,
+      "published": 3,
+      "socialEvents": 12,
+      "socialReadings": 13,
+      "actions": 4,
+      "resolved": 3
     }
   ]
 }

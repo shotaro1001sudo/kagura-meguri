@@ -1,46 +1,46 @@
 {
-  "updated": "2026-12-21",
+  "updated": "2026-12-28",
   "status": "ok",
-  "samples": 194,
+  "samples": 189,
   "period": {
     "days": 35,
     "settleDays": 2
   },
   "themes": {
     "event": {
-      "n": 85,
+      "n": 90,
       "index": 1,
-      "reach": 1.1
+      "reach": 1
     },
     "feature": {
-      "n": 21,
-      "index": 1,
-      "reach": 0.7
+      "n": 12,
+      "index": 0.9,
+      "reach": 1
     },
     "history": {
-      "n": 24,
-      "index": 1.1,
+      "n": 26,
+      "index": 1,
       "reach": 0.9
     },
     "kind": {
-      "n": 30,
-      "index": 1,
-      "reach": 1
+      "n": 22,
+      "index": 0.9,
+      "reach": 1.4
     },
     "page": {
-      "n": 9,
-      "index": 3,
-      "reach": 0.5
+      "n": 14,
+      "index": 3.1,
+      "reach": 0.6
     },
     "program": {
       "n": 14,
-      "index": 0.8,
-      "reach": 1
+      "index": 1,
+      "reach": 0.9
     },
     "viewing": {
       "n": 11,
-      "index": 0.8,
-      "reach": 0.9
+      "index": 0.6,
+      "reach": 1.1
     }
   },
   "slots": {
@@ -50,98 +50,98 @@
       "reach": 1.1
     },
     "15": {
-      "n": 32,
+      "n": 31,
       "index": 1,
       "reach": 0.9
     },
     "19": {
-      "n": 31,
-      "index": 1,
+      "n": 30,
+      "index": 0.9,
       "reach": 1
     },
     "23": {
-      "n": 33,
-      "index": 1,
-      "reach": 0.8
+      "n": 31,
+      "index": 1.1,
+      "reach": 0.9
     },
     "03": {
-      "n": 33,
+      "n": 32,
       "index": 0.9,
-      "reach": 1
+      "reach": 1.1
     },
     "07": {
       "n": 32,
       "index": 1,
-      "reach": 0.9
+      "reach": 1
     }
   },
   "styles": {
     "event": {
-      "n": 76,
+      "n": 77,
       "index": 1,
-      "reach": 1.1
+      "reach": 1
     },
     "event-hook": {
-      "n": 9,
+      "n": 13,
       "index": 1,
       "reach": 1.1
     },
     "hook": {
       "n": 43,
       "index": 0.9,
-      "reach": 1
+      "reach": 1.1
     },
     "label": {
-      "n": 66,
-      "index": 1.2,
+      "n": 56,
+      "index": 1.1,
       "reach": 0.9
     },
     "manual": {
       "n": 5,
-      "index": 0.8,
+      "index": 1.7,
       "reach": 0.7
     }
   },
   "links": {
     "nourl": {
-      "n": 49,
-      "index": 1,
-      "reach": 1
+      "n": 44,
+      "index": 0.9,
+      "reach": 0.9
     },
     "tail": {
-      "n": 51,
-      "index": 0.9,
-      "reach": 1.5
+      "n": 41,
+      "index": 1,
+      "reach": 1.6
     },
     "url": {
-      "n": 9,
-      "index": 3,
+      "n": 14,
+      "index": 3.2,
       "reach": 0.6
     }
   },
   "lengths": {
     "long": {
-      "n": 55,
+      "n": 46,
       "index": 0.9,
-      "reach": 1.6
+      "reach": 1.7
     },
     "medium": {
-      "n": 80,
-      "index": 1,
+      "n": 69,
+      "index": 0.9,
       "reach": 1
     },
     "short": {
-      "n": 59,
-      "index": 1.2,
+      "n": 74,
+      "index": 1.3,
       "reach": 0.8
     }
   },
   "top": [
-    "r:history:江戸里神楽:0",
+    "r:page:pref:広島県:2026-12-21",
     "r:page:weekend:2026-12-04",
-    "washinomiya-saibara-saitansai-2027",
-    "r:page:pref:広島県:2026-12-14",
-    "r:page:weekend:2026-11-27"
+    "r:page:month:2027-01",
+    "r:page:weekend:2026-11-27",
+    "r:page:pref:広島県:2026-12-14"
   ],
   "bottom": [
     "r:kind:湯立神楽",
