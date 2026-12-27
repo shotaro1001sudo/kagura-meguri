@@ -26,6 +26,8 @@ const KAGURA_ANALYTICS_SYNC = Object.freeze({
   // custom dimension was registered, or the parameter was missing; it is not a partner.
   AFF_PARTNERS: ["jalan","rakuten","amazon","jtb","nta","rakuten-ichiba","vc-asoview","vc-jalan-rental","rakuten-rental","rakuten-carshare","vc-jalan-activity","rakuten-books","rakuten-furusato"],
   AFF_PLACEMENTS: ["event_stay","stay_banner","side_rail","travel_block","guide_supplies","guide_rental","experience_guide","experience_directory","nearby_experiences","event_experiences","event_rental","regular_experiences","regular_rental","kagura_learn","history_learn","pref_furusato","kagura_furusato","event_learn","event_furusato","regular_learn","regular_furusato","home_furusato","calendar_furusato","month_furusato","weekend_furusato"],
+  // MEAS-20261226-1: how many PEOPLE come back (not how many visits). See kaguraRepeatRows_.
+  REPEAT_KINDS: ["user_type","visit_count"], REPEAT_MAX_VISITS: 10,
   DAILY: "12_計測日次", DETAIL: "13_計測内訳", RUNS: "14_計測実行",
   DAILY_HEADER: ["ID","source","date","timezone","active_users","sessions","PV","engagement_rate","clicks","impressions","CTR","position","quality","fetched_at_JST"],
   DETAIL_HEADER: ["ID","source","breakdown","from","to","timezone","dimension","metrics_json","quality","fetched_at_JST"],
@@ -133,6 +135,58 @@ function kaguraDailyRows_(source,from,to,zone,observed,quality,fetched) {
   }
   return rows;
 }
+/** MEAS-20261226-1 (optional): repeat visitors as people, for the same 28 days.
+ * user_type: activeUsers and sessions for new / returning (standard Data API, v1beta).
+ * visit_count: users with at least N visits. The Data API has no "sessions per user" breakdown,
+ * so this asks for a closed funnel whose steps are session_start repeated N times: a user reaches
+ * step N only with N separate session_start events. Funnel reports exist only in v1alpha, so it is
+ * called by URL with the same read-only scope. Aggregates only: no user, client or session IDs. */
+function kaguraRepeatRows_(kind,property,zone,from,to,fetched) {
+  const S=KAGURA_ANALYTICS_SYNC,base="processing/revisions possible; self/debug not certified; consented visits only; people are counted per browser; not additive";
+  let rows,quality;
+  if(kind==="user_type") {
+    const dimensions=["newVsReturning"],metrics=["activeUsers","sessions"];
+    const report=AnalyticsData.Properties.runReport({dateRanges:[{startDate:from,endDate:to}],dimensions:dimensions.map(name=>({name})),
+      metrics:metrics.map(name=>({name})),limit:10,returnPropertyQuota:true},"properties/"+property);
+    if(report?.metadata?.timeZone!==zone) throw kaguraFailure_("GA4_TIMEZONE_MISMATCH");
+    const seen=new Set();
+    rows=kaguraReportRows_(report,dimensions,metrics).map(([type,users,sessions])=>{
+      const name=type===""?"(blank)":type; // GA4 returns blank and "(not set)" as separate rows.
+      if(!["new","returning","(not set)","(blank)"].includes(name) || seen.has(name)) throw kaguraFailure_("GA4_SCHEMA_INVALID");
+      seen.add(name);return [name,[users,sessions]];
+    });
+    quality=base+"; metrics=activeUsers,sessions; one person can be both new and returning"+
+      (report.metadata.subjectToThresholding?"; thresholded":"")+(report.metadata.samplingMetadatas?.length?"; sampled":"");
+  } else {
+    const steps=Array.from({length:S.REPEAT_MAX_VISITS},(_,i)=>({name:"visit"+(i+1),filterExpression:{funnelEventFilter:{eventName:"session_start"}}}));
+    const response=UrlFetchApp.fetch("https://analyticsdata.googleapis.com/v1alpha/properties/"+property+":runFunnelReport",{
+      method:"post",contentType:"application/json",followRedirects:false,muteHttpExceptions:true,
+      headers:{Authorization:"Bearer "+ScriptApp.getOAuthToken()},
+      payload:JSON.stringify({dateRanges:[{startDate:from,endDate:to}],funnel:{isOpenFunnel:false,steps}})
+    });
+    const status=response.getResponseCode();
+    if(status!==200) throw kaguraFailure_("GA4_FUNNEL_HTTP_"+Number(status));
+    let table;
+    try {table=JSON.parse(response.getContentText())?.funnelTable;} catch(_) {throw kaguraFailure_("GA4_FUNNEL_JSON_INVALID");}
+    const step=table?.dimensionHeaders?.findIndex(x=>x.name==="funnelStepName"),users=table?.metricHeaders?.findIndex(x=>x.name==="activeUsers");
+    if(!(step>=0) || !(users>=0) || (table.rows!==undefined && !Array.isArray(table.rows))) throw kaguraFailure_("GA4_SCHEMA_INVALID");
+    let previous=Infinity;
+    // Rows come back in text order ("1. visit1", "10. visit10", "2. visit2"): sort by step number.
+    const stepNumber=row=>parseInt(row?.dimensionValues?.[step]?.value,10)||0;
+    rows=(table.rows||[]).slice().sort((a,b)=>stepNumber(a)-stepNumber(b)).map((row,i)=>{
+      const value=row.metricValues?.[users]?.value,count=Number(value);
+      // No gaps or repeats, and later steps can only stay level or shrink.
+      if(row.dimensionValues?.[step]?.value!==(i+1)+". visit"+(i+1) || value==null || String(value).trim()==="" ||
+        !Number.isSafeInteger(count) || count<0 || count>previous) throw kaguraFailure_("GA4_SCHEMA_INVALID");
+      previous=count;return ["visits>="+String(i+1).padStart(2,"0"),[count]];
+    });
+    if(rows.length>steps.length) throw kaguraFailure_("GA4_SCHEMA_INVALID");
+    quality=base+"; metrics=activeUsers; cumulative (visits>=03 includes visits>=04); two visits can be on the same day; missing steps are not zero"+
+      (table.metadata?.samplingMetadatas?.length?"; sampled":"");
+  }
+  return {flag:kind+": "+quality+(rows.length?"":"; no_rows"),
+    details:rows.map(([dimension,values])=>["GA4-"+kind+"-"+to+"-"+dimension,"GA4",kind,from,to,zone,dimension,JSON.stringify(values),quality,fetched])};
+}
 function kaguraCollectGa4_(property,zone,now,fetched) {
     const from=kaguraDay_(now,zone,-KAGURA_ANALYTICS_SYNC.DAYS),to=kaguraDay_(now,zone,-1),details=[],flags=[];
   let observed=[];
@@ -233,6 +287,10 @@ function kaguraCollectGa4_(property,zone,now,fetched) {
     if(r.daily) observed=r.daily;
     details.push(...r.details); flags.push(r.flag);
   }
+  for(const kind of S.REPEAT_KINDS) {
+    try { const r=kaguraRepeatRows_(kind,property,zone,from,to,fetched); details.push(...r.details); flags.push(r.flag); }
+    catch(error) { flags.push(kind+": unavailable ("+kaguraErrorCode_(error)+"); optional breakdown not saved; missing is not zero"); }
+  }
   return {daily:kaguraDailyRows_("GA4",from,to,zone,observed,flags[0],fetched),details,
     status:observed.length?"success":"no_data",note:flags.join(" / ")+"; missing_days="+(KAGURA_ANALYTICS_SYNC.DAYS-observed.length)};
 }
@@ -287,7 +345,28 @@ function checkKaguraAnalyticsSetup() {
     readyForOwnerTest:free&&property&&bound&&typeof AnalyticsData!=="undefined",
     note:"OAuth scopes/API enablement and access still require owner test; no API requests made"};
 }
-/** Max 17 API calls/run with optional session snapshot (GA4 8 + GSC 4 + 5).
+/** Owner/manual: fetch only the repeat-visitor rows now (2 reads) and save them to 13_計測内訳.
+ * For the day of installation, when the daily sync has already finished. The next daily run replaces them. */
+function syncKaguraRepeatVisitors() {
+  const setup=checkKaguraAnalyticsSetup();
+  if(!setup.readyForOwnerTest) throw kaguraFailure_("REPEAT_EXISTING_SETUP_REQUIRED");
+  const lock=LockService.getScriptLock();
+  if(!lock.tryLock(1000)) throw kaguraFailure_("SYNC_ALREADY_RUNNING");
+  try {
+    const S=KAGURA_ANALYTICS_SYNC,props=PropertiesService.getScriptProperties(),now=new Date();
+    const zone=props.getProperty("KAGURA_GA4_TIMEZONE")||"Asia/Tokyo",property=props.getProperty("KAGURA_GA4_PROPERTY_ID");
+    const from=kaguraDay_(now,zone,-S.DAYS),to=kaguraDay_(now,zone,-1),fetched=Utilities.formatDate(now,"Asia/Tokyo","yyyy-MM-dd HH:mm:ss");
+    const details=[],result={from,to};
+    for(const kind of S.REPEAT_KINDS) {
+      try { const r=kaguraRepeatRows_(kind,property,zone,from,to,fetched);details.push(...r.details);result[kind]=r.details.map(row=>row[6]+"="+row[7]).join(" "); }
+      catch(error) { result[kind]="unavailable ("+kaguraErrorCode_(error)+")"; }
+    }
+    if(details.length) kaguraUpsert_(SpreadsheetApp.getActiveSpreadsheet(),S.DETAIL,S.DETAIL_HEADER,details);
+    console.log(JSON.stringify(result)); // Totals only.
+    return result;
+  } finally {lock.releaseLock();}
+}
+/** Max 21 API calls/run with optional session snapshot (GA4 12 + GSC 4 + 5).
  * Independent same-day guards; <=2 attempts/component/day. No new trigger. */
 function dailyKaguraAnalyticsSync() {
   const props=PropertiesService.getScriptProperties(),ss=SpreadsheetApp.getActiveSpreadsheet();
