@@ -62,7 +62,7 @@
     "perDay": 1,
     "eventSlots": [],
     "urls": false,
-    "bufferChannelId": "",
+    "bufferChannelId": "6accc4bc778b240e2fe5ac3e",
     "bufferKeyExpires": "2027-11-07",
     "pauseKinds": []
   }
