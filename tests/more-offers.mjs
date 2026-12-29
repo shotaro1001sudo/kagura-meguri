@@ -62,8 +62,14 @@ export function moreOffersTests({ ok, section }) {
   }
   // 本・DVD(learn)は運営者の判断で止めている(2026-10-30)。照合の決まりは、カテゴリを有効にした写しで確かめる
   ok(data.categories.learn.enabled === false && !moreOffersFor(data, "learn", { kagura: "石見神楽" }, today).length, "本番データ: 本・DVDの広告は止めている(運営者の判断)");
-  // ふるさと納税は、年末の寄付の時期に合わせて出す(MON-4、2026-11-08 運営者の判断)。期限は年末まで
-  ok(data.categories.furusato.enabled === true && moreOffersFor(data, "furusato", { prefecture: "広島県", city: "山県郡北広島町" }, dataToday).length > 0 && data.offers.filter((o) => o.category === "furusato" && o.enabled).every((o) => o.expiresAt <= "2026-12-31"), "本番データ: ふるさと納税の広告は出し、期限は年末まで(MON-4)");
+  // ふるさと納税は、年内(2026-12-31 まで)だけ出し、2027-01-01 以降は止める(MON-4、運営者の判断)。本番データは枠ごと止めてある。
+  // 年内は出せて年始に止まる条件(期限)は、枠を有効にした写しで確かめる。枠を戻しても、期限切れの商品は出ない
+  const kitahiroshima = { prefecture: "広島県", city: "山県郡北広島町" };
+  const furusatoOffers = data.offers.filter((o) => o.category === "furusato" && o.enabled);
+  const furusatoOn = { ...data, categories: { ...data.categories, furusato: { enabled: true } } };
+  ok(data.categories.furusato.enabled === false && furusatoOffers.length > 0 && furusatoOffers.every((o) => ["2026-12-31", "2027-01-01"].every((d) => moreOffersFor(data, "furusato", o, d).length === 0)), "本番データ: ふるさと納税の広告の枠は止めている(2027-01-01 以降)(MON-4)");
+  ok(moreOffersFor(furusatoOn, "furusato", kitahiroshima, dataToday).length > 0 && moreOffersFor(furusatoOn, "furusato", kitahiroshima, "2026-12-31").length > 0 && furusatoOffers.every((o) => o.expiresAt <= "2026-12-31"), "本番データ: 枠を有効にすると、ふるさと納税の広告は年内(12/31 まで)出て、期限は年末まで(MON-4)");
+  ok(furusatoOffers.every((o) => moreOffersFor(furusatoOn, "furusato", o, "2027-01-01").length === 0), "本番データ: 枠を有効にしても、2027-01-01 以降はふるさと納税の広告を出さない(MON-4)");
   const learnOn = { ...data, categories: { ...data.categories, learn: { enabled: true } } };
   for (const kagura of ["石見神楽", "出雲神楽", "隠岐神楽", "伯耆神楽"]) {
     ok(moreOffersFor(learnOn, "learn", { kagura }, today).some(o => o.id === "sanin-kagura-photobook"), `山陰写真集を掲載対象の種類に出す(有効にしたとき): ${kagura}`);
