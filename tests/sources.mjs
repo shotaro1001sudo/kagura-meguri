@@ -74,6 +74,23 @@ export function sourcesTests({ ok, section }) {
   ok(ui2[1].start === "2027-01-03T13:00", "本文の月の見出し【2027年1月】があれば、その年で読む", JSON.stringify(ui2[1]));
   for (const t of ["（2026年12月・2027年1月分）", "（2026年11月分）"]) ok(parseUnnan(unHtml.replace("（2026年12月分）", t), un, un.url).length === 4, `見出し ${t} を読む`);
 
+  // 2026-12-28 の収集で、出演団体(雲南市)の公演として、安来市の会場を雲南市で登録した(DOT-018)。実際のページと同じ書き方で再現する
+  const un3 = `<html><head><title>x</title></head><body><h1>【お知らせ】雲南市内神楽団体　神楽公演スケジュール（2027年1月・2月分）</h1><p>【2027年1月】</p>`
+    + para("神話の源流「新春出雲神楽公演」", "1月17日（日）", "安来節演芸館　電話0854-28-9500", "西日登神楽社中（木次町西日登）", "午前の部　11：20～12：00（開場11時）")
+    + `<p>【2027年2月】</p>` + para("第20回雲南神楽フェスティバル", "2月14日（日）", "雲南市木次経済文化会館チェリヴァホール", "市内神楽社中", "10:00～")
+    + "</body></html>";
+  const ui3 = parseUnnan(un3, un, un.url);
+  ok(ui3.length === 2 && ui3[0].city === "安来市" && ui3[0].venue === "安来節演芸館" && ui3[0].address === "古川町534", "地名のない市外の会場(安来節演芸館)は、出演団体の雲南市でなく安来市で登録し、電話番号を会場名に入れない", JSON.stringify(ui3[0]));
+  ok(ui3[1].city === "雲南市" && ui3[1].venue === "雲南市木次経済文化会館チェリヴァホール" && !ui3[1].address, "雲南市内の会場は、これまでどおり雲南市で登録する", JSON.stringify(ui3[1]));
+  const evs = JSON.parse(readFileSync("data/events.json", "utf8")), yasugi = evs.find((e) => e.id === "unnan-kagura-02e2cd6e92");
+  ok(yasugi?.city === "安来市" && yasugi.address === "古川町534" && yasugi.venue.startsWith("安来節演芸館") && !/電話/.test(yasugi.venue) && Math.abs(yasugi.lat - 35.3808) < 0.002 && Math.abs(yasugi.lng - 133.1966) < 0.002 && !yasugi.geoPrecision, "本番データ: 1/17 新春出雲神楽の会場・住所・地図は安来市古川町534");
+  // 本番データの状態(取り下げなど)がこの先変わっても、判断のしかただけを確かめられるよう、掲載中の写しで試す
+  const known = { ...yasugi, status: "published", misses: 0 }, janRun = { candidates: [ui3[0]], source: un, now: new Date("2027-01-04T04:00:00+09:00") };
+  const again = reconcile({ events: [known], ...janRun });
+  ok(again.events.length === 1 && again.summary.published.length === 0 && JSON.stringify({ ...again.events[0], lastSeen: known.lastSeen }) === JSON.stringify(known), "次の週次の収集でも、同じIDの公演を上書き・二重登録しない", JSON.stringify(again.events));
+  const fresh = reconcile({ events: [], ...janRun });
+  ok(fresh.summary.published.length === 1 && fresh.summary.published[0].id === yasugi.id && fresh.summary.published[0].city === "安来市", "はじめから収集し直しても、同じIDで安来市になる", JSON.stringify(fresh.summary.published));
+
   section("岩手県 花北・遠野応援隊: 神楽公演情報の表");
   const iw = allSources.find((s) => s.id === "iwate-hanakitatoono");
   ok(iw?.adapter === "iwate-kagura-table" && iw.enabled === true && iw.collectionMode === "events" && iw.termsChecked === "2026-11-09" && iw.linkUrl === "https://www.pref.iwate.jp/", "表を自動で読む。公式リンクは県のトップページ(トップ以外へのリンクは問い合わせ事項のため)");
