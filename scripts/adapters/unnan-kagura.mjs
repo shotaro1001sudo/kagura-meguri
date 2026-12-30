@@ -6,6 +6,8 @@
 //  - 年はページの見出し「(YYYY年M月分)」「(YYYY年M月・M月分)」と、本文の「【YYYY年M月】」からだけ取る。見出しがなければ、全体を失敗にする
 //  - 「15:00頃〜」のような目安の時刻は、時刻未定として扱う
 //  - 会場のかっこの地名が雲南市以外(奥出雲町・安来市など)なら、その市町村で登録する。分からない地名は雲南市内とする
+//  - 会場にかっこの地名がなくても、市外にあると公式に確かめた会場(OUTSIDE_VENUES)は、その市町村と住所で登録する。出演団体の地名は会場の場所に使わない
+//  - 会場名の後ろの電話番号は、会場名に含めない
 //  - 一般公開でないもの(非公開・関係者のみ)と、中止・延期は除く
 import * as cheerio from "cheerio";
 
@@ -16,6 +18,8 @@ const OUTSIDE = [
   ["松江市", "島根県", "松江市"], ["出雲市", "島根県", "出雲市"], ["大田市", "島根県", "大田市"],
   ["庄原市", "広島県", "庄原市"], ["三次市", "広島県", "三次市"],
 ];
+// 地名が書かれないことがある、雲南市外の会場(公式の所在地を確かめたものだけ。2026-12-30 確認: https://www.engei-ap.net/access/)
+const OUTSIDE_VENUES = new Map([["安来節演芸館", { prefecture: "島根県", city: "安来市", address: "古川町534" }]]);
 const norm = (s) => String(s ?? "").normalize("NFKC").replace(/[　\s]+/g, " ").trim();
 
 export function parse(html, source, pageUrl = source.url) {
@@ -50,7 +54,7 @@ export function parse(html, source, pageUrl = source.url) {
     const t = timeRaw.match(/^(\d{1,2})[:：](\d{2})/);
     const approx = /頃|ごろ/.test(timeRaw);
     const timeOk = t && !approx;
-    const placeRaw = field("会場");
+    const placeRaw = field("会場").replace(/[\s、,/]*(?:電話(?:番号)?|TEL|℡)\s*[:：.]?\s*\(?0\d{1,4}\)?[-‐−ー–(]?\d{1,4}[)\-‐−ー–]?\d{3,4}\s*$/i, "");
     const pm = placeRaw.match(/^(.*?)[(（]([^()（）]+)[)）]\s*$/);
     let venue = (pm ? pm[1] : placeRaw).trim();
     let area = pm ? pm[2].trim() : "";
@@ -59,6 +63,8 @@ export function parse(html, source, pageUrl = source.url) {
     let prefecture = source.prefecture || "島根県", city = source.city || "雲南市", address = area;
     const out1 = OUTSIDE.find(([k]) => area.startsWith(k));
     if (out1) { [, prefecture, city] = out1; address = area.slice(out1[0].length).trim(); }
+    const known = !area && OUTSIDE_VENUES.get(venue);
+    if (known) ({ prefecture, city, address } = known);
     const troupe = field("出演団体");
     const fee = field("料金") || field("入園料金") || field("入場料") || field("入場料金");
     const link = $p.find("a[href]").filter((_, a) => /詳細/.test($(a).text())).first().attr("href");
