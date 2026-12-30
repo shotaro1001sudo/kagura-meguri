@@ -16,5 +16,10 @@ export function calendarNotice(event) {
       short: sessions + '終了時刻は未確認です。カレンダーには、入力用に仮の終了(開始の2時間後)が入ります。'
     };
   }
+  // 終了が分かっていて1日に複数回: 予定は初回の開始から最終回の終了までの1つになるため、続けての上演ではないと書く
+  if (event.sessions?.length > 1) {
+    const text = `${event.sessions.length}回公演です(${event.sessions.map((s) => (/[〜~]/.test(s) ? s : `${s}〜`)).join('、')})。この予定は初回の開始から最終回の終了までをまとめたもので、続けての上演ではありません。`;
+    return { suffix: `(${event.sessions.length}回公演)`, text, short: text };
+  }
   return {suffix:'',text:'',short:''};
 }
