@@ -16,6 +16,11 @@ export function annualDateTests({ ok, section, build }) {
   const cal = calendarNotice({ timeUnknown: true, dateBasis: "annual" });
   ok(cal.suffix === "(例年の日程・時刻未確認)" && cal.text.startsWith("例年の日程による仮の日付です。"), "カレンダーの予定の題と説明に、例年の日程による仮の日付だと書く");
   ok(calendarNotice({ timeUnknown: true }).suffix === "(時刻未確認・日付のみ)", "例年の日程でない時刻未確認の開催は、今までどおり");
+  // 1日に複数回の公演: カレンダーの予定は1つ(初回の開始〜最終回の終了)なので、続けての上演ではないと書く
+  const two = calendarNotice({ start: "2027-01-17T11:20", end: "2027-01-17T14:00", sessions: ["11:20", "13:20"] });
+  ok(two.suffix === "(2回公演)" && two.text.startsWith("2回公演です(11:20〜、13:20〜)。") && two.text.includes("続けての上演ではありません"), "終了の分かる1日2回の公演は、予定の題と説明に2回公演で続けての上演ではないと書く", two.text);
+  ok(calendarNotice({ end: "2027-02-14T14:00", sessions: ["11:00〜12:00", "13:00〜14:00"] }).text.startsWith("2回公演です(11:00〜12:00、13:00〜14:00)。"), "回に終了時刻もあれば、そのまま書く");
+  ok(calendarNotice({ end: "2027-01-17T12:00" }).text === "" && calendarNotice({ end: "2027-01-17T12:00", sessions: ["11:00"] }).text === "" && calendarNotice({ start: "2027-03-13T15:30", sessions: ["15:30", "18:30"] }).suffix === "(終了未確認・仮2時間)", "1回だけの公演と、終了時刻が未確認の公演は、今までどおり");
 
   const dir = mkdtempSync(join(tmpdir(), "annual-date-")), out = "dist-test-annual-date";
   try {
