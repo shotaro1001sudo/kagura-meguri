@@ -6604,5 +6604,35 @@
     "status": "published",
     "lat": 35.96777,
     "lng": 139.0736
+  },
+  {
+    "id": "takai-kagura-sunlive-itsukaichi-2027-01-01",
+    "name": "サンリブ五日市 新春神楽公演（高井神楽団）",
+    "kagura": "芸北神楽",
+    "prefecture": "広島県",
+    "city": "広島市佐伯区",
+    "venue": "サンリブ五日市店",
+    "address": "八幡1丁目24-17",
+    "start": "2027-01-01T11:00",
+    "sessions": [
+      "11:00",
+      "14:00"
+    ],
+    "fee": "",
+    "reservationStatus": "unknown",
+    "url": "https://www.takaikagura.org/yotei.html",
+    "description": "広島市佐伯区のサンリブ五日市店で、高井神楽団が元日に神楽を上演します。11時から「土蜘蛛」、14時から「大江山」の2回です。各回の終了時刻、会場の階、料金、整理券・予約の要否、座席は公式公演日程に記載されていません。店舗公式案内では多目的トイレ、エレベーター、車椅子貸出、障害者用駐車場がありますが、公演会場の観覧設備は未確認です。詳しくは店舗（082-926-0800）へお問い合わせください。",
+    "source": "高井神楽団 2027年公演予定・サンリブ公式店舗案内",
+    "sourceUrl": "https://www.sunlive.co.jp/shop/サンリブ五日市/",
+    "checked": "2026-12-31",
+    "status": "published",
+    "kaguraSource": "NPO広島神楽芸術研究所「神楽の杜」神楽団検索 高井神楽団",
+    "kaguraSourceUrl": "https://www.npo-kagura.jp/data-base/kaguradan-search.cgi?data11=none&no=124",
+    "kaguraChecked": "2026-12-31",
+    "lat": 34.386814,
+    "lng": 132.358389,
+    "geoPrecision": "area",
+    "geoSourceUrl": "https://www.sunlive.co.jp/shop/サンリブ五日市/",
+    "geoChecked": "2026-12-31"
   }
 ]
