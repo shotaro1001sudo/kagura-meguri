@@ -224,6 +224,7 @@ a.tag:hover{color:var(--ac);border-color:var(--ac)}
 .afflist b{font-weight:500;font-size:var(--fs-s)}.afflist small{color:var(--mut);font-size:var(--fs-2xs)}
 .pref-month h2,.pref-stay{scroll-margin-top:94px}
 .pref-find{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.shogatsu-days{align-items:center}
 /* カード全体の詳細リンクより、出典リンクを手前に置く。 */
 .event-facts a{position:relative;z-index:1}
 .comparison-facts{display:block}.comparison-facts .k,.comparison-facts .tbd{color:var(--mut)}

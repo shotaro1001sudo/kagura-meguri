@@ -1644,6 +1644,9 @@ ${otherWays("/this-month.html")}</div></div>`,
 {
   const nyPeriod = `${nyYear - 1}年12月31日〜${nyYear}年1月3日`;
   const nyRegions = [...new Set(nyEvents.map((e) => e.prefecture))];
+  // 日付ジャンプ: 実在する開始日だけ。最初のカードの前に錨(sticky header分は html の scroll-padding-top)
+  const nyDays = [...new Set(nyEvents.map((e) => e.start.slice(0, 10)))];
+  const nyDayLabel = (d) => `${+d.slice(5, 7)}月${+d.slice(8, 10)}日`;
   const nyKinds = [...new Set(nyEvents.map((e) => e.kagura).filter((k) => k && !prefOnly[k]))];
   write("dist/shogatsu.html", layout({
     title: `お正月の神楽 ${nyYear}年 三が日に観られる神楽${nyEvents.length ? `(${nyEvents.length}件)` : ""} | ${cfg.siteName}`,
@@ -1652,9 +1655,10 @@ ${otherWays("/this-month.html")}</div></div>`,
     ld: [crumbsLd([["ホーム", "/"], ["公演検索", "/calendar.html"], ["お正月の神楽"]]), itemListLd(`お正月の神楽(${nyYear}年)`, nyEvents.map((e) => ({ href: `/events/${e.id}.html`, name: e.name })))].filter(Boolean),
     body: `${crumbNav([["ホーム", "/"], ["公演検索", "/calendar.html"], ["お正月の神楽"]])}${hero(`お正月の神楽 ${nyYear}`, nyEvents.length ? `三が日に観られる神楽 ${nyEvents.length}件` : "")}
 <p class="lead">${nyPeriod}に観られる神楽を、日付順に並べています(${jpDate(today)}時点)。初詣の神社で、その年はじめての神楽が奉納されることがあります。${nyKinds.length ? `${nyKinds.slice(0, 5).join("・")}など、地域ごとに違う神楽を観られます。` : ""}</p>
+${nyDays.length > 1 ? `<nav class="taglist shogatsu-days" aria-label="日付へ移動"><span class="meta">日付で探す</span>${nyDays.map((d) => `<a class="chip" href="#d-${d}">${nyDayLabel(d)}</a>`).join("")}</nav>` : ""}
 ${nyRegions.length ? `<nav class="chiprow" aria-label="お正月に開催のある県"><span class="meta">各県の全日程を見る</span>${nyRegions.map((p) => `<a class="chip" href="${prefHref(p)}">${esc(p)}</a>`).join("")}</nav>` : ""}
 ${adSlot(cfg.adsense.slotList)}<h2>お正月の開催予定${nyEvents.length ? `(${nyEvents.length}件)` : ""}</h2>
-${withStrips(nyEvents.map((e) => ({ html: card(e), item: listItem(e, e.start.slice(0, 10), "event") })), "/month/", {}) || empty(`${nyYear}年のお正月の開催情報は、まだ掲載していません。公式の発表を確かめて、順に載せます。`)}
+${withStrips(nyEvents.map((e, i) => ({ html: (nyEvents.findIndex((x) => x.start.slice(0, 10) === e.start.slice(0, 10)) === i ? `<span id="d-${e.start.slice(0, 10)}"></span>` : "") + card(e), item: listItem(e, e.start.slice(0, 10), "event") })), "/month/", {}) || empty(`${nyYear}年のお正月の開催情報は、まだ掲載していません。公式の発表を確かめて、順に載せます。`)}
 <p class="meta">初詣の時期は、神社の周りが混み合います。時刻や奉納の有無は、出かける前に、それぞれの公式情報で確かめてください。</p>
 ${furusatoNational(nyEvents.length ? nyEvents : upcoming, "month_furusato")}
 ${otherWays("/shogatsu.html", { lead: months.includes(`${nyYear}-01`) ? [[`/month/${nyYear}-01.html`, `${nyYear}年1月の神楽`]] : [] })}`,
