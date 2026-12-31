@@ -9,6 +9,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import * as cheerio from "cheerio";
+import { JSDOM } from "jsdom";
 
 const read = (p) => readFileSync(p, "utf8");
 
@@ -97,6 +98,15 @@ export function consistencyTests({ ok, section, OUT, build }) {
   ok(/\.crumbs ol\{[^}]*flex-wrap:nowrap/.test(src) && /\.crumbs li\[aria-current\]\{[^}]*text-overflow:ellipsis/.test(src) && page("pref/島根県.html")(".crumbs li[aria-current]").length === 1, "パンくずは1行に収め、長い題は末尾を省く(今のページの項目に aria-current)");
   ok(/\.f-row>\.f\{[^}]*margin:0/.test(src) && /\.form legend\{[^}]*margin:0 0 14px/.test(src) && /\.fpanel\{display:grid;gap:18px\}/.test(src), "フォーム・検索の欄の間隔をそろえる(2列の欄だけ倍にならない。見出しと最初の欄・「いつ」と「どこ」がくっつかない)");
   ok(/@media\(max-width:560px\)\{[^@]*\.chiprow\{flex-wrap:nowrap;overflow-x:auto/.test(src) && page("pref/広島県.html")(".chiprow").length === 0, "チップの行(.chiprow)は、スマホでは1行にして横に送る(県のページには置かない)");
+  // 広島県の一覧の冒頭: 公演検索(calendar.html の when / pref)への1行だけ。開催月の目次は出さない(2026-11-15 削除済み)。定期公演は検索に入らないと添える
+  { const hi = page("pref/広島県.html"), links = hi(".pref-upcoming .pref-find a.chip").map((_, a) => hi(a).attr("href")).get(), pfn = "pref=" + encodeURIComponent("広島県");
+    ok(links.length >= 1 && links.length <= 2 && links[0] === "/calendar.html?when=weekend&" + pfn && links.slice(1).every((h) => h === "/calendar.html?when=month&" + pfn || h === "/calendar.html?when=next&" + pfn) && hi(".pref-find").length === 1 && hi(".chiprow, .pref-month-nav").length === 0 && /\.pref-find\{[^}]*flex-wrap:wrap/.test(src), "広島県の一覧: 今週末・今月(月末で今月が空なら来月)の検索へのリンクを1行だけ置く。開催月の目次は復活させない", links.join(" "));
+    ok(hi(".pref-upcoming a[href='#hiroshima-regular']").length === (hi("#hiroshima-regular").length ? 1 : 0) && (!hi("#hiroshima-regular").length || hi(".pref-find .meta").text() === "定期公演は含みません"), "広島県の一覧: 定期公演は検索に含まれないと書き、定期公演へ戻るリンクを残す");
+    ok(page("pref/島根県.html")(".pref-find, .pref-upcoming").length === 0 && page("weekend.html")(".pref-find").length === 0, "検索の1行は広島県だけに出る(ほかの県・全国のページには出さない)");
+    for (const h of links) {
+      const w = new JSDOM(read(join(OUT, "calendar.html")), { runScripts: "dangerously", url: "https://kagurameguri.jp" + h, beforeParse(win) { win.fetch = () => Promise.resolve({ ok: true, json: () => Promise.resolve([]) }); } }).window.document;
+      ok(w.getElementById("pref").value === "広島県" && w.querySelector("[data-w][aria-pressed=true]").dataset.w === new URL("https://x" + h).searchParams.get("when"), "リンク先の検索ページが県と期間を復元する", h);
+    } }
   // 2026-11-15 運営者の依頼「種類で探すの『地方から探す』が横に隠れていて分からない」→ 運営者が選んだ「格子のボタン」: スマホでは横に送らず2列に並べる
   ok(/@media\(max-width:560px\)\{[^@]*\.chiprow\.kagura-regions\{display:grid;grid-template-columns:1fr 1fr;[^}]*overflow:visible;[^}]*mask-image:none\}/.test(src) && /\.chiprow\.kagura-regions \.meta\{grid-column:1\/-1/.test(src) && /\.chiprow\.kagura-regions \.chip\{justify-content:center/.test(src), "種類で探すの「地方から探す」は、スマホでは横に送らず、同じ大きさのボタンを2列に並べて全部見せる");
   ok(/@media\(max-width:560px\)\{[^@]*\.chiprow:is\(\.weekend-regions,\.tm-regions,\.month-regions\)\{display:grid;grid-template-columns:repeat\(3,1fr\);[^}]*overflow:visible;[^}]*mask-image:none\}/.test(src) && /\.chiprow:is\(\.weekend-regions,\.tm-regions,\.month-regions\) \.meta\{grid-column:1\/-1/.test(src), "今週末・今月・月別の「各県の全日程を見る」は、スマホでは横に送らず、県のボタンを3列に並べて全部見せる(2026-11-16 運営者の依頼)");

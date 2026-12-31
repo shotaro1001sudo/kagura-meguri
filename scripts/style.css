@@ -223,6 +223,7 @@ a.tag:hover{color:var(--ac);border-color:var(--ac)}
 .afflist a:hover{border-color:var(--ac2)}.afflist a:after{content:"›";grid-area:1/2/3/3;color:var(--ac2);font-size:var(--fs-xl)}.afflist a{grid-template-columns:1fr auto}
 .afflist b{font-weight:500;font-size:var(--fs-s)}.afflist small{color:var(--mut);font-size:var(--fs-2xs)}
 .pref-month h2,.pref-stay{scroll-margin-top:94px}
+.pref-find{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
 /* カード全体の詳細リンクより、出典リンクを手前に置く。 */
 .event-facts a{position:relative;z-index:1}
 .comparison-facts{display:block}.comparison-facts .k,.comparison-facts .tbd{color:var(--mut)}

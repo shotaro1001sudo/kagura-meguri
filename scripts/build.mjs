@@ -1289,7 +1289,11 @@ for (const p of prefPageSet) {
   // 広島県: 開催月へのリンクと月別見出しで公演を探しやすくする。
   const isHiroshima = p === "広島県";
   // 広島県の冒頭: 公演はすぐ下の月別のカードで見せる(同じ公演を箇条書きで重ねない)。掲載範囲の注意と、定期公演への近道だけ
-  const upcomingIntro = isHiroshima ? `<section class="pref-upcoming" aria-label="掲載の範囲と定期公演"><p>掲載分の日程です。県内のすべての公演ではありません。${reg.length ? '<a href="#hiroshima-regular">定期公演の曜日・受付方法を見る</a>' : ''}</p></section>` : '';
+  // 検索へのリンク(calendar.html の when / pref を再利用)。今月に開催が残っていない月末は、「今月」でなく来月に切り替える。定期公演は検索に入らないので、そう書く
+  const findLink = (when, label) => `<a class="chip" href="/calendar.html?when=${when}&amp;pref=${encodeURIComponent(p)}">${label}</a>`;
+  const monthKey0 = nowJst.slice(0, 7), nextKey0 = new Date(Date.UTC(+monthKey0.slice(0, 4), +monthKey0.slice(5, 7), 1)).toISOString().slice(0, 7);
+  const monthFind = list.some((e) => e.start.startsWith(monthKey0)) ? findLink("month", "今月") : list.some((e) => e.start.startsWith(nextKey0)) ? findLink("next", "来月") : "";
+  const upcomingIntro = isHiroshima ? `<section class="pref-upcoming" aria-label="掲載の範囲と定期公演"><p>掲載分の日程です。県内のすべての公演ではありません。${reg.length ? '<a href="#hiroshima-regular">定期公演の曜日・受付方法を見る</a>' : ''}</p><p class="pref-find"><span>日程を検索</span>${findLink("weekend", "今週末")}${monthFind}${reg.length ? '<span class="meta">定期公演は含みません</span>' : ''}</p></section>` : '';
   // 「開催月から探す」の目次と「観覧前に確認」の案内は、2026-11-15 運営者の依頼で削除した(月別の見出しのまとまりは残す)
   const monthKeys = [...new Set(list.map((e) => e.start.slice(0, 7)))];
   // 一覧の途中の帯(スマホなど、両サイドのPR枠が出ない画面だけ。2026-11-15 運営者の依頼「ほかのページに合わせて」)。開催予定と定期公演を通して5件ごと
