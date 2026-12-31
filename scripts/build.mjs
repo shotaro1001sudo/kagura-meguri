@@ -1372,7 +1372,7 @@ function performanceInfo(x, { regular = false, ended = false } = {}) {
   const dates = regular
     ? row("公演日時", x.schedule && scheduleCell(x.schedule)) + textRow("期間", x.season) +
       textRow("休演日", x.closed || x.closedDates?.map(d => `${+d.slice(0, 2)}月${+d.slice(3)}日`).join("、"))
-    : row("日時", `<span class="when">${nobr(whenOf(x))}</span>${isAnnual(x) ? `<span class="date-basis">${ANNUAL_NOTE}</span>` : ""}${calendar}`);
+    : row("日時", `<span class="when">${nobr(whenOf(x))}</span>${isAnnual(x) ? `<span class="date-basis">${ANNUAL_NOTE}</span>` : ""}${x.timeUnknown && x.timeNotice ? `<span class="time-notice">${nobr(esc(x.timeNotice))}</span>` : ""}${calendar}`);
   const description = (ended ? descParas : programIntro)(shownDesc(x, unknown));
   return `<div class="keyinfo" id="performance-info" tabindex="-1"><table class="info">${dates}${row("会場", venueCell(x))}${textRow("料金", x.fee || "未確認")}${regular ? textRow("予約・受付方法", regularBooking || "未確認") : textRow("予約要否", unknownAs(booking))}</table>${unknownNote(unknown)}${glossHtml(x, { esc })}</div>
 ${description ? `<div class="desc-lead">${description}</div>` : ""}`;

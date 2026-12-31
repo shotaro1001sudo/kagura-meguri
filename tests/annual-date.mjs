@@ -16,6 +16,8 @@ export function annualDateTests({ ok, section, build }) {
   const cal = calendarNotice({ timeUnknown: true, dateBasis: "annual" });
   ok(cal.suffix === "(例年の日程・時刻未確認)" && cal.text.startsWith("例年の日程による仮の日付です。"), "カレンダーの予定の題と説明に、例年の日程による仮の日付だと書く");
   ok(calendarNotice({ timeUnknown: true }).suffix === "(時刻未確認・日付のみ)", "例年の日程でない時刻未確認の開催は、今までどおり");
+  const conflict = calendarNotice({ timeUnknown: true, timeNotice: "観光協会は10:30、市広報は11:00。10:30より前の到着をおすすめします。" });
+  ok(conflict.suffix === "(時刻未確認・日付のみ)" && conflict.text.includes("観光協会は10:30、市広報は11:00") && conflict.text.includes("日付のみの予定"), "出典の時刻が不一致の開催では、カレンダーに両方の時刻と日付のみの予定であることを伝える");
   // 1日に複数回の公演: カレンダーの予定は1つ(初回の開始〜最終回の終了)なので、続けての上演ではないと書く
   const two = calendarNotice({ start: "2027-01-17T11:20", end: "2027-01-17T14:00", sessions: ["11:20", "13:20"] });
   ok(two.suffix === "(2回公演)" && two.text.startsWith("2回公演です(11:20〜、13:20〜)。") && two.text.includes("続けての上演ではありません"), "終了の分かる1日2回の公演は、予定の題と説明に2回公演で続けての上演ではないと書く", two.text);
