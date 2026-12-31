@@ -6628,6 +6628,11 @@
     "status": "published",
     "kaguraSource": "NPO広島神楽芸術研究所「神楽の杜」神楽団検索 高井神楽団",
     "kaguraSourceUrl": "https://www.npo-kagura.jp/data-base/kaguradan-search.cgi?data11=none&no=124",
-    "kaguraChecked": "2026-12-31"
+    "kaguraChecked": "2026-12-31",
+    "lat": 34.386814,
+    "lng": 132.358389,
+    "geoPrecision": "area",
+    "geoSourceUrl": "https://www.sunlive.co.jp/shop/サンリブ五日市/",
+    "geoChecked": "2026-12-31"
   }
 ]
