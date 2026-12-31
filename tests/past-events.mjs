@@ -148,6 +148,20 @@ export async function pastEventsTests({ ok, section, build }) {
       ok(on ? btn.length === 1 && btn.text().includes("1件") && home('.home-links a[href="/shogatsu.html"]').length === 1 : btn.length === 0 && home('.home-links a[href="/shogatsu.html"]').length === 0,
         on ? "12/15〜1/3 は、終わった開催の終了告知とトップの「ほかの探し方」から、お正月の神楽へ案内する" : "12/15 より前は、お正月の神楽への入口を出さない");
     }
+    // 正月特集の日付ジャンプ: 実在する開始日だけ、県別リンクの前に置き、リンク先の錨が1つずつある
+    {
+      const evs2 = [...evs, { ...base, id: "ny-new2", name: "テスト元旦の神楽2", kagura: "石見神楽", prefecture: "島根県", city: "浜田市", start: "2027-01-01T18:00", end: "2027-01-01T20:00" },
+        { ...base, id: "ny-jan3", name: "テスト3日の神楽", kagura: "石見神楽", prefecture: "島根県", city: "浜田市", start: "2027-01-03T10:00", end: "2027-01-03T12:00" }];
+      writeFileSync(evFile, JSON.stringify(evs2));
+      const r = build(evFile, out2, { BUILD_NOW: "2026-12-31T08:00" });
+      ok(r.status === 0, "ビルドが通る(日付ジャンプ)", (r.stderr ?? "").slice(0, 300));
+      if (!r.status) {
+        const $ = cheerio.load(read(join(out2, "shogatsu.html")));
+        const links = $('nav[aria-label="日付へ移動"] a.chip').map((_, a) => $(a).attr("href")).get();
+        ok(links.join() === "#d-2027-01-01,#d-2027-01-03" && links.every((h) => $(`[id="${h.slice(1)}"]`).length === 1) && $('nav[aria-label="日付へ移動"]').nextAll('nav[aria-label="お正月に開催のある県"]').length === 1,
+          "正月特集の日付チップは、実在する日だけで、錨が1つずつあり、県別リンクの前に並ぶ");
+      }
+    }
   } finally {
     rmSync(dir2, { recursive: true, force: true });
     rmSync(out2, { recursive: true, force: true });
