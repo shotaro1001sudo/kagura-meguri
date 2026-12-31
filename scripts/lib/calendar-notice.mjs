@@ -5,7 +5,7 @@ export function calendarNotice(event) {
   if (event.timeUnknown) {
     // 例年の日程(dateBasis: annual): その年の日付も公式の発表前。予定の題と説明で、日付も仮だと分かるようにする
     const annual = event.dateBasis === 'annual' ? '例年の日程による仮の日付です。その年の日程は公式の発表をご確認ください。' : '';
-    const text = annual + '開始・終了時刻は未確認です。日付のみの予定であり、終日開催や終日の観覧を意味しません。';
+    const text = annual + (event.timeNotice ? event.timeNotice + ' 正確な開始・終了時刻は確定できません。' : '開始・終了時刻は未確認です。') + '日付のみの予定であり、終日開催や終日の観覧を意味しません。';
     return { suffix: annual ? '(例年の日程・時刻未確認)' : '(時刻未確認・日付のみ)', text, short: text };
   }
   if (!event.end) {
