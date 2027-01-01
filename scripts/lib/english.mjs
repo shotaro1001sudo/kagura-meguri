@@ -112,6 +112,7 @@ const dateText = (e, withYear = false) => {
 /** 開催の時刻(分からなければ TBA。日をまたぐ開催は始まりだけ) */
 const timeText = (e) => {
   if (e.timeUnknown) return e.timeNoticeEn ? `TBA — ${e.timeNoticeEn}` : "TBA";
+  if (e.sessions?.length > 1) return e.sessions.join(" / ") + " (separate shows)";
   const t = (s) => (s && s.length > 10 ? s.slice(11, 16) : "");
   const a = t(e.start), b = e.end && e.end.slice(0, 10) === e.start.slice(0, 10) ? t(e.end) : "";
   if (!a) return "See details";
@@ -386,7 +387,7 @@ ${t ? `<p class="meta">Japanese name: ${ja(r.name, esc)}</p>` : `<p>Our English 
 <table class="info en-info"><tbody>${rows.map(([h, d]) => `<tr><th scope="row">${h}</th><td>${d}</td></tr>`).join("")}</tbody></table>
 ${t ? `<p>${esc(t.description)}</p>` : ""}
 ${t?.steps ? `<h3>How to get in</h3>${t.stepsLead ? `<p>${esc(t.stepsLead)}</p>` : ""}<ol class="en-steps">${t.steps.map((s) => `<li><b>${esc(s.t)}</b> ${esc(s.d)}</li>`).join("")}</ol>` : ""}
-${prog.length ? `<h3>Next performances</h3>${table(["Date", "Time", "Hall", "Troupe"], prog.map((p) => [esc(fmtDayY(p.date)), esc((p.time.match(/\d{1,2}:\d{2}/g) ?? []).join(" and ") || "See details"), esc(t.halls?.[p.hall] ?? p.hall), ja(p.troupe, esc)]), `Next performances: ${t.name}`, "en-prog")}${t.programNote ? `<p class="meta">${esc(t.programNote)}</p>` : ""}` : ""}
+${prog.length ? `<h3>Next performances</h3>${table(["Date", "Time", "Hall", "Troupe"], prog.map((p) => [esc(fmtDayY(p.date)), esc((p.time.match(/\d{1,2}:\d{2}/g) ?? []).join(" and ") || "See details"), esc(t.halls?.[p.hall] ?? p.hall), ja(p.troupe, esc)]), `Next performances: ${t.name}`, "en-prog")}${t.programNote ? `<p class="meta">${esc(t.programNote)}</p>` : ""}` : ""}${r.programNotice?.date >= today && String(r.programNotice.url ?? "").startsWith("https://") && r.programNotice.textEn ? `<p class="meta">${esc(r.programNotice.textEn)} <a href="${esc(r.programNotice.url)}" rel="noopener noreferrer" target="_blank" hreflang="ja">Official programme update (Japanese)</a></p>` : ""}
 <p><a class="btn ghost" href="/regular/${esc(r.id)}.html" hreflang="ja">Details in Japanese</a> <a class="btn ghost" href="${esc(r.url)}" rel="noopener" target="_blank" hreflang="ja">Official website (Japanese)</a></p>
 <p class="meta">Source: ${ja(r.source ?? "", esc)}. Checked: ${esc(r.checked ?? "")}.</p></section>`;
     };

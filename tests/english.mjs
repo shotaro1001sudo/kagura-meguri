@@ -80,7 +80,7 @@ export function englishTests({ ok, section, OUT }) {
   const later = evs.filter((e) => today && e.start.slice(0, 10) > today).map((e) => `/events/${e.id}.html`);
   ok(!!today && calRows.length > 0 && later.every((h) => calIds.includes(h)) && new Set(calIds).size === calIds.length, "英語の日程: 明日以降に始まる開催が、すべて1回ずつ載る", `${calRows.length}件 / 明日以降 ${later.length}件`);
   ok(calRows.get().every((r) => /^[A-Z][a-z]{2}, [A-Z][a-z]{2} \d{1,2}( - [A-Z][a-z]{2}, [A-Z][a-z]{2} \d{1,2})?$/.test(cal(r).find("th").text().trim())), "英語の日程: 日付は「Sat, Dec 5」の書式(複数日は範囲)");
-  ok(calRows.get().every((r) => /^(\d{2}:\d{2}(-\d{2}:\d{2})?|From \d{2}:\d{2}|TBA|See details)$/.test(cal(r).find("td").eq(0).text().trim())), "英語の日程: 時刻は「19:00」「19:00-21:00」「From 19:00」、分からなければ TBA");
+  ok(calRows.get().every((r) => /^(\d{2}:\d{2}(-\d{2}:\d{2})?|From \d{2}:\d{2}|\d{2}:\d{2}(?: \/ \d{2}:\d{2})+ \(separate shows\)|TBA|See details)$/.test(cal(r).find("td").eq(0).text().trim())), "英語の日程: 時刻は「19:00」「19:00-21:00」「From 19:00」、2回以上は別公演として併記、分からなければ TBA");
   ok(calRows.get().every((r) => /^[A-Za-z]*$/.test(cal(r).find("td").last().text().trim())), "英語の日程: 場所は英語の県名だけ");
   const monthIds = cal("main h2[id^='m-']").map((_, h) => cal(h).attr("id")).get();
   ok(monthIds.length > 0 && JSON.stringify(monthIds) === JSON.stringify([...monthIds].sort()), "英語の日程: 月の見出しは古い順", monthIds.join(","));

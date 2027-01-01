@@ -4718,12 +4718,18 @@
     "end": "2027-01-03T16:15",
     "fee": "",
     "url": "https://website.hankyu-dept.co.jp/honten/h/japanandme/",
-    "description": "阪急うめだ本店のお正月の催しで、伊勢大神楽の獅子が館内の各階をめぐります。9階 祝祭広場の階段下のイベントステージでは、12:30からと15:30からの2回(各回約45分)、神楽の披露と、無病息災を願う獅子の頭噛みが行われます。出演する社中は案内に書かれていません。出演者や内容は変わることがあると案内されています。",
-    "source": "阪急うめだ本店「Japan and me.」新春 伊勢大神楽",
-    "checked": "2026-11-30",
+    "description": "阪急うめだ本店のお正月の催しで、伊勢大神楽の山本春太夫組（山本勘太夫社中所属）が館内の各階をめぐります。9階 祝祭広場の階段下のイベントステージで、12:30からと15:30からの2回（各回約45分）、神楽の披露と、獅子の頭噛みが行われます。出演者や内容は変わる場合があります。観覧料金・予約の要否、座席は公式の公演案内に記載されていません。",
+    "source": "阪急うめだ本店「Japan and me.」新春 伊勢大神楽・伊勢大神楽講社「令和9年1月 総舞・公演情報」（12月18日付）",
+    "checked": "2027-01-02",
     "status": "published",
     "lat": 34.70209,
-    "lng": 135.49852
+    "lng": 135.49852,
+    "sessions": [
+      "12:30",
+      "15:30"
+    ],
+    "reservationStatus": "unknown",
+    "sourceUrl": "https://www.kandayuyamamoto.jp/info/post-13812/"
   },
   {
     "id": "npo-hiroshima-0f3c4fc0ee",
@@ -6634,5 +6640,59 @@
     "geoPrecision": "area",
     "geoSourceUrl": "https://www.sunlive.co.jp/shop/サンリブ五日市/",
     "geoChecked": "2026-12-31"
+  },
+  {
+    "id": "izumo-youmetown-hashikagura-2027",
+    "name": "ゆめタウン出雲 新春石見神楽（波子社中）",
+    "kagura": "石見神楽",
+    "prefecture": "島根県",
+    "city": "出雲市",
+    "venue": "ゆめタウン出雲 東館2階 太陽の広場",
+    "address": "大塚町650-1",
+    "start": "2027-01-03T11:00",
+    "sessions": [
+      "11:00",
+      "15:00"
+    ],
+    "fee": "観覧無料",
+    "reservationStatus": "unknown",
+    "url": "https://www.izumi.jp/tenpo/izumo/event/20261210-617243",
+    "description": "波子社中が11時と15時に石見神楽を舞います。入場はそれぞれ10時、14時からの予定です。演目は恵比寿と大蛇が予定されていますが、各回の割り当ては未発表で、演目が変わる場合もあります。混雑時は会場への入場が制限されることがあります。終演時刻・予約の要否・座席は未確認です。店舗には多目的トイレと車椅子貸出がありますが、公演時の観覧設備は未確認です。",
+    "source": "ゆめタウン出雲 公式イベント案内・アクセスガイド",
+    "sourceUrl": "https://www.izumi.jp/tenpo/izumo/access",
+    "checked": "2027-01-02",
+    "status": "published",
+    "lat": 35.377139,
+    "lng": 132.755009,
+    "geoPrecision": "area",
+    "geoSourceUrl": "https://www.izumi.jp/tenpo/izumo/access",
+    "geoChecked": "2027-01-02"
+  },
+  {
+    "id": "hiroshima-alpark-kaminakachoshi-2027",
+    "name": "アルパーク お正月神楽公演（上中調子神楽団）",
+    "kagura": "広島県の神楽",
+    "prefecture": "広島県",
+    "city": "広島市西区",
+    "venue": "アルパーク 西棟1階 センターコート",
+    "address": "井口明神1-16-1",
+    "start": "2027-01-03T11:00",
+    "sessions": [
+      "11:00",
+      "14:10"
+    ],
+    "fee": "",
+    "reservationStatus": "unknown",
+    "url": "https://www.alpark.jp/event/detail/280",
+    "description": "上中調子神楽団がアルパークのお正月まつりで舞います。1回目は11時から「紅葉狩」、2回目は14時10分から「八岐大蛇」です。15時からの写真撮影会は別企画で、先着50名、当日館内で1,000円以上購入のレシートが必要です。観覧料金・予約の要否・終演時刻・座席は未確認です。最寄り駅はJR新井口駅、広電商工センター入口駅です。施設に車椅子貸出がありますが、公演時の観覧設備は未確認です。",
+    "source": "アルパーク「お正月まつり」（12月8日付）・公式アクセス/サービス案内・広島市公開の西棟住所・広島県観光連盟「上中調子神楽団」",
+    "sourceUrl": "https://www.alpark.jp/access/",
+    "checked": "2027-01-02",
+    "status": "published",
+    "lat": 34.372464,
+    "lng": 132.39332,
+    "geoPrecision": "area",
+    "geoSourceUrl": "https://www.navitime.co.jp/poi?spot=06157-173",
+    "geoChecked": "2027-01-02"
   }
 ]
