@@ -213,4 +213,38 @@ export function eventSeoTests({ ok, section, build }) {
   const asa = (Array.isArray(L) ? L : L.events).find((e) => e.id === "npo-hiroshima-0cf097bb64");
   ok(asa && asa.titleName?.startsWith("あさひが丘神楽団") && asa.seoDesc?.includes("開演14:00") && asa.seoDesc.includes(asa.venue) && asa.start === "2026-11-15T14:00" && asa.description.includes("開演14:00"),
     "あさきた神楽公演: タイトルの先頭に「あさひが丘神楽団」、説明文に開演14:00と会場(開催データの時刻・公式の説明と一致)");
+  // 2027年正月: 同一会場同日2回は1件の開催にまとめ、時刻と追加出典を公開に反映する。
+  {
+    const out = "dist-test-jan3-2027";
+    try {
+      const b = build("data/events.json", out, { REGULAR_FILE: "data/regular.json", BUILD_NOW: "2027-01-02T07:00" });
+      ok(b.status === 0, "1/3公演の実データをビルドできる", (b.stderr ?? "").slice(0, 500));
+      if (b.status === 0) {
+        const detail = (id) => cheerio.load(read(join(out, "events", id + ".html")));
+        const check = (id, times, hall, words) => {
+          const $ = detail(id), txt = $("main").text();
+          ok(times.every(t => $(".when").text().includes(t)) && $(".when").text().includes("1日2回") && txt.includes(hall) && words.every(w => txt.includes(w)), "1/3公演の詳細: " + id);
+          const gcal = new URL($("a.tocal").attr("href"));
+          ok(gcal.searchParams.get("details").includes("2回") && times.every(t => gcal.searchParams.get("details").includes(t)), "1/3公演のGoogleカレンダー: " + id);
+          const ics = read(join(out, "events.ics")).split("BEGIN:VEVENT").find(part => part.includes("UID:" + id + "@")) ?? "";
+          ok(ics.includes("2回") && times.every(t => ics.includes(t)), "1/3公演のICS: " + id);
+          const en = cheerio.load(read(join(out, "en", "calendar.html")));
+          const enRow = en('a[href="/events/' + id + '.html"]').closest("tr").text();
+          ok(times.every(t => enRow.includes(t)) && enRow.includes("separate shows"), "英語日程: " + id);
+          const month = read(join(out, "month", "2027-01.html"));
+          const shogatsu = read(join(out, "shogatsu.html"));
+          ok(month.includes("/events/" + id + ".html") && shogatsu.includes("/events/" + id + ".html"), "1月・正月一覧: " + id);
+        };
+        check("izumo-youmetown-hashikagura-2027", ["11:00", "15:00"], "太陽の広場", ["10時", "14時", "観覧無料"]);
+        check("hiroshima-alpark-kaminakachoshi-2027", ["11:00", "14:10"], "センターコート", ["紅葉狩", "八岐大蛇", "撮影会"]);
+        check("umeda-hankyu-ise-daikagura-2027", ["12:30", "15:30"], "祝祭広場", ["山本春太夫組", "45分"]);
+        const $r = cheerio.load(read(join(out, "regular", "tojimura-kagura.html")));
+        const $en = cheerio.load(read(join(out, "en", "regular-shows.html")));
+        const url = "https://toujimura.com/archive/news/?id=230";
+        ok($r(".program").text().includes("滝夜叉姫") && $r('.program a[href="' + url + '"]').length === 1, "湯治村の演目変更と出典を日本語に表示", $r('.program').text().slice(-500));
+        ok($en('#tojimura-kagura a[href="' + url + '"]').length === 1 && $en('#tojimura-kagura').text().includes('Takiyasha-hime'), "湯治村の演目変更と出典を英語に表示", $en('#tojimura-kagura').text().slice(-500));
+      }
+    } finally { rmSync(out, { recursive: true, force: true }); }
+  }
+
 }

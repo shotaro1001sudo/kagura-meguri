@@ -1529,7 +1529,7 @@ const programTable = (r) => {
   return `<section class="program" aria-labelledby="program-h"><h2 id="program-h">公演日程(${esc(r.programSource ?? "公式の日程表")})</h2>
 <div class="tablewrap"><table class="program-table"><thead><tr><th scope="col">日付</th><th scope="col">時間</th><th scope="col">出演</th><th scope="col">会場</th></tr></thead><tbody>
 ${rows.map((p) => `<tr><td>${label(p.date)}</td><td>${esc(p.time ?? "")}</td><td>${esc(p.troupe)}</td><td>${esc(p.hall ?? "")}</td></tr>`).join("")}
-</tbody></table></div>${r.programNote ? `<p class="meta annotation">${esc(r.programNote)}</p>` : ""}</section>`;
+</tbody></table></div>${r.programNote ? `<p class="meta annotation">${esc(r.programNote)}</p>` : ""}${r.programNotice?.date >= today && HTTP_URL.test(r.programNotice.url ?? "") ? `<p class="meta program-notice">${esc(r.programNotice.text)} <a href="${esc(r.programNotice.url)}" rel="noopener noreferrer" target="_blank">公式の変更案内</a></p>` : ""}</section>`;
 };
 // 「予約と当日の流れ」(bookingFlow: { lead, steps: [{ t, d }] }): 予約の語で探して来た人に、予約が要るか・当日の受付・料金をページの最初に答える。
 // 受付の手順は共通の基本情報と公演説明のあとに置く。
