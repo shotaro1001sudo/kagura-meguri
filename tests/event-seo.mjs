@@ -241,7 +241,8 @@ export function eventSeoTests({ ok, section, build }) {
         const $r = cheerio.load(read(join(out, "regular", "tojimura-kagura.html")));
         const $en = cheerio.load(read(join(out, "en", "regular-shows.html")));
         const url = "https://toujimura.com/archive/news/?id=230";
-        ok($r(".program").text().includes("滝夜叉姫") && $r('.program a[href="' + url + '"]').length === 1 && $en('#tojimura-kagura a[href="' + url + '"]').length === 1 && $en("#tojimura-kagura").text().includes("Takiyasha-hime"), "湯治村の演目変更と出典を日英に表示");
+        ok($r(".program").text().includes("滝夜叉姫") && $r('.program a[href="' + url + '"]').length === 1, "湯治村の演目変更と出典を日本語に表示", $r('.program').text().slice(-500));
+        ok($en('#tojimura-kagura a[href="' + url + '"]').length === 1 && $en('#tojimura-kagura').text().includes('Takiyasha-hime'), "湯治村の演目変更と出典を英語に表示", $en('#tojimura-kagura').text().slice(-500));
       }
     } finally { rmSync(out, { recursive: true, force: true }); }
   }
