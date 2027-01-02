@@ -112,6 +112,7 @@ const dateText = (e, withYear = false) => {
 /** 開催の時刻(分からなければ TBA。日をまたぐ開催は始まりだけ) */
 const timeText = (e) => {
   if (e.timeUnknown) return e.timeNoticeEn ? `TBA — ${e.timeNoticeEn}` : "TBA";
+  if (e.timeNoticeEn) return e.timeNoticeEn;
   if (e.sessions?.length > 1) return e.sessions.join(" / ") + " (separate shows)";
   const t = (s) => (s && s.length > 10 ? s.slice(11, 16) : "");
   const a = t(e.start), b = e.end && e.end.slice(0, 10) === e.start.slice(0, 10) ? t(e.end) : "";
