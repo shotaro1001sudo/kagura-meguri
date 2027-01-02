@@ -21,6 +21,10 @@ export function calendarNotice(event) {
     const text = `${event.sessions.length}回公演です(${event.sessions.map((s) => (/[〜~]/.test(s) ? s : `${s}〜`)).join('、')})。この予定は初回の開始から最終回の終了までをまとめたもので、続けての上演ではありません。`;
     return { suffix: `(${event.sessions.length}回公演)`, text, short: text };
   }
+  if (event.timeNotice) {
+    const text = event.timeNotice;
+    return { suffix: '(時刻は主催者案内の予定・他案内と相違あり)', text, short: text };
+  }
   if (event.endEstimated) {
     const text = '終演は' + event.end.slice(11, 16) + 'の予定です。進行により前後することがあります。';
     return { suffix: '(終演予定)', text, short: text };
