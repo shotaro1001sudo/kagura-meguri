@@ -6765,5 +6765,26 @@
     "geoPrecision": "area",
     "geoSourceUrl": "https://geoshape.ex.nii.ac.jp/nrct-poi/resource/24/240000098500.html",
     "geoChecked": "2027-01-02"
+  },
+  {
+    "id": "yunotsu-shinshun-kagura-2027",
+    "name": "温泉津温泉 新春神楽（温泉津舞子連中）",
+    "kagura": "石見神楽",
+    "prefecture": "島根県",
+    "city": "大田市",
+    "venue": "龍御前神社",
+    "address": "温泉津町温泉津イ736",
+    "start": "2027-01-03T11:00",
+    "end": "2027-01-03T16:00",
+    "fee": "入場無料",
+    "reservationStatus": "not_required",
+    "url": "https://yunotsu-meguri.jp/introduce/yokagura/",
+    "description": "温泉津温泉の龍御前神社で、石見神楽温泉津舞子連中による新春神楽が行われます。開場は10時30分、公演は11時から16時まで。予約は不要で、入場無料です。屋台の出店も予定されていますが、雨の場合は屋台はありません。公演自体の中止を示す条件ではありません。通常の土曜夜神楽とは別の新春公演です。演目、座席の形態、段差、車いすでの当日観覧対応は未確認です。予定が変わる場合があるため、お出かけ前に主催者の最新情報をご確認ください。",
+    "source": "温泉津温泉旅館組合「温泉津温泉 夜神楽 2027（令和9）年予定表」",
+    "checked": "2027-01-02",
+    "status": "published",
+    "lat": 35.10196,
+    "lng": 132.35207,
+    "geoPrecision": "area"
   }
 ]
