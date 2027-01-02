@@ -151,7 +151,7 @@ const whenOf = (e) => {
   const endDay = ed && ed !== sd ? dayLabel(ed, ed.slice(0, 4) !== sd.slice(0, 4)) : "";
   if (e.timeUnknown) return `${dayLabel(sd)}${endDay ? `〜${endDay}` : ""} ${TIME_UNKNOWN}`;
   if (e.sessions?.length) return `${dayLabel(sd)} ${hm(e.sessions.join("、"))}(1日${e.sessions.length}回)`;
-  return `${dayLabel(sd)} ${hm(e.start.slice(11, 16))}〜${e.end ? (endDay ? `${endDay} ${hm(e.end.slice(11, 16))}` : hm(e.end.slice(11, 16))) : ""}`;
+  return `${dayLabel(sd)} ${hm(e.start.slice(11, 16))}〜${e.end ? (endDay ? `${endDay} ${hm(e.end.slice(11, 16))}` : hm(e.end.slice(11, 16))) : ""}${e.endEstimated ? "(終演予定)" : ""}`;
 };
 // 日付と曜日・時刻の範囲を、行の途中で割らない(文字は変えず、改行しない組にするだけ。エスケープ済みの文に使う)
 const NOWRAP_RE = /\d{4}年\d{1,2}月\d{1,2}日(?:\([日月火水木金土]\))?|\d{1,2}月\d{1,2}日(?:\([日月火水木金土]\))?(?:〜\d{1,2}日)?|\d{1,2}:\d{2}(?:〜(?:\d{1,2}:\d{2})?)?/g;
@@ -627,7 +627,7 @@ const TIME_UNKNOWN = "時刻未確認";
 const ANNUAL = "例年の日程";
 const ANNUAL_NOTE = "例年の日程による掲載。公式の発表をご確認ください";
 const isAnnual = (e) => e.dateBasis === "annual";
-const startTimes = (e) => hm(e.sessions?.length ? e.sessions.map((x) => x.slice(0, 5) + "〜").join("・") : `${e.start.slice(11, 16)}〜`);
+const startTimes = (e) => hm(e.sessions?.length ? e.sessions.map((x) => x.slice(0, 5) + "〜").join("・") : `${e.start.slice(11, 16)}〜`) + (e.endEstimated && e.end ? e.end.slice(11, 16) + "(終演予定)" : "");
 // 一覧カードの会場・料金・予約: 分かっている項目だけを出す(会場は常に。分からなければ「未確認」)。出典・確認日は開催ページで見せる
 // venueOnly: 終わった開催のカード(料金・予約は、その年のもので、次の回の案内にならないため出さない。検索の「終了した開催」と同じ)
 const cardFacts = (e, { venueOnly = false } = {}) => {
@@ -663,7 +663,7 @@ const card = (e, h = "h3", withFacts = true, withTag = true, { past = false, com
   const p = parts(e.start);
   return `<div class="card${past ? " past" : ""}"><div class="date"><small>${p.mo}月</small><b>${p.d}</b><small>${WD[p.wd]}曜</small></div><div>
 <${h}><a href="/events/${e.id}.html">${namePh(e.name)}</a></${h}>
-<div class="meta">${sepList([sameSeries(e).length ? '<span class="rep">定例開催</span>' : "", isAnnual(e) ? ANNUAL : "", e.timeUnknown ? TIME_UNKNOWN : nobr(startTimes(e)), placePh(e.prefecture, e.city), !withFacts && e.fee ? esc(shortFee(e.fee)) : ""])}</div>
+<div class="meta">${sepList([sameSeries(e).length ? '<span class="rep">定例開催</span>' : "", isAnnual(e) ? ANNUAL : "", e.timeUnknown ? TIME_UNKNOWN : nobr(startTimes(e)), placePh(e.prefecture, e.city), e.ticketNote ? esc(e.ticketNote) : "", !withFacts && e.fee ? esc(shortFee(e.fee)) : ""])}</div>
 ${withFacts ? cardFacts(e, { venueOnly: past || compact }) : ""}${otherDates(e, others)}${past ? `<p class="meta past-note">${+e.start.slice(0, 4)}年の開催(終了)</p>` : ""}${withTag ? kaguraTag(e.kagura) : ""}</div></div>`;
 };
 // 休演の時期(秋祭りの間など)は、曜日の決まりだけを見せると、いつでも観られると誤解されるため、「休演中」と次の公演日を出す
@@ -831,7 +831,7 @@ rmSync(OUT, { recursive: true, force: true });
 write(`dist${editionPath}`, edition);
 
 // クライアント用の軽量データ (地図・日付と場所の検索)
-const lite = events.map((e) => { const { id, name, kagura, prefecture, city, venue, description, start, end, sessions, lat, lng, fee, timeUnknown } = e; return { id, name, kagura, prefecture, city, venue, description, reservation: reservationLabel(e), start, end, sessions, lat, lng, fee, timeUnknown, ...(isAnnual(e) ? { annual: true } : {}), up: isUpcoming(e) }; });
+const lite = events.map((e) => { const { id, name, kagura, prefecture, city, venue, description, start, end, sessions, lat, lng, fee, timeUnknown } = e; return { id, name, kagura, prefecture, city, venue, description, reservation: reservationLabel(e), start, end, endEstimated: e.endEstimated, ticketNote: e.ticketNote, sessions, lat, lng, fee, timeUnknown, ...(isAnnual(e) ? { annual: true } : {}), up: isUpcoming(e) }; });
 write("dist/events.json", JSON.stringify(lite));
 // badge: カードの日付の段に出す一文字(毎・土など。休演中は「休演中」)。地図の「現在地から近い開催」のカードで使う
 write("dist/regular.json", JSON.stringify(regular.map((r) => { const { id, name, kagura, prefecture, city, venue, schedule, lat, lng } = r; return { id, name, kagura, prefecture, city, venue, schedule, lat, lng, badge: regPause(r) ? "休演中" : r.badge || "毎" }; })));
@@ -1076,7 +1076,7 @@ function draw(){
   function rows(xs){var o='',tot=TOT;xs.forEach(function(x,i){o+=row(x);if(strips.length&&(i+1)%EVERY===0&&i+1<xs.length){var k=K++,its=xs.slice(i+1-EVERY,i+1).map(function(y){return{prefecture:y.prefecture,city:y.city,day:y.start.slice(0,10),id:y.id}}),h=inlistLead(its,k,tot,LO)[0]||'',s=strips[k<THEMES?k:THEMES+(k-THEMES)%Math.max(1,strips.length-THEMES)],v=s?(h?s.l:s.b):'';if(v)o+='<li class="pr-li">'+v.replace(/@N@/g,String(k+1)).replace('@LEAD@',function(){return h})+'</li>'}});return o}
   // 時刻が未確認なら、内部の仮の開始時刻は出さない。
   function row(x){var d=new Date(+x.start.slice(0,4),+x.start.slice(5,7)-1,+x.start.slice(8,10));
-    return '<li class="card'+(x.up?'':' past')+'"><div class="date"><small>'+(d.getMonth()+1)+'月</small><b>'+d.getDate()+'</b><small>'+WD[d.getDay()]+'曜</small></div><div><h3><a href="/events/'+esc(x.id)+'.html">'+esc(x.name)+'</a></h3><p class="hit-when">'+esc([x.prefecture,x.city].filter(Boolean).join(' '))+'　'+esc(x.timeUnknown?(x.annual?'例年の日程・':'')+'時刻未確認':(x.sessions||[]).length?x.sessions.join('・'):x.start.slice(11,16))+'</p><div class="meta event-facts"><div><span class="k">会場:</span><span>'+(x.venue?esc(x.venue):'<span class="tbd">未確認</span>')+'</span></div></div>'+(x.up?'':'<p class="meta past-note">'+(+x.start.slice(0,4))+'年の開催(終了)</p>')+'</div></li>'}
+    return '<li class="card'+(x.up?'':' past')+'"><div class="date"><small>'+(d.getMonth()+1)+'月</small><b>'+d.getDate()+'</b><small>'+WD[d.getDay()]+'曜</small></div><div><h3><a href="/events/'+esc(x.id)+'.html">'+esc(x.name)+'</a></h3><p class="hit-when">'+esc([x.prefecture,x.city].filter(Boolean).join(' '))+'　'+esc(x.timeUnknown?(x.annual?'例年の日程・':'')+'時刻未確認':(x.sessions||[]).length?x.sessions.join('・'):x.start.slice(11,16)+(x.endEstimated && x.end?'〜'+x.end.slice(11,16)+'(終演予定)':''))+(x.ticketNote?'<br>'+esc(x.ticketNote):'')+'</p><div class="meta event-facts"><div><span class="k">会場:</span><span>'+(x.venue?esc(x.venue):'<span class="tbd">未確認</span>')+'</span></div></div>'+(x.up?'':'<p class="meta past-note">'+(+x.start.slice(0,4))+'年の開催(終了)</p>')+'</div></li>'}
   cnt.textContent=failed?'開催情報を読み込めませんでした。時間をおいて再読み込みしてください。':!loaded?'読み込んでいます…':withPast&&all.length?'これからの開催 '+hit.length+'件・終了した開催 '+done.length+'件':hit.length?'当てはまる開催 '+hit.length+'件':'条件に合う日付付きの公演情報はありません。キーワードや期間を変えてみてください。'+(withPast?'':'終わった開催は「終了した開催も含める」で探せます。');
   var weekendEmpty=loaded&&!failed&&!all.length&&!words.length&&when==='weekend';
   document.getElementById('weekend-empty').hidden=!weekendEmpty;

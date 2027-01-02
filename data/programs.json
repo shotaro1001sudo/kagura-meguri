@@ -362,15 +362,19 @@
       "event": "rcc-soshun-kagura-2027-02-28",
       "nameEn": "RCC Early Spring Kagura Festival 2027",
       "venueEn": "Hiroshima Bunka Gakuen HBG Hall, Hiroshima",
-      "checked": "2026-12-23",
+      "checked": "2027-01-02",
       "refs": [
+        {
+          "name": "IRAW by RCC「2027年RCC早春神楽共演大会」",
+          "url": "https://iraw.rcc.jp/topics/articles/38297"
+        },
         {
           "name": "RCC文化センター「2027年RCC早春神楽共演大会」",
           "url": "https://www.rccbc.co.jp/event/news/20261109.html"
         }
       ],
-      "rules": "ホールの中での飲食、撮影、録画、録音はできません。",
-      "rulesEn": "No eating, drinking, photography, video or sound recording inside the hall.",
+      "rules": "17時30分終演予定です。前売券の販売は2月21日までです。以降は当日券のみとなります。販売状況は主催者にご確認ください。ホールの中での飲食、撮影、録画、録音はできません。",
+      "rulesEn": "The show is scheduled to end at 17:30. Advance sales end February 21. After that, only same-day tickets are offered, subject to availability. No eating, drinking, photography, video or sound recording inside the hall.",
       "items": [
         {
           "play": "神降し",
