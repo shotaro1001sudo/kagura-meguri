@@ -78,8 +78,8 @@
     "description": "Iwami Kagura is performed mainly on Saturday evenings at the kagura hall of Arifuku Onsen. On 22 August, it is performed on the stage of the Arifuku Onsen summer festival."
   },
   "yunotsu-yokagura": {
-    "checked": "2026-12-13",
-    "basis": "eacd6c3745c0",
+    "checked": "2027-01-02",
+    "basis": "59a031341779",
     "name": "Yunotsu Onsen Night Kagura (Tatsunogozen Shrine)",
     "venue": "Tatsunogozen Shrine",
     "place": "Oda, Shimane",
@@ -87,7 +87,8 @@
     "season": "All year (April 2026 to March 2027)",
     "fee": "2,000 yen (children also pay for a seat).",
     "booking": "Advance booking is required. See the official schedule for current booking details.",
-    "description": "Iwami Kagura is performed on selected Saturday evenings at Tatsunogozen Shrine in Yunotsu Onsen."
+    "description": "Iwami Kagura is performed on selected Saturday evenings at Tatsunogozen Shrine in Yunotsu Onsen. The Setsubun performance on January 30, 2027 runs from 19:00 to 22:00. Admission is free and no booking is required.",
+    "closed": "Aug 8, Aug 15, Dec 26 and Jan 2. On Jan 30 the Setsubun festival replaces the regular show."
   },
   "tojimura-kagura": {
     "checked": "2026-11-24",
