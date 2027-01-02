@@ -1,5 +1,5 @@
 // 開催: 一覧(掲載中・保留・終了・取り下げ)、追加・編集、取り下げ・再掲載、保留の掲載・却下。
-// 開催データを変える操作は、保存と同時にサイトへ送る(公開)。だから、押す前に確認の画面を出す
+// 開催データを変える操作は、保存して、少したってからまとめてサイトへ送る(公開)。だから、押す前に確認の画面を出す
 import { h, $, S, view, render, call, toast, fail, confirmBox, openForm, field, input, badge, seg, ext, pageUrl, when, jpDate, nowJst, daysSince, note, icon, busy, empty } from "./ui.js";
 import { nearKinds } from "./kinds.js";
 import { RESERVATION } from "./evdraft.js";
@@ -28,14 +28,18 @@ const timeText = (e) => e.timeUnknown ? (isAnnual(e) ? "例年の日程" : "時�
 // 保存のあとの、公開(サイトへ送る)の結果を知らせる。失敗の知らせは、閉じるまで消さない
 export function published(r, what) {
   const p = r.publish;
+  // まとめて送る(保存はすぐ。最後の操作から少したったら、たまった分を1回で送る)
+  if (p?.queued) return toast(`${what}。${p.count > 1 ? `ほかの ${p.count - 1} 件と` : ""}${pubWhen(p.dueAt)}にまとめてサイトに送ります`);
   const geo = r.geocode ? "\n" + r.geocode.split("\n").filter((l) => /^(OK|NG|--)/.test(l)).join("\n") : "";
   if (!p || p.ok) return toast(`${what}。サイトに送りました(数分後に表示が変わります)${geo}`);
   const step = { build: "サイトを作る確認で、問題が見つかりました", test: "開催データの検査で、問題が見つかりました(このまま送ると、サイトの公開が止まります)", geo: "地図の位置が見つからない開催があります(このまま送ると、サイトの公開が止まります)。開催を開いて、市区町村は「〇〇市」までにし、番地は「番地までの住所」の欄に入れて保存し直してください", commit: "変更を記録できませんでした", push: "GitHub に送れませんでした" }[p.step] || "公開できませんでした";
   toast(`${what}が、サイトにはまだ出ていません。${step}。\n保存はできています。画面の上の「もう一度公開する」で、やり直せます。\n${(p.log || "").split("\n").slice(-4).join("\n")}`, { bad: true, keep: true });
 }
-const sending = () => toast("保存して、サイトに送っています…(数十秒かかることがあります)", { busy: true });
+// まとめて送る時刻(画面の時計で「◯時◯分ごろ」)
+export const pubWhen = (iso) => { const d = new Date(iso); return isNaN(d) ? "まもなく" : `${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")} ごろ`; };
+const sending = () => toast("保存しています…", { busy: true });
 export async function republish(ev) {
-  try { await busy(ev?.currentTarget, "公開しています…", async () => { const r = await call("/api/publish", {}); published(r, "変更を送りました"); }); render(); }
+  try { await busy(ev?.currentTarget, "サイトに送っています…(数十秒)", async () => { const r = await call("/api/publish", {}); published(r, r.publish?.count ? `${r.publish.count} 件の変更をサイトに送りました` : "変更を送りました"); }); render(); }
   catch (err) { fail(err); }
 }
 
@@ -49,8 +53,8 @@ export async function rejectEvent(e) {
 export async function setEventStatus(e, status) {
   const off = status === "withdrawn";
   if (!(await confirmBox(off
-    ? { title: "この開催を取り下げますか?", body: `「${e.name}」(${when(e)})`, danger: true, ok: "取り下げる", points: [["site", "すぐにサイトに送り、数分後に、一覧からもページからも外れます。"], ["undo", "「開催」の「取り下げ」の一覧から、「再掲載」で戻せます。"]] }
-    : { title: "この開催を、もう一度掲載しますか?", body: `「${e.name}」(${when(e)})`, ok: "再掲載する", points: [["site", "すぐにサイトに送り、数分後に表示されます。"], ["undo", "「取り下げ」で、また外せます。"]] }))) return;
+    ? { title: "この開催を取り下げますか?", body: `「${e.name}」(${when(e)})`, danger: true, ok: "取り下げる", points: [["site", "保存して、少したってから(ほかの変更とまとめて)サイトに送ります。数分後に、一覧からもページからも外れます。"], ["undo", "「開催」の「取り下げ」の一覧から、「再掲載」で戻せます。"]] }
+    : { title: "この開催を、もう一度掲載しますか?", body: `「${e.name}」(${when(e)})`, ok: "再掲載する", points: [["site", "保存して、少したってから(ほかの変更とまとめて)サイトに送ります。数分後に表示されます。"], ["undo", "「取り下げ」で、また外せます。"]] }))) return;
   sending();
   try { const r = await call("/api/events/status", { id: e.id, status }); published(r, off ? "取り下げました" : "掲載に戻しました"); render(); }
   catch (err) { fail(err); }
@@ -96,7 +100,7 @@ export function eventsView() {
   const search = h("input", { type: "search", id: "ev-q", placeholder: "名称・地域・会場", value: view.evQuery,
     oninput: (ev) => { view.evQuery = ev.target.value; view.evLimit = 40; $("#ev-list").replaceWith(listBox()); } }); // 一覧だけを描き直す(入力の途中で、欄が作り直されないように)
   return [
-    h("p", { class: "lead" }, "サイトに載せる開催の一覧です。追加・編集・取り下げは、保存と同時にサイトへ送ります。"),
+    h("p", { class: "lead" }, "サイトに載せる開催の一覧です。追加・編集・取り下げは、保存して、少したってからまとめてサイトへ送ります。"),
     h("div", { class: "toolbar" },
       h("div", { class: "f inline" }, h("label", { for: "ev-q" }, "絞り込む"), search),
       h("button", { class: "btn primary", onclick: () => openEditor(null) }, icon("plus"), "開催を追加する")),
@@ -169,7 +173,7 @@ export function openEditor(e, item, opts = {}) {
   ];
   const okText = posting ? "掲載する(サイトに出ます)" : "保存する(サイトに送ります)";
   openForm({
-    title: posting ? "内容を確かめて掲載する" : e ? "開催を編集する" : "開催を追加する", body, ok: okText, busyText: "保存して、サイトに送っています…(数十秒かかります)", map: { start: "date", end: "endtime" },
+    title: posting ? "内容を確かめて掲載する" : e ? "開催を編集する" : "開催を追加する", body, ok: okText, busyText: "保存しています…", map: { start: "date", end: "endtime" },
     onSubmit: async () => {
       const v = (id) => $("#f-" + id).value.trim();
       const annualOn = $("#f-annual").checked, unknown = annualOn || $("#f-timeUnknown").checked, date = v("date");

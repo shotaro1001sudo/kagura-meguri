@@ -62,7 +62,7 @@ export function restartViaStartCmd() {
 /**
  * サーバーを起動する。テストでは root(作業用のコピー)・fetchMails(偽のメール取得)・geocode・publisher(コミットと push)を差し替える。
  */
-export function startAdmin({ root = process.cwd(), port = 4300, fetchMails = fetchFormMails, fetchReplies = fetchLeadReplies, geocode = runGeocode, today = todayJst, publisher = publish, pending = pendingChanges, commitIds = mentionedIds, repoUrl = repoWebUrl, phoneHost = detectPhoneHost, tasks = loadTasks, sync = syncMain, autoChanged = autoDataChanged, refreshHours = loadLocal(root).refreshHours ?? 3, now = () => Date.now(), runs = loadRuns, siteCheck = checkSite, reviewIssues = loadReviewIssues, vcFetch = globalThis.fetch, codeDirs = CODE_DIRS, canRestart = process.platform === "win32" && process.env.KAGURA_ADMIN_START === "1", restarter = () => { restartViaStartCmd(); setTimeout(() => process.exit(0), 300); }, writeSnapshots = true } = {}) {
+export function startAdmin({ root = process.cwd(), port = 4300, fetchMails = fetchFormMails, fetchReplies = fetchLeadReplies, geocode = runGeocode, today = todayJst, publisher = publish, pending = pendingChanges, commitIds = mentionedIds, repoUrl = repoWebUrl, phoneHost = detectPhoneHost, tasks = loadTasks, sync = syncMain, autoChanged = autoDataChanged, refreshHours = loadLocal(root).refreshHours ?? 3, now = () => Date.now(), runs = loadRuns, siteCheck = checkSite, reviewIssues = loadReviewIssues, vcFetch = globalThis.fetch, codeDirs = CODE_DIRS, publishDelayMs = (loadLocal(root).publishDelaySec ?? 120) * 1000, canRestart = process.platform === "win32" && process.env.KAGURA_ADMIN_START === "1", restarter = () => { restartViaStartCmd(); setTimeout(() => process.exit(0), 300); }, writeSnapshots = true } = {}) {
   const token = randomBytes(24).toString("hex");
   // 起動したときのプログラム。変わったかは、画面を読み込むたびに比べる(ファイルの一覧と日時だけなので軽い)
   const bootStamp = codeStamp(codeDirs);
@@ -108,7 +108,9 @@ export function startAdmin({ root = process.cwd(), port = 4300, fetchMails = fet
       plan: loadPlan(root, today()), planStatus: PLAN_STATUS, manualFields: MANUAL_FIELDS, tasks: safeTasks({}), pipeline: pipelineState(),
       earnings: earningsStatus(root, { local, today: today(), nowMs: now() }),
       kaguraKinds: kaguraKinds(root), kaguraGaps: kaguraGaps(root), eventGaps: eventGaps(root),
-      refresh: { last: lastRefresh, hours: refreshHours }, codeChanged: codeStamp(codeDirs) !== bootStamp, canRestart };
+      refresh: { last: lastRefresh, hours: refreshHours }, codeChanged: codeStamp(codeDirs) !== bootStamp, canRestart,
+      publishQueue: { count: pub.items.length, items: [...pub.items], dueAt: pub.dueAt, running: pub.running, delaySec: Math.round(publishDelayMs / 1000),
+        last: pub.last && { ok: pub.last.ok, step: pub.last.step ?? null, log: pub.last.ok ? "" : String(pub.last.log ?? "").slice(-1500), at: pub.last.at, count: pub.last.items.length, geocode: pub.last.geocode || "" } } };
   };
 
   // 営業の台帳(analytics/pipeline.json)。KPI の目標は plan.json から
@@ -188,8 +190,37 @@ export function startAdmin({ root = process.cwd(), port = 4300, fetchMails = fet
   // 予定タスク(読むだけ)。読めなくても、ほかの画面は使えるように
   const safeTasks = (o) => { try { return tasks(o); } catch (err) { return { found: true, error: `予定タスクを読めませんでした(${err.message})`, tasks: [] }; } };
 
-  // 開催データを変えた操作は、そのままコミットして push する(数分後にサイトに反映)
-  const release = (what, e) => publisher(root, `data(admin): ${what}: ${e.name}`).catch((err) => ({ ok: false, step: "push", log: err.message }));
+  // 開催データを変えた操作の公開(コミットと push。数分後にサイトに反映)。
+  // 2026-12-21 運営者の決定: 保存のたびに待たせない。保存はすぐ返し、最後の操作から publishDelayMs(既定 2分。admin.local.json の
+  // publishDelaySec で変えられる)たったら、たまった分を1回の確認(ビルド・データのテスト・位置)と1回のコミットで送る。0 なら、これまでどおり保存のたびに送る
+  const pub = { items: [], timer: null, dueAt: null, running: false, last: null };
+  const clearQueue = () => { clearTimeout(pub.timer); pub.timer = null; pub.dueAt = null; pub.items = []; };
+  const flush = () => serial(async () => {
+    const items = pub.items;
+    clearQueue();
+    pub.running = true;
+    try {
+      // 位置(緯度経度)のない掲載中の開催があれば、先に付ける(なければ、公開の確認で止まる)
+      const noGeo = loadEvents(root).some((e) => e.status === "published" && (e.lat == null || e.lng == null));
+      const geo = noGeo ? await Promise.resolve().then(() => geocode(root)).catch((err) => err.message) : "";
+      const message = items.length === 1 ? `data(admin): ${items[0]}` : items.length ? `data(admin): ${items.length}件の変更\n\n${items.map((x) => `- ${x}`).join("\n")}` : "data(admin): 管理者用ページの変更";
+      const r = await Promise.resolve().then(() => publisher(root, message)).catch((err) => ({ ok: false, step: "push", log: err.message }));
+      pub.last = { ...r, at: new Date(now()).toISOString(), items, geocode: geo };
+      return { ...r, geocode: geo, count: items.length };
+    } finally { pub.running = false; }
+  });
+  const release = async (what, e) => {
+    const label = `${what}: ${e.name}`;
+    if (!(publishDelayMs > 0)) return publisher(root, `data(admin): ${label}`).catch((err) => ({ ok: false, step: "push", log: err.message }));
+    pub.items.push(label);
+    clearTimeout(pub.timer);
+    pub.dueAt = new Date(now() + publishDelayMs).toISOString();
+    pub.timer = setTimeout(() => flush().catch(() => {}), publishDelayMs);
+    pub.timer.unref?.();
+    return { queued: true, dueAt: pub.dueAt, count: pub.items.length };
+  };
+  // 下書きの公開など、その場で送るもの: 送れたら、たまっていた開催データの変更も一緒に送られている(開催データのファイルごとコミットするため)
+  const direct = (r) => { if (r?.ok && pub.items.length) { pub.last = { ...r, at: new Date(now()).toISOString(), items: pub.items, geocode: "" }; clearQueue(); } return r; };
 
   const api = {
     "GET /api/state": () => state(),
@@ -201,7 +232,8 @@ export function startAdmin({ root = process.cwd(), port = 4300, fetchMails = fet
     "GET /api/tasks": () => safeTasks({ runs: true }),
 
     // 反映に失敗したときの、やり直し
-    "POST /api/publish": () => serial(async () => ({ publish: await publisher(root, "data(admin): 管理者用ページの変更"), state: await state() })),
+    // たまっている変更を、いますぐ送る(「いますぐ送る」「もう一度公開する」)
+    "POST /api/publish": async () => ({ publish: await flush(), state: await state() }),
 
     "POST /api/fetch-mail": () => serial(async () => {
       const r = await readMail();
@@ -218,11 +250,11 @@ export function startAdmin({ root = process.cwd(), port = 4300, fetchMails = fet
     }),
 
     // 管理者用ページを開き直す(ショートカットから起動したときだけ)。保存・公開の途中では止めない
-    "POST /api/restart": () => serial(async () => {
+    "POST /api/restart": async () => (pub.items.length ? flush().catch(() => {}) : null, serial(async () => {
       if (!canRestart) return [400, { error: "この起動の仕方では、画面から開き直せません。黒い画面を閉じて、デスクトップのショートカットから開いてください。" }];
       setTimeout(restarter, 200);
       return { ok: true };
-    }),
+    })),
 
     // いますぐ更新(定期の更新と同じ)
     "POST /api/refresh": async () => ({ refresh: await refresh("手動"), state: await state() }),
@@ -241,7 +273,7 @@ export function startAdmin({ root = process.cwd(), port = 4300, fetchMails = fet
       if (approving) delete r.event.holdReasons;
       saveEvents(root, events);
       if (item) { item.eventId = r.event.id; setInboxStatus(item, "published", today()); saveInbox(root, box); }
-      const geo = r.event.lat ? "" : await geocode(root);
+      const geo = r.event.lat || publishDelayMs > 0 ? "" : await geocode(root); // まとめて送るときは、送る前に付ける
       const pub = await release(item ? "掲載(申請)" : approving ? "掲載(保留)" : body.originalId ? "編集" : "追加", r.event);
       return { saved: r.event.id, geocode: geo, publish: pub, state: await state() };
     }),
@@ -264,9 +296,9 @@ export function startAdmin({ root = process.cwd(), port = 4300, fetchMails = fet
       const kind = String(body.kind ?? "");
       let applied;
       try { applied = applyDraft(root, kind); } catch (err) { return [400, { error: err.message }]; }
-      const pub = await publisher(root, `data(admin): 神楽の解説: ${kind}`, { check: "full" }).catch((err) => ({ ok: false, step: "push", log: err.message }));
-      if (!pub.ok && ["build", "test", "geo"].includes(pub.step)) applied.undo(pub.log);
-      return { kind, publish: pub, state: await state() };
+      const r = direct(await publisher(root, `data(admin): 神楽の解説: ${kind}`, { check: "full" }).catch((err) => ({ ok: false, step: "push", log: err.message })));
+      if (!r.ok && ["build", "test", "geo"].includes(r.step)) applied.undo(r.log);
+      return { kind, publish: r, state: await state() };
     }),
     "POST /api/kagura/redo": (body) => serial(async () => {
       try { redoDraft(root, String(body.kind ?? ""), String(body.note ?? "").slice(0, 1000), today()); } catch (err) { return [404, { error: err.message }]; }
@@ -277,9 +309,9 @@ export function startAdmin({ root = process.cwd(), port = 4300, fetchMails = fet
       const id = String(body.id ?? "");
       let applied;
       try { applied = applyEventDraft(root, id); } catch (err) { return [400, { error: err.message }]; }
-      const pub = await publisher(root, `data(admin): 開催の説明: ${applied.event.name}`).catch((err) => ({ ok: false, step: "push", log: err.message }));
-      if (!pub.ok && ["build", "test", "geo"].includes(pub.step)) applied.undo(pub.log);
-      return { id, event: applied.event, publish: pub, state: await state() };
+      const r = direct(await publisher(root, `data(admin): 開催の説明: ${applied.event.name}`).catch((err) => ({ ok: false, step: "push", log: err.message })));
+      if (!r.ok && ["build", "test", "geo"].includes(r.step)) applied.undo(r.log);
+      return { id, event: applied.event, publish: r, state: await state() };
     }),
     "POST /api/event-draft/redo": (body) => serial(async () => {
       try { redoEventDraft(root, String(body.id ?? ""), String(body.note ?? "").slice(0, 1000), today()); } catch (err) { return [404, { error: err.message }]; }
@@ -492,7 +524,7 @@ export function startAdmin({ root = process.cwd(), port = 4300, fetchMails = fet
     const listen = (p) => server.listen(p, "127.0.0.1");
     server.once("error", (err) => { if (err.code === "EADDRINUSE" && port !== 0) { server.once("error", reject); listen(0); } else reject(err); });
     server.once("listening", () => resolve({ server, token, url: `http://127.0.0.1:${server.address().port}/`, phoneReady, refresh, snapshot }));
-    server.on("close", () => { clearInterval(timer); clearTimeout(first); });
+    server.on("close", () => { clearInterval(timer); clearTimeout(first); clearTimeout(pub.timer); });
     listen(port);
   });
 }

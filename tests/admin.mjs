@@ -260,7 +260,8 @@ export async function adminTests({ ok, section }) {
   const CODE = join(ROOT, "fake-admin-code");
   mkdirSync(CODE, { recursive: true }); writeFileSync(join(CODE, "a.mjs"), "export const v = 1;\n"); writeFileSync(join(CODE, "note.txt"), "x");
   const restarts = { n: 0 };
-  const { server, token, url } = await startAdmin({ codeDirs: [CODE], canRestart: true, restarter: () => { restarts.n++; }, reviewIssues: async () => { fakeIssues.calls++; return fakeIssues.v; }, root: ROOT, port: 0, today: () => "2026-10-10", geocode: async () => "OK  stub",
+  // ここでは、保存のたびに送る(publishDelayMs: 0)ときを確かめる。まとめて送るときは、下の「まとめて送る」で
+  const { server, token, url } = await startAdmin({ publishDelayMs: 0, codeDirs: [CODE], canRestart: true, restarter: () => { restarts.n++; }, reviewIssues: async () => { fakeIssues.calls++; return fakeIssues.v; }, root: ROOT, port: 0, today: () => "2026-10-10", geocode: async () => "OK  stub",
     publisher: async (root, msg, opts) => { published.push(msg); publishOpts.push(opts ?? null); return pubNext.v ?? { ok: true, commit: "abc1234" }; }, autoChanged: async () => autoFlag.v, pending: async () => ({ uncommitted: false, unpushed: 0 }),
     commitIds: async () => ["SEO-20261001-1"], repoUrl: async () => "https://github.com/o/r", phoneHost: async () => "pc.tail-test.ts.net", tasks: (o) => loadTasks({ file: TF, now: NOW, startup: () => null, ...o }),
     refreshHours: 0, sync: async () => ({ ok: true, text: "最新です" }),
@@ -780,6 +781,36 @@ export async function adminTests({ ok, section }) {
       ok(/id: "evdraft", title: "開催の説明の下書きを確かめる", n: eventDrafts\(\)\.length/.test(todoJs) && eJs.includes('"/api/event-draft/publish"') && eJs.includes('"/api/event-draft/redo"') && eJs.includes("ext(r.url, r.name)") && eJs.includes("未確認だった項目に入れるもの")
         && /空のまま掲載すると、毎朝の予定タスクが/.test(evJs),
         "やること: 説明の下書きと、未確認の項目に入れるものを読み、参考のページを開いて確かめ、「公開する」か「作り直しを頼む」を選ぶ(掲載の画面の説明の欄にも、空なら下書きが届くと書く)");
+    }
+    // まとめて送る(2026-12-21 運営者の決定): 保存はすぐ返し、最後の操作から少したったら、たまった分を1回で送る
+    {
+      const sent = [], geo = { n: 0 };
+      const B = await startAdmin({ root: ROOT, port: 0, publishDelayMs: 400, refreshHours: 0, writeSnapshots: false, codeDirs: [CODE], today: () => "2026-10-10",
+        geocode: async () => { geo.n++; return "OK  stub"; }, publisher: async (root, msg) => { sent.push(msg); await new Promise((r) => setTimeout(r, 50)); return { ok: true, commit: "def5678" }; },
+        pending: async () => ({ uncommitted: false, unpushed: 0 }), commitIds: async () => [], repoUrl: async () => "", reviewIssues: async () => [], tasks: () => ({ found: false, tasks: [] }),
+        autoChanged: async () => false, sync: async () => ({ ok: true, text: "最新です" }), runs: async () => [], siteCheck: async () => null });
+      const bport = new URL(B.url).port;
+      const breq = async (path, body) => { const r = await fetch(`http://127.0.0.1:${bport}${path}`, { method: body ? "POST" : "GET", headers: { "x-admin-token": B.token, ...(body ? { "content-type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined }); return { status: r.status, json: await r.json().catch(() => null) }; };
+      try {
+        const evs = JSON.parse(read(join(ROOT, "data/events.json"))), pubd = evs.filter((e) => e.status === "published").slice(0, 2);
+        const t0 = Date.now();
+        const r1 = await breq("/api/events/status", { id: pubd[0].id, status: "withdrawn" });
+        const r2 = await breq("/api/events/status", { id: pubd[1].id, status: "withdrawn" });
+        ok(r1.status === 200 && r1.json.publish?.queued && r2.json.publish?.count === 2 && sent.length === 0 && Date.now() - t0 < 2000 && JSON.parse(read(join(ROOT, "data/events.json"))).find((e) => e.id === pubd[0].id).status === "withdrawn",
+          "まとめて送る: 保存はすぐ返り(公開を待たない)、送るのは後で", JSON.stringify(r2.json?.publish));
+        ok(r2.json.state.publishQueue.count === 2 && r2.json.state.publishQueue.dueAt && !r2.json.state.publishQueue.running, "まとめて送る: 送る予定の件数と時刻を、画面に渡す");
+        await new Promise((r) => setTimeout(r, 900));
+        const st = (await breq("/api/state")).json.publishQueue;
+        ok(sent.length === 1 && /^data\(admin\): 2件の変更\n\n- 取り下げ: /.test(sent[0]) && st.count === 0 && st.last?.ok && st.last.count === 2,
+          "まとめて送る: 最後の操作から決めた時間がたったら、たまった分を1回のコミットで送る", JSON.stringify({ sent, st }));
+        await breq("/api/events/status", { id: pubd[0].id, status: "published" });
+        const now1 = await breq("/api/publish", {});
+        ok(sent.length === 2 && sent[1] === `data(admin): 再掲載: ${pubd[0].name}` && now1.json.publish?.ok && now1.json.state.publishQueue.count === 0, "まとめて送る: 「いますぐ送る」で、待たずに送る", sent.join(" / "));
+        await new Promise((r) => setTimeout(r, 600));
+        ok(sent.length === 2, "まとめて送る: いますぐ送ったものは、時間がたっても、もう一度は送らない");
+      } finally { B.server.close(); }
+      const appJs = read("scripts/admin/app.js");
+      ok(appJs.includes('"いますぐ送る"') && appJs.includes("function pollPublish(Q)") && read("scripts/admin/events.js").includes("if (p?.queued) return toast("), "画面: まとめて送る予定の件数・時刻と「いますぐ送る」を上に出し、送り終えたら知らせる");
     }
   } finally {
     server.close();
