@@ -116,7 +116,7 @@ const timeText = (e) => {
   const t = (s) => (s && s.length > 10 ? s.slice(11, 16) : "");
   const a = t(e.start), b = e.end && e.end.slice(0, 10) === e.start.slice(0, 10) ? t(e.end) : "";
   if (!a) return "See details";
-  return b && b !== a ? `${a}-${b}` : e.end && e.end.slice(0, 10) !== e.start.slice(0, 10) ? `From ${a}` : a;
+  return b && b !== a ? `${a}-${b}${e.endEstimated ? " (scheduled end)" : ""}` : e.end && e.end.slice(0, 10) !== e.start.slice(0, 10) ? `From ${a}` : a;
 };
 /** 年の範囲(「2026」「2026-27」) */
 export const yearsText = (list) => {
@@ -152,7 +152,7 @@ export function englishPages({ esc, upcoming, regular = [], kaguraHref, styles: 
   const styles = styleList.map((x) => ({ ...x, en: kName(x.key), href: kaguraHref(x.key), tr: infoEn[x.key], path: infoEn[x.key] && enStylePath(x.key) })).filter((x) => x.href);
   const pageOf = (k) => styles.find((s) => s.key === k && s.path);
   const styleLink = (k) => (pageOf(k) ? `<a href="${pageOf(k).path}">${esc(kName(k))}</a>` : esc(kName(k) ?? "Kagura"));
-  const evLink = (e) => `<a href="/events/${e.id}.html" hreflang="ja" lang="ja" translate="no">${esc(e.name)}</a>`;
+  const evLink = (e) => `<a href="/events/${e.id}.html" hreflang="ja" lang="ja" translate="no">${esc(e.name)}</a>${e.ticketNoteEn ? "<br>" + esc(e.ticketNoteEn) : ""}`;
   const prefEn = (p) => PREF_EN[p] ?? "";
   const regTr = (r) => (regularFresh(r, regularEn[r.id]) ? regularEn[r.id] : null);
   const nextText = (r) => {
